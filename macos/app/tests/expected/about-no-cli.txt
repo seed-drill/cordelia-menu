@@ -1,5 +1,5 @@
 Cordelia
 Version 0.3.6
 Your AI agent's memory, in step across your machines.
-cordelia not found · panel ea85403
+cordelia not found · panel 7be7e6e
 seeddrill.ai
