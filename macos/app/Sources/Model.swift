@@ -5,7 +5,7 @@ import Foundation
 
 /// The Omarchy panel commit this app matches. See the README, "Keeping in step".
 let TRACKS = "ea85403"
-let APP_VERSION = "0.3.5"
+let APP_VERSION = "0.3.6"
 
 // ── About ────────────────────────────────────────────────────────────────
 
@@ -131,6 +131,10 @@ struct Model {
     let level: String
     /// Everything that holds, red first, each with its level and what it says.
     let holds: [Hold]
+    /// What only other people can end (Cordelia 0.2.0-alpha.25 and later), as
+    /// the node says it. A note has no level: it is not on the line, and the
+    /// icon does not show it.
+    let notes: [String]
     let installed: Bool
     let running: Bool
     /// "personal" on a person's device.
@@ -205,6 +209,7 @@ struct Model {
         let lv = st["level"] as? String ?? ""
         level = lv == "red" || lv == "amber" ? lv : ""
         holds = records(st["holds"]).map { Hold(level: $0["level"] as? String ?? "", says: plain($0["says"])) }
+        notes = records(st["notes"]).map { plain($0["says"]) }
         installed = !st.isEmpty && st["state"] as? String != "uninitialised"
         running = st["running"] as? Bool == true
         role = st["role"] as? String ?? ""

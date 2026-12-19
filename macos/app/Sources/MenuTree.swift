@@ -276,6 +276,9 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
     } else {
         for h in m.holds { rows.append(note(sentence(h.says), h.level == "red" ? .urgent : .amber)) }
     }
+    // What only other people can end, as the node says it: no level, so no
+    // colour, and nothing of it on the icon or in the tooltip.
+    for n in m.notes { rows.append(note(sentence(n))) }
     // The node is not the version of the command: it is to be restarted.
     if m.otherVersion {
         rows.append(note(versionSays(m), .urgent))
