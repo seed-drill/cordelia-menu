@@ -20,7 +20,10 @@ step, and a panel to manage it.
   says so (Cordelia 0.2.0-alpha.18 and later), and the icon turns amber.
 - **The head of the panel:** the node's summary. Where anything holds, every
   thing that holds is listed in its place, red first, each as the node says
-  it. If the running node is not the version of the command, the panel says
+  it. Beneath them, in plain text, are the node's notes: what only another
+  person can end, such as a shared channel that waits for the person who made
+  it (Cordelia 0.2.0-alpha.25 and later). A note has no level, so the icon and
+  the bar do not show it. If the running node is not the version of the command, the panel says
   so: restart the node. Until then changes are refused; turning sync off
   still works.
 - **The switch:** memory sync on or off for this device.

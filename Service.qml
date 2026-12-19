@@ -42,6 +42,10 @@ Item {
   readonly property string level: status.level === "red" || status.level === "amber" ? status.level : ""
   // Everything that holds, red first, each with its level and what it says.
   readonly property var holds: status.holds instanceof Array ? status.holds : []
+  // What only other people can end (Cordelia 0.2.0-alpha.25 and later), as the
+  // node says it. A note has no level: it is not on the line, and the bar
+  // does not show it.
+  readonly property var notes: status.notes instanceof Array ? status.notes : []
   readonly property bool installed: loaded && state !== "uninitialised"
   readonly property bool running: status.running === true
   // Asked, and not running. A node that was not asked is neither.

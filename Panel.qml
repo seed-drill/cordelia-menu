@@ -392,6 +392,23 @@ Panel {
             }
           }
 
+          // What only other people can end, as the node says it: no level, so
+          // no sign and no colour, and nothing of it on the bar.
+          Column {
+            visible: cordelia.notes.length > 0
+            width: parent.width
+            spacing: Style.space(4)
+
+            Repeater {
+              model: cordelia.notes
+              Note {
+                required property var modelData
+                width: column.width
+                text: cordelia.sentence(modelData.says)
+              }
+            }
+          }
+
           // The node is not the version of the command: it is to be restarted.
           Note {
             visible: cordelia.otherVersion
