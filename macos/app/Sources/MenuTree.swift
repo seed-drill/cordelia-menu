@@ -242,7 +242,7 @@ func maySize(_ m: Model) -> Bool {
 /// memory is in step: "(221.2 KB)". "" where that is not known, or where the
 /// node is not simply in step. The panel says the size in its foot, beside the
 /// version of Cordelia. Here the size sits with the summary (CEO, 2026-10-09),
-/// and the foot, since the contributor's layout (strategy #40), has the version.
+/// and the foot, since the contributor's layout (seed-drill/cordelia-node#391), has the version.
 func stored(_ m: Model, storedBytes: Int?) -> String {
     guard m.state == "synced", let n = storedBytes, maySize(m) else { return "" }
     return " (" + bytes(n) + ")"
@@ -262,7 +262,7 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
     let sign = red ? "red" : (amber ? "amber" : m.state)
     var rows: [Row] = []
 
-    // The foot (strategy #40): what is behind the menu, then the version, greyed.
+    // The foot (cordelia-node#391): what is behind the menu, then the version, greyed.
     var tail: [Row] = [.line]
     if m.installed {
         tail.append(Row(title: "Full status in Terminal", act: .statusInTerminal,
@@ -294,7 +294,7 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
         return tree(rows)
     }
 
-    // The answer in one line, with a dot of the level's colour (strategy #40).
+    // The answer in one line, with a dot of the level's colour (cordelia-node#391).
     // Where nothing holds: "Everything is in sync" while memory is in step and
     // nothing else needs the person, and the node's summary, in its own words,
     // otherwise; with how much memory this device stores while it is in step.
@@ -342,7 +342,7 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
         return tree(rows)
     }
 
-    // ── Messages for you ── Always shown (strategy #40). You read them, and
+    // ── Messages for you ── Always shown (cordelia-node#391). You read them, and
     // mark them read, at a terminal: the click opens one that runs
     // `cordelia msg log`. The menu never runs it itself, and shows no text.
     if m.unreadForYou > 0 {
@@ -410,7 +410,7 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
 
     // ── Memory: one row, and in it when memory last changed, the switch, home
     // memory, each folder, what waits to be sent, and the folders found that
-    // do not sync (strategy #40). The title is red when any folder has an
+    // do not sync (cordelia-node#391). The title is red when any folder has an
     // error, so a fault is not hidden.
     rows.append(.line)
     var memory: [Row] = []
@@ -495,7 +495,7 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
                     symbol: "arrow.triangle.2.circlepath"))
 
     // ── Team channels: one row each, with its members and what the node says
-    // of it (strategy #40). Nothing in it is clicked: what changes a channel is
+    // of it (cordelia-node#391). Nothing in it is clicked: what changes a channel is
     // run at a terminal.
     if !m.teams.isEmpty || !m.otherChannels.isEmpty {
         rows.append(.line)
@@ -522,7 +522,7 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
         }
     }
 
-    // ── The relays, then the devices (strategy #40) ──
+    // ── The relays, then the devices (cordelia-node#391) ──
     rows.append(.line)
     let up = m.relays.filter { $0.connected }.count
     let relayTitle: String
