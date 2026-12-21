@@ -264,8 +264,10 @@ final class Actions {
 
         case .showLog(let path):
             // The node's log is never cut, and can be 100 MB: Console stalls on it, and tail does not.
-            openScript("#!/bin/bash\necho 'The last 200 lines of the node log, then each new one. Ctrl-C stops.'\n"
-                       + "tail -n 200 -F \(shellQuoted(path))\n", file: "cordelia-log.command")
+            // tail follows in the background; Enter stops it and closes, as the other terminals do.
+            openScript("#!/bin/bash\necho 'The last 200 lines of the node log, then each new one. Press Enter to close.'\n"
+                       + "tail -n 200 -F \(shellQuoted(path)) &\nread -r _\nkill $! 2>/dev/null\n",
+                       file: "cordelia-log.command")
 
         case .refresh:
             changed()
