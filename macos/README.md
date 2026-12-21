@@ -101,7 +101,7 @@ Neither widget holds any logic of its own about state. The icon, the summary and
 
 The size of stored memory comes from `cordelia stats --json`. `stats` opens the database itself, so the app runs it as the panel does: only when the menu opens, and only where the status just read says that a node runs, on a person's device, at the command's own version.
 
-Two things differ from the panel on purpose. The size sits with the summary in the first line, and the never-sync list, below, is this app's alone. The layout and words of the contributor's menu (seed-drill/cordelia-node#391) are in this menu first: the panel takes the same words in a change of its own, and `TRACKS` moves then.
+Two things differ from the panel on purpose. The size sits with the summary in the first line, and the never-sync list, below, is this app's alone. The layout of the contributor's menu (seed-drill/cordelia-node#391) is this menu's alone; the panel has its words (#26).
 
 ## Tests
 
