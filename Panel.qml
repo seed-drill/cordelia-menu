@@ -71,7 +71,38 @@ Panel {
   function headline() {
     if (!cordelia.loaded) return "Checking…"
     if (!cordelia.installed) return "Not set up on this machine"
+    // While memory is in step and nothing holds, the words of the contributor's
+    // menu (seed-drill/cordelia-node#391), as the Mac menu says it.
+    if (cordelia.state === "synced" && cordelia.level === "" && cordelia.holds.length === 0) return "Everything is in sync"
     return cordelia.sentence(cordelia.summary)
+  }
+  // The heading of what syncs: "MEMORY SYNCS FOR 3 FOLDERS", as the Mac menu's row.
+  function syncingHeader() {
+    var n = cordelia.projects.length + (cordelia.home ? 1 : 0)
+    if (n === 0) return "NO FOLDER SYNCS YET"
+    return "MEMORY SYNCS FOR " + n + (n === 1 ? " FOLDER" : " FOLDERS")
+  }
+  // The heading of the relays: "CONNECTED", "CONNECTED TO 1 OF 2 RELAYS" or "NOT CONNECTED".
+  function relaysHeader() {
+    var all = cordelia.relays.length
+    var up = cordelia.relays.filter(function (r) { return r.connected }).length
+    if (up === 0) return "NOT CONNECTED"
+    if (up < all) return "CONNECTED TO " + up + " OF " + all + " RELAYS"
+    return "CONNECTED"
+  }
+  // When memory last changed, as a person says it: "Last change 4 days ago". "" where unknown.
+  function lastChange() {
+    var t = Date.parse(String(cordelia.sync.last_change_at || "").replace(/\.\d+/, ""))
+    if (isNaN(t)) return ""
+    var secs = Math.floor((Date.now() - t) / 1000)
+    var sizes = [[86400, "day"], [3600, "hour"], [60, "minute"]]
+    for (var i = 0; i < sizes.length; i++) {
+      if (secs >= Math.max(sizes[i][0], 90)) {
+        var n = Math.floor(secs / sizes[i][0])
+        return "Last change " + n + " " + sizes[i][1] + (n === 1 ? "" : "s") + " ago"
+      }
+    }
+    return "Last change just now"
   }
 
   function shortKey(key) {
@@ -134,10 +165,10 @@ Panel {
     var parts = []
     var found = cordelia.found.length
     var elsewhere = cordelia.elsewhere.length
-    if (found > 0) parts.push(found + (found === 1 ? " folder" : " folders") + " found")
+    if (found > 0) parts.push(found + (found === 1 ? " other folder" : " other folders") + " not syncing")
     if (elsewhere > 0) parts.push(elsewhere + (elsewhere === 1 ? " name" : " names") + " on your other devices")
     if (parts.length === 0) return ""
-    return "Not syncing here: " + parts.join(", ") + ". Click to copy the command that lists them."
+    return cordelia.sentence(parts.join(", ")) + ". Click to copy the command that lists them."
   }
 
   function foot() {
@@ -447,7 +478,8 @@ Panel {
           // You read them, and mark them read, at a terminal: the click
           // opens one that runs `cordelia msg log`.
           Column {
-            visible: cordelia.running && cordelia.unreadForYou > 0
+            // Always shown, as in the Mac menu: "No new messages" does nothing.
+            visible: cordelia.running
             width: parent.width
             spacing: Style.space(6)
 
@@ -455,9 +487,10 @@ Panel {
             ActionRow {
               width: parent.width
               icon: String.fromCodePoint(0xF01EE) // email
-              title: root.forYou()
-              detail: "Opens a terminal to read them. There you can mark them read."
-              onActivated: cordelia.readMessages()
+              acts: cordelia.unreadForYou > 0
+              title: cordelia.unreadForYou > 0 ? root.forYou() : "No new messages"
+              detail: cordelia.unreadForYou > 0 ? "Opens a terminal to read them. There you can mark them read." : ""
+              onActivated: { if (cordelia.unreadForYou > 0) cordelia.readMessages() }
             }
           }
 
@@ -596,6 +629,10 @@ Panel {
               }
             }
             Note {
+              visible: cordelia.person !== null && cordelia.devices.length + cordelia.added.length === 1
+              text: "Your only device so far."
+            }
+            Note {
               visible: cordelia.added.length > 0
               text: "Added since the last change:"
             }
@@ -660,9 +697,13 @@ Panel {
 
             PanelSeparator { foreground: root.foreground }
             PanelSectionHeader {
-              text: cordelia.staysHere ? "MAPPED" : "SYNCING"
+              text: cordelia.staysHere ? "MAPPED" : root.syncingHeader()
               foreground: root.foreground
               fontFamily: root.fontFamily
+            }
+            Note {
+              visible: text !== ""
+              text: root.lastChange()
             }
             Note {
               visible: cordelia.staysHere && cordelia.projects.length > 0
@@ -701,7 +742,7 @@ Panel {
 
             PanelSeparator { foreground: root.foreground }
             PanelSectionHeader {
-              text: "RELAYS"
+              text: root.relaysHeader()
               foreground: root.foreground
               fontFamily: root.fontFamily
             }

@@ -18,7 +18,8 @@ step, and a panel to manage it.
   at its corner says that messages wait for you, between your agents or in a
   shared channel. Where two of your agents are held until you read, the node
   says so (Cordelia 0.2.0-alpha.18 and later), and the icon turns amber.
-- **The head of the panel:** the node's summary. Where anything holds, every
+- **The head of the panel:** "Everything is in sync" while memory is in step and
+  nothing holds, and the node's summary otherwise. Where anything holds, every
   thing that holds is listed in its place, red first, each as the node says
   it. Beneath them, in plain text, are the node's notes: what only another
   person can end, such as a shared channel that waits for the person who made
@@ -27,7 +28,8 @@ step, and a panel to manage it.
   so: restart the node. Until then changes are refused; turning sync off
   still works.
 - **The switch:** memory sync on or off for this device.
-- **Messages for you:** how many messages wait for you to read them. Click to
+- **Messages for you:** how many messages wait for you to read them, or "No new
+  messages", always. Click to
   open a terminal that runs `cordelia msg log`, where you read them and say
   whether to mark them read. The panel marks nothing itself: what it could
   do, an agent running as you could do too, so a person reads at a terminal.
@@ -64,18 +66,22 @@ step, and a panel to manage it.
     has the phrase;
   - `cordelia recover`, if you have lost every device. Do not make a new
     phrase first.
-- **Syncing:** home memory first, with a switch of its own. Then each folder
+- **Memory syncs for N folders:** when memory last changed, then home memory, with a switch of its own. Then each folder
   that syncs and the name it syncs under, with a switch to stop syncing it
   from this device. The last line is what waits to be sent, where anything
   does. Only mapped folders sync. On a machine that sends nothing yet, the
-  heading is "Mapped".
-- **Not syncing here:** one quiet line near the foot, where anything holds:
+  heading is "Mapped". Under your devices, a machine alone says "Your only
+  device so far".
+- **Other folders not syncing:** one quiet line near the foot, where anything holds:
   how many folders Claude Code has memory for here that do not sync, and how
   many names only your other devices sync. Click it to copy
   `cordelia sync status`, which lists each with what to do. None of them is
   for a click in the panel, so the panel counts them and does not list them.
-- **Relays:** each relay this device is set up with, whether it is connected
+- **Connected:** each relay this device is set up with, whether it is connected
   and for how long, and whether it holds the latest change of your devices.
+  The heading says "Connected to 1 of 2 relays", or "Not connected", when any
+  is not. These words are the Mac menu's, from a contributor's layout
+  (seed-drill/cordelia-node#391).
 - **At the foot:** one line. The version of Cordelia, the version of this
   panel, and how much memory this device stores. If the running node is not
   the command's version, or does not say its version, the foot names the
