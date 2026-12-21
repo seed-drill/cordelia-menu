@@ -263,7 +263,9 @@ final class Actions {
             inTerminal(command: cfg.command, args: ["status"], file: "cordelia-status.command")
 
         case .showLog(let path):
-            launch("/usr/bin/open", ["-a", "Console", path])
+            // The node's log is never cut, and can be 100 MB: Console stalls on it, and tail does not.
+            openScript("#!/bin/bash\necho 'The last 200 lines of the node log, then each new one. Ctrl-C stops.'\n"
+                       + "tail -n 200 -F \(shellQuoted(path))\n", file: "cordelia-log.command")
 
         case .refresh:
             changed()
@@ -302,11 +304,21 @@ func firstParagraph(_ text: String) -> String {
 
 /// Opens a terminal that runs one cordelia command: `msg log`, where the person reads the
 /// messages and says whether to mark them read (Service.readMessages), or `status`. The menu
-/// marks nothing. The script is opened, not scripted into Terminal: that needs no automation
-/// permission, and it opens in whichever terminal the person has chosen for scripts.
+/// marks nothing. The arguments are the menu's own words, never the node's.
 private func inTerminal(command: String, args: [String], file: String) {
-    let quoted = "'" + command.replacingOccurrences(of: "'", with: "'\\''") + "'"
-    let script = "#!/bin/bash\n\(quoted) \(args.joined(separator: " "))\necho\nread -r -p 'Press Enter to close. ' _\n"
+    openScript("#!/bin/bash\n\(shellQuoted(command)) \(args.joined(separator: " "))\necho\n"
+               + "read -r -p 'Press Enter to close. ' _\n", file: file)
+}
+
+/// A path or command in single quotes, for a script.
+private func shellQuoted(_ text: String) -> String {
+    "'" + text.replacingOccurrences(of: "'", with: "'\\''") + "'"
+}
+
+/// Writes a script to the temporary folder and opens it in a terminal. It is opened, not
+/// scripted into Terminal: that needs no automation permission, and it opens in whichever
+/// terminal the person has chosen for scripts.
+private func openScript(_ script: String, file: String) {
     let url = FileManager.default.temporaryDirectory.appendingPathComponent(file)
     do {
         try script.write(to: url, atomically: true, encoding: .utf8)

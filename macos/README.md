@@ -28,7 +28,7 @@ The rest is one row a subject, each with the detail in its submenu. The layout c
   - A device with no recovery phrase yet shows three ways on, each a command to copy: `cordelia phrase` (only if you have never made a phrase), `cordelia accept <key>` (after `add-device` on a machine that has the phrase), and `cordelia recover` (if you lost every device; do not make a new phrase first).
   - What the node has to tell you is listed, with *Clear These Notices*, which copies `cordelia devices --clear`.
   - The menu runs none of these commands. Each asks at a terminal, so the menu copies it.
-- **Full status in Terminal** opens a terminal that runs `cordelia status`. **Show log** opens the node's log in Console. **Refresh** asks the node again now. Then the version of Cordelia, greyed.
+- **Full status in Terminal** opens a terminal that runs `cordelia status`. **Show log** opens a terminal with the last 200 lines of the node's log, then each new one (`tail -F`): the log is never cut, and Console stalls on a large one. **Refresh** asks the node again now. Then the version of Cordelia, greyed.
 - **About Cordelia** has the versions of the node and of this menu.
 - **Quit Cordelia Menu** closes the menu bar app only. The node keeps running and memory keeps syncing.
 

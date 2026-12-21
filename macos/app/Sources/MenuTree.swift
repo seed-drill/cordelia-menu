@@ -38,7 +38,7 @@ enum Act {
     case openLoginItems
     /// Open a terminal that runs `cordelia status`.
     case statusInTerminal
-    /// Open the node's log in Console.
+    /// Follow the node's log in a terminal: its last lines, then each new one.
     case showLog(String)
     /// Ask the node again now.
     case refresh
@@ -268,7 +268,7 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
         tail.append(Row(title: "Full status in Terminal", act: .statusInTerminal,
                         tip: "Opens a terminal that runs cordelia status"))
         tail.append(Row(title: "Show log", act: .showLog(home + "/.cordelia/logs/cordelia.log"),
-                        tip: "Opens the node's log in Console"))
+                        tip: "Opens a terminal with the last lines of the node's log, and each new one"))
         tail.append(Row(title: "Refresh", act: .refresh, tip: "Asks the node again now"))
         let version = m.version.isEmpty ? m.nodeVersion : m.version
         if !version.isEmpty { tail.append(note("Cordelia " + plain(version))) }
