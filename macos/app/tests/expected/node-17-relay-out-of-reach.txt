@@ -1,12 +1,23 @@
 icon: exclamationmark.triangle amber
 tooltip: Cordelia: memory: 1 device added, not yet cleared
 
-    Memory: 1 device added, not yet cleared   {amber, disabled}
-[x] Sync Memory on This Mac   {-> sync off}
-        runs: cordelia sync off
-        tip: Click to stop syncing memory on this device
+    Memory: 1 device added, not yet cleared   {icon circle.fill orange, amber, disabled}
+    No new messages   {icon envelope, plain, disabled}
 ────
-    Your Devices: 2   {submenu}
+    Memory syncs for 1 folder   {icon arrow.triangle.2.circlepath, submenu}
+        Last change 73 days ago   {info, disabled}
+    [x] Sync Memory on This Mac   {-> sync off}
+            runs: cordelia sync off
+            tip: Click to stop syncing memory on this device
+    ────
+    [x] Home Memory   {-> home off}
+            runs: cordelia sync home off
+            tip: What Claude remembers outside any project. Click to stop syncing it here.
+────
+    Not connected   {urgent, submenu}
+        No relay connected. Changes wait here until one is.   {info, disabled}
+        127.0.0.1:29986  |  Unreachable: QUIC connection error: timed out · holds the latest change   {urgent, disabled}
+    b · also on desktop   {submenu}
         desktop  |  worth ghost decide live   {plain, disabled}
         Added Since the Last Change   {info, disabled}
         b  (this device)  |  room muffin pink reject · added from desktop   {-> copy-key}
@@ -19,15 +30,14 @@ tooltip: Cordelia: memory: 1 device added, not yet cleared
     ────
         Add a Device  |  Copy the new machine's key first, then click here   {-> copy-add-device}
             tip: The menu copies the command and runs nothing. Run it in a terminal.
-    Your Folders: 1   {submenu}
-    [x] Home Memory   {-> home off}
-            runs: cordelia sync home off
-            tip: What Claude remembers outside any project. Click to stop syncing it here.
 ────
-    Relays: none connected   {urgent, submenu}
-        No relay connected. Changes wait here until one is.   {info, disabled}
-        127.0.0.1:29986  |  Unreachable: QUIC connection error: timed out · holds the latest change   {urgent, disabled}
-────
+    Full status in Terminal   {-> status-in-terminal}
+        tip: Opens a terminal that runs cordelia status
+    Show log   {-> show-log /tmp/.tmpmvL9UK/home/.cordelia/logs/cordelia.log}
+        tip: Opens the node's log in Console
+    Refresh   {-> refresh}
+        tip: Asks the node again now
+    Cordelia 0.2.0-alpha.10   {info, disabled}
     About Cordelia   {-> about}
     Quit Cordelia Menu   {-> quit}
         tip: The node keeps running and memory keeps syncing

@@ -5,30 +5,31 @@ The macOS twin of the Omarchy panel: a small native app that puts one icon in th
 ## What it shows
 
 - **The icon** is Cordelia's mark, a brain seen from above, while memory is in step. The mark always shows. A sign at its lower right corner says the rest: turning arrows while syncing, and a crossed cloud when no relay can be reached. A red warning triangle is for what to act on now: what the node calls red (a conflict, an error, a device with no recovery phrase yet), something on your never-sync list that syncs anyway, or a node that macOS will not start at the next login. A triangle in outline, not coloured, is the node's amber: something to know of, such as a device that was added. The icon is dimmed where nothing is being passed on: sync off, the node stopped, or no relay connected. The mark is our own drawing (`assets/cordelia-mark.svg`), and the app icon is drawn from it: Apple's terms keep SF Symbols out of app icons and logos. The signs are SF Symbols, as any menu may use. A speech bubble at the mark's corner says that messages wait for you, between your agents or in a shared channel. Where two of your agents are held until you read, the node says so (Cordelia 0.2.0-alpha.18 and later), and the icon turns amber.
-- **The first line** is the node's own summary, in its words. While memory is in step it also says how much memory this device stores: `Memory synced (221.2 KB)`. Where anything holds, each thing is listed in its place as the node says it, red first, then amber. Beneath them, greyed, are the node's notes: what only another person can end, such as a shared channel that waits for the person who made it (Cordelia 0.2.0-alpha.25 and later). A note has no level, so the icon and the tooltip do not show it.
+- **The first line** says where things stand, with a dot of the level's colour. While memory is in step and nothing needs you it reads `Everything is in sync (221.2 KB)`, with how much memory this device stores. Otherwise it is the node's own summary, in its words. Where anything holds, each thing is listed in its place as the node says it, red first, then amber. Beneath them, greyed, are the node's notes: what only another person can end, such as a shared channel that waits for the person who made it (Cordelia 0.2.0-alpha.25 and later). A note has no level, so the icon and the tooltip do not show it.
 - **A node of another version than the command** is said in red, with what to do: restart the node.
 - **Allow Cordelia to Start at Login…** appears, in red, when macOS has the node's background item switched off in Login Items. The node can be running now, because an installer started it by hand, and still not be started at the next login; memory then stops syncing without a word. Click the row to open Login Items, and switch `cordelia` on. This is the one thing the menu shows that the node cannot report itself.
-- **Sync Memory on This Mac** is the switch, like the panel's header.
-- **N messages wait for you** comes next, while any do. Click it to open a terminal that runs `cordelia msg log`, where you read them and say whether to mark them read. The menu marks nothing itself: what it could do, an agent running as you could do too, so a person reads at a terminal.
+- **N messages wait for you**, or *No new messages*, comes next, always. Click it to open a terminal that runs `cordelia msg log`, where you read them and say whether to mark them read. The menu marks nothing, never runs `msg log` itself, and shows no message's text: what it could do, an agent running as you could do too, so a person reads at a terminal.
 - **Conflicts to Merge** and **Folders Stopped Syncing** come after that, and only when something needs you. Click a conflict to open it. For the folders, turn on the ones you want to keep, then *I Have Seen This* puts the notice away.
 
-The rest is in the order of what matters most: your devices, then your folders, then the relays.
+The rest is one row a subject, each with the detail in its submenu. The layout comes from a contributor's menu (seed-drill/cordelia-node#391).
 
-- **Your Devices** are the devices under your recovery phrase, as the node lists them: those of the last change and those added since.
+- **Memory syncs for N folders** has, in order: when memory last changed, **Sync Memory on This Mac** (the switch, like the panel's header), then what syncs: home memory first, then each folder that syncs, ticked. Click one to stop syncing it here; it asks first. Only mapped folders sync. Hover over one to see the name it syncs under, or why it did not sync. What waits to be sent comes after the folders. The row is red when any of them has an error. With sync off it reads *Memory does not sync on this Mac*, and holds the switch.
+- **N other folders not syncing**, the last row in it (*Sync Another Folder* where none is found here), lists:
+  - folders Claude Code has memory for that the node says it can map. Starting one asks first;
+  - a folder that needs a name from you: a click copies the command;
+  - names your other devices sync. Click one to copy the command to sync it to a folder here;
+  - *Found Here, Cannot Be Mapped*: the rest, each with the node's reason.
+- **Each team channel** is a row, with how many devices its repository lists and how many are still joining. Its submenu lists them, ticked once in, then what the node says of the channel and when the member list was last pulled. Nothing in it is clicked: what changes a channel is run at a terminal.
+- **Connected** lists each relay by name with whether it is connected, for how long, and whether it holds the latest change of your devices. It reads *Connected to 1 of 2 relays* or *Not connected*, in red, when any is not; a relay that is not connected shows in red.
+- **This device, by name** (`macbook · also on studio`, or `· your only device so far`) has the devices under your recovery phrase, as the node lists them: those of the last change and those added since. It reads *Your Devices* where there is no phrase yet. the devices under your recovery phrase, as the node lists them: those of the last change and those added since.
   - Only this device's own row can be clicked. It copies this device's key, which another machine needs to add it or to be added from it.
   - Another device's row does nothing. The menu offers nothing that removes a device, and nothing that looks as if it did: you remove a device at a terminal, where `cordelia devices` lists the keys. A removed key is not listed here.
   - *Add a Device* copies `cordelia add-device <key> --name <label>`. Copy the new machine's key first: it goes into the command where the clipboard holds a key and nothing else.
   - A device with no recovery phrase yet shows three ways on, each a command to copy: `cordelia phrase` (only if you have never made a phrase), `cordelia accept <key>` (after `add-device` on a machine that has the phrase), and `cordelia recover` (if you lost every device; do not make a new phrase first).
   - What the node has to tell you is listed, with *Clear These Notices*, which copies `cordelia devices --clear`.
   - The menu runs none of these commands. Each asks at a terminal, so the menu copies it.
-- **Your Folders** is a submenu with what syncs: home memory first, then each folder that syncs, ticked. Click one to stop syncing it here; it asks first. Only mapped folders sync. Hover over one to see the name it syncs under, or why it did not sync. What waits to be sent comes after the folders. The submenu's title is red when any of them has an error.
-- **Sync Another Folder**, the last row in Your Folders, lists:
-  - folders Claude Code has memory for that the node says it can map. Starting one asks first;
-  - a folder that needs a name from you: a click copies the command;
-  - names your other devices sync. Click one to copy the command to sync it to a folder here;
-  - *Found Here, Cannot Be Mapped*: the rest, each with the node's reason.
-- **Relays** lists each relay by name with whether it is connected, for how long, and whether it holds the latest change of your devices. A relay that is not connected shows in red.
-- **About Cordelia** has the version. The menu does not show it.
+- **Full status in Terminal** opens a terminal that runs `cordelia status`. **Show log** opens the node's log in Console. **Refresh** asks the node again now. Then the version of Cordelia, greyed.
+- **About Cordelia** has the versions of the node and of this menu.
 - **Quit Cordelia Menu** closes the menu bar app only. The node keeps running and memory keeps syncing.
 
 Hover over any row to see what it does. Each action shows a notification. Every click and its outcome are logged to `~/.cordelia/logs/menubar.log`, so a click that did nothing can be seen.
@@ -100,7 +101,7 @@ Neither widget holds any logic of its own about state. The icon, the summary and
 
 The size of stored memory comes from `cordelia stats --json`. `stats` opens the database itself, so the app runs it as the panel does: only when the menu opens, and only where the status just read says that a node runs, on a person's device, at the command's own version.
 
-Three things differ from the panel on purpose. The menu does not show the version: a Mac app has its About window for that. With no version line there is no foot, so the size sits with the summary in the first line. And the never-sync list, below, is this app's alone.
+Two things differ from the panel on purpose. The size sits with the summary in the first line, and the never-sync list, below, is this app's alone. The layout and words of the contributor's menu (strategy #40) are in this menu first: the panel takes the same words in a change of its own, and `TRACKS` moves then.
 
 ## Tests
 
@@ -111,8 +112,8 @@ macos/app/build.sh
 macos/app/tests/run.sh
 ```
 
-Each `.status.json` in `tests/fixtures/` is a saved `status --json`, some with a settings file or extra arguments beside them, and `tests/expected/` holds the menu the app draws for it, as text, with the `cordelia` command each row runs. After a deliberate change, `run.sh --update` rewrites the expected files; read the diff before committing it.
+Each `.status.json` in `tests/fixtures/` is a saved `status --json`, some with a settings file or extra arguments beside them, and `tests/expected/` holds the menu the app draws for it, as text, with the `cordelia` command each row runs. After a deliberate change, `run.sh --update` rewrites the expected files; read the diff before committing it. The tests run with a fixed clock (`--now`), so *Last change … ago* reads the same each time.
 
-The `node-*.status.json` fixtures are a real node's answers at `v0.2.0-alpha.10`, byte for byte, one for each state: its own real-process tests made them, with made-up labels and relays on loopback. Each has an `.args` file with the temporary home directory it was made under. The other fixtures are written by hand, for what those do not reach: the never-sync list, a node macOS will not start, several faults at once, and the notes of `v0.2.0-alpha.25` (`notes`, `notes-under-a-hold`, whose holds and notes carry that version's words and fields). Apart from those two, their wording is not the node's.
+The `node-*.status.json` fixtures are a real node's answers at `v0.2.0-alpha.10`, byte for byte, one for each state: its own real-process tests made them, with made-up labels and relays on loopback. Each has an `.args` file with the temporary home directory it was made under. The other fixtures are written by hand, for what those do not reach: the never-sync list, a node macOS will not start, several faults at once, a team channel (`team-channel`, with made-up members), and the notes of `v0.2.0-alpha.25` (`notes`, `notes-under-a-hold`, whose holds and notes carry that version's words and fields). Apart from those two, their wording is not the node's.
 
 `Cordelia.app/Contents/MacOS/Cordelia --dump-menu` prints the menu for the node on this Mac. `--dump-about` prints what the About window says: the node's version at the top, the menu's own beneath. `--dump-add-device` prints what *Add a Device* would copy for a given clipboard.

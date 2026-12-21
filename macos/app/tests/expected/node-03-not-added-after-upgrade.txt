@@ -1,11 +1,25 @@
 icon: exclamationmark.triangle.fill urgent
 tooltip: Cordelia: memory: not added yet
 
-    Memory: not added yet   {urgent, disabled}
-[x] Sync Memory on This Mac   {-> sync off}
-        runs: cordelia sync off
-        tip: Click to stop syncing memory on this device
+    Memory: not added yet   {icon circle.fill red, urgent, disabled}
+    No new messages   {icon envelope, plain, disabled}
 ────
+    Memory syncs for 1 folder   {icon arrow.triangle.2.circlepath, submenu}
+    [x] Sync Memory on This Mac   {-> sync off}
+            runs: cordelia sync off
+            tip: Click to stop syncing memory on this device
+    ────
+        This device sends nothing. These stay on this machine.   {info, disabled}
+    [ ] Home Memory   {-> home on}
+            runs: cordelia sync home on
+            tip: What Claude remembers outside any project. Click to sync it. Asks first.
+    [x] ~/work/lab   {-> stop ~/work/lab}
+            runs: cordelia sync unmap /tmp/.tmppKCNpQ/home/work/lab
+            tip: Mapped as lab. Click to stop syncing it here.
+────
+    Not connected   {urgent, submenu}
+        No relay connected. Changes wait here until one is.   {info, disabled}
+        127.0.0.1:24697  |  Connecting   {urgent, disabled}
     Your Devices   {submenu}
         Not added yet. Memory stays on this machine.   {info, disabled}
         To go on, run one of these in a terminal:   {info, disabled}
@@ -23,19 +37,14 @@ tooltip: Cordelia: memory: not added yet
             tip: Click to copy the command
         This Device's Key  |  cordelia_pk1d9jx7c…5m35kh · for add-device there   {-> copy-key}
             tip: Click to copy this device's key
-    Your Folders: 1   {submenu}
-        This device sends nothing. These stay on this machine.   {info, disabled}
-    [ ] Home Memory   {-> home on}
-            runs: cordelia sync home on
-            tip: What Claude remembers outside any project. Click to sync it. Asks first.
-    [x] ~/work/lab   {-> stop ~/work/lab}
-            runs: cordelia sync unmap /tmp/.tmppKCNpQ/home/work/lab
-            tip: Mapped as lab. Click to stop syncing it here.
 ────
-    Relays: none connected   {urgent, submenu}
-        No relay connected. Changes wait here until one is.   {info, disabled}
-        127.0.0.1:24697  |  Connecting   {urgent, disabled}
-────
+    Full status in Terminal   {-> status-in-terminal}
+        tip: Opens a terminal that runs cordelia status
+    Show log   {-> show-log /tmp/.tmppKCNpQ/home/.cordelia/logs/cordelia.log}
+        tip: Opens the node's log in Console
+    Refresh   {-> refresh}
+        tip: Asks the node again now
+    Cordelia 0.2.0-alpha.10   {info, disabled}
     About Cordelia   {-> about}
     Quit Cordelia Menu   {-> quit}
         tip: The node keeps running and memory keeps syncing

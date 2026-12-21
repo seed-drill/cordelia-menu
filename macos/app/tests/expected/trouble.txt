@@ -1,24 +1,19 @@
 icon: exclamationmark.triangle.fill urgent
 tooltip: Cordelia: 1 conflict to merge
 
-    1 conflict to merge   {urgent, disabled}
-    A folder did not sync: github.com/example/app   {urgent, disabled}
-    A relay has not answered for 10 minutes: relay2.example.net:9474   {amber, disabled}
-[x] Sync Memory on This Mac   {-> sync off}
-        runs: cordelia sync off
-        tip: Click to stop syncing memory on this device
+    1 conflict to merge   {icon circle.fill red, urgent, disabled}
+    A folder did not sync: github.com/example/app   {icon circle.fill red, urgent, disabled}
+    A relay has not answered for 10 minutes: relay2.example.net:9474   {icon circle.fill orange, amber, disabled}
+    No new messages   {icon envelope, plain, disabled}
     1 Conflict to Merge   {urgent, submenu}
         MEMORY.conflict-studio.md   {-> open /Users/alex/.claude/projects/-Users-alex-work-app/memory/MEMORY.conflict-studio.md}
             tip: Two machines edited this at once. Merge it, then delete this file.
 ────
-    Your Devices: 2   {submenu}
-        macbook  (this device)  |  amber lake quiet stone   {-> copy-key}
-            tip: Click to copy this device's key
-        studio  |  river maple candle north   {plain, disabled}
+    Memory syncs for 5 folders   {icon arrow.triangle.2.circlepath, urgent, submenu}
+    [x] Sync Memory on This Mac   {-> sync off}
+            runs: cordelia sync off
+            tip: Click to stop syncing memory on this device
     ────
-        Add a Device  |  Copy the new machine's key first, then click here   {-> copy-add-device}
-            tip: The menu copies the command and runs nothing. Run it in a terminal.
-    Your Folders: 5   {urgent, submenu}
     [x] Home Memory   {-> home off}
             runs: cordelia sync home off
             tip: Syncs as alex-home. Click to stop syncing it here.
@@ -36,7 +31,7 @@ tooltip: Cordelia: 1 conflict to merge
             tip: 5 files could not be synced. Click to stop syncing it here.
         Waiting to send: 3   {info, disabled}
     ────
-        Sync Another Folder   {submenu}
+        5 other folders not syncing   {submenu}
             ~/work/site  |  github.com/example/site   {-> map ~/work/site as github.com/example/site}
                 runs: cordelia sync map /Users/alex/work/site
                 tip: Asks first.
@@ -57,10 +52,24 @@ tooltip: Cordelia: 1 conflict to merge
                 ~/.claude/projects/-Users-alex  |  Its directory is not known   {info, disabled}
                 /opt/outside  |  Outside your home directory: it cannot be mapped   {info, disabled}
 ────
-    Relays: 1 of 2 connected   {urgent, submenu}
+    Connected to 1 of 2 relays   {urgent, submenu}
         relay1.example.net:9474  |  Connected 1h 19m · does not hold the latest change yet · refused 2 entries for room   {plain, disabled}
         relay2.example.net:9474  |  Unreachable: timed out · has not said whether it holds the latest change   {urgent, disabled}
+    macbook · also on studio   {submenu}
+        macbook  (this device)  |  amber lake quiet stone   {-> copy-key}
+            tip: Click to copy this device's key
+        studio  |  river maple candle north   {plain, disabled}
+    ────
+        Add a Device  |  Copy the new machine's key first, then click here   {-> copy-add-device}
+            tip: The menu copies the command and runs nothing. Run it in a terminal.
 ────
+    Full status in Terminal   {-> status-in-terminal}
+        tip: Opens a terminal that runs cordelia status
+    Show log   {-> show-log /Users/alex/.cordelia/logs/cordelia.log}
+        tip: Opens the node's log in Console
+    Refresh   {-> refresh}
+        tip: Asks the node again now
+    Cordelia 0.2.0-alpha.10   {info, disabled}
     About Cordelia   {-> about}
     Quit Cordelia Menu   {-> quit}
         tip: The node keeps running and memory keeps syncing

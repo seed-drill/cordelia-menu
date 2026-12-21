@@ -36,6 +36,12 @@ enum Act {
     case open(String)
     case openURL(String)
     case openLoginItems
+    /// Open a terminal that runs `cordelia status`.
+    case statusInTerminal
+    /// Open the node's log in Console.
+    case showLog(String)
+    /// Ask the node again now.
+    case refresh
     case about
     case quit
 
@@ -55,6 +61,9 @@ enum Act {
         case .open(let path): return "open \(path)"
         case .openURL(let url): return "open-url \(url)"
         case .openLoginItems: return "open-login-items"
+        case .statusInTerminal: return "status-in-terminal"
+        case .showLog(let path): return "show-log \(path)"
+        case .refresh: return "refresh"
         case .about: return "about"
         case .quit: return "quit"
         }
@@ -115,6 +124,11 @@ enum Tone: String {
     case urgent
 }
 
+/// The colour of a row's symbol. A symbol with none is drawn as the row's text is.
+enum Tint: String {
+    case green, orange, red, grey
+}
+
 struct Row {
     var title: String
     var subtitle: String? = nil
@@ -125,6 +139,9 @@ struct Row {
     var tone: Tone = .normal
     var children: [Row] = []
     var separator = false
+    /// An SF Symbol before the title, and its colour.
+    var symbol: String? = nil
+    var tint: Tint? = nil
 
     static let line = Row(title: "", separator: true)
     var enabled: Bool { act != nil || !children.isEmpty }
@@ -224,15 +241,15 @@ func maySize(_ m: Model) -> Bool {
 /// How much memory this device stores, as the first line says it while
 /// memory is in step: "(221.2 KB)". "" where that is not known, or where the
 /// node is not simply in step. The panel says the size in its foot, beside the
-/// version of Cordelia. This menu has no foot (CEO, 2026-10-09): a Mac app has
-/// its About window for the version, and the size sits with the summary.
+/// version of Cordelia. Here the size sits with the summary (CEO, 2026-10-09),
+/// and the foot, since the contributor's layout (strategy #40), has the version.
 func stored(_ m: Model, storedBytes: Int?) -> String {
     guard m.state == "synced", let n = storedBytes, maySize(m) else { return "" }
     return " (" + bytes(n) + ")"
 }
 
 func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = "",
-               nodeAgent: NodeAgent = .ok, storedBytes: Int? = nil) -> MenuTree {
+               nodeAgent: NodeAgent = .ok, storedBytes: Int? = nil, now: Date = Date()) -> MenuTree {
     let never = config.never
     let bad = violations(m, never: never, home: home)
     // The node runs now and will not be started at the next login.
@@ -245,7 +262,17 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
     let sign = red ? "red" : (amber ? "amber" : m.state)
     var rows: [Row] = []
 
+    // The foot (strategy #40): what is behind the menu, then the version, greyed.
     var tail: [Row] = [.line]
+    if m.installed {
+        tail.append(Row(title: "Full status in Terminal", act: .statusInTerminal,
+                        tip: "Opens a terminal that runs cordelia status"))
+        tail.append(Row(title: "Show log", act: .showLog(home + "/.cordelia/logs/cordelia.log"),
+                        tip: "Opens the node's log in Console"))
+        tail.append(Row(title: "Refresh", act: .refresh, tip: "Asks the node again now"))
+        let version = m.version.isEmpty ? m.nodeVersion : m.version
+        if !version.isEmpty { tail.append(note("Cordelia " + plain(version))) }
+    }
     tail.append(Row(title: "About Cordelia", act: .about))
     tail.append(Row(title: "Quit Cordelia Menu", act: .quit, tip: "The node keeps running and memory keeps syncing"))
     func tree(_ rows: [Row]) -> MenuTree {
@@ -267,14 +294,26 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
         return tree(rows)
     }
 
-    // The node's summary, as the panel's header shows it: in the node's own
-    // words, with no label before them, and with how much memory this device
-    // stores after them while memory is in step. Where anything holds, each
-    // is listed in its place, red first, as the node says it.
+    // The answer in one line, with a dot of the level's colour (strategy #40).
+    // Where nothing holds: "Everything is in sync" while memory is in step and
+    // nothing else needs the person, and the node's summary, in its own words,
+    // otherwise; with how much memory this device stores while it is in step.
+    // Where anything holds, each is listed in its place, red first, as the node
+    // says it.
     if m.holds.isEmpty {
-        rows.append(note(sentence(m.summary.isEmpty ? m.state : m.summary) + stored(m, storedBytes: storedBytes)))
+        let calm = m.state == "synced" && !red && !amber
+        var head = note((calm ? "Everything is in sync" : sentence(m.summary.isEmpty ? m.state : m.summary))
+                        + stored(m, storedBytes: storedBytes))
+        head.symbol = "circle.fill"
+        head.tint = red ? .red : (amber ? .orange : (calm ? .green : .grey))
+        rows.append(head)
     } else {
-        for h in m.holds { rows.append(note(sentence(h.says), h.level == "red" ? .urgent : .amber)) }
+        for h in m.holds {
+            var held = note(sentence(h.says), h.level == "red" ? .urgent : .amber)
+            held.symbol = "circle.fill"
+            held.tint = h.level == "red" ? .red : .orange
+            rows.append(held)
+        }
     }
     // What only other people can end, as the node says it: no level, so no
     // colour, and nothing of it on the icon or in the tooltip.
@@ -303,20 +342,18 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
         return tree(rows)
     }
 
-    // The switch, as the panel's header switch.
-    rows.append(Row(title: "Sync Memory on This Mac", checked: m.syncOn, act: .setSync(on: !m.syncOn),
-                    tip: m.syncOn ? "Click to stop syncing memory on this device"
-                                  : "Click to sync Claude Code's memory"))
-
-    // ── Messages for you ── You read them, and mark them read, at a terminal: the
-    // click opens one that runs `cordelia msg log`.
+    // ── Messages for you ── Always shown (strategy #40). You read them, and
+    // mark them read, at a terminal: the click opens one that runs
+    // `cordelia msg log`. The menu never runs it itself, and shows no text.
     if m.unreadForYou > 0 {
-        rows.append(.line)
         rows.append(Row(title: forYou(m.unreadForYou), act: .readMessages,
-                        tip: "Opens a terminal to read them. There you can mark them read."))
+                        tip: "Opens a terminal to read them. There you can mark them read.",
+                        symbol: "envelope.badge"))
+    } else {
+        rows.append(Row(title: "No new messages", tone: .plain, symbol: "envelope"))
     }
 
-    // Conflicts and the notice stay above the devices: they show only when
+    // Conflicts and the notice stay at the head: they show only when
     // something needs you.
     if !m.conflicts.isEmpty {
         let n = m.conflicts.count
@@ -371,112 +408,47 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
         rows.append(Row(title: "Folders Stopped Syncing", children: stopped))
     }
 
-    // The order below is by what matters most to a person: your devices,
-    // then what syncs, then the relays.
-
-    // ── Your devices ──
-    if m.hasPerson || !m.deviceKey.isEmpty {
-        rows.append(.line)
-        var devices: [Row] = []
-        // No recovery phrase yet: nothing syncs, and there are three ways on,
-        // as the node names them. Each is run at a terminal, so each is a
-        // command to copy. The third is for a person who has lost every
-        // device: a new phrase made first would be in the way of the recovery.
-        if m.noPhrase {
-            devices.append(note(sentence(m.personShort.isEmpty ? m.summary : m.personShort) + ". Memory stays on this machine."))
-            devices.append(note("To go on, run one of these in a terminal:"))
-            devices.append(Row(title: "cordelia phrase", subtitle: "Only if you have never made a phrase",
-                               act: .copyText("cordelia phrase", note: "Copied. Run it in a terminal."),
-                               tip: "Click to copy the command"))
-            devices.append(Row(title: "cordelia accept <key>", subtitle: "After add-device on a machine that has the phrase",
-                               act: .copyText("cordelia accept <key>",
-                                              note: "Copied. Put in the key that add-device printed, and run it in a terminal."),
-                               tip: "Click to copy the command"))
-            devices.append(Row(title: "cordelia recover", subtitle: "If you lost every device. Do not make a new phrase.",
-                               act: .copyText("cordelia recover",
-                                              note: "Copied. Run it in a terminal. It asks for your twelve words."),
-                               tip: "Click to copy the command"))
-        }
-        if !m.deviceKey.isEmpty && (m.noPhrase || !m.hasPerson) {
-            devices.append(Row(title: "This Device's Key",
-                               subtitle: shortKey(m.deviceKey) + (m.noPhrase ? " · for add-device there" : ""),
-                               act: .copyKey, tip: "Click to copy this device's key"))
-        }
-        // Under a phrase: the devices of the last change and those added
-        // since, as the node lists them. A removed key is not listed: a
-        // removal that has not reached every device holds in amber at the head
-        // of the menu, and `cordelia devices` lists the removed keys.
-        if !m.cannotGoOn.isEmpty { devices.append(note(m.cannotGoOn, .urgent)) }
-        // Only this device's own row is a row to click: it copies its key,
-        // which another machine needs to add it or to be added from it.
-        // Another device's row does nothing. A device is removed only at a
-        // terminal, and the menu offers no row that looks as if it removed one.
-        func deviceItem(_ d: PersonDevice) -> Row {
-            let name = d.label.isEmpty ? shortKey(d.key) : d.label
-            let detail = joined([d.words, d.left ? "has left" : "", d.note], " · ")
-            if d.thisDevice {
-                return Row(title: name + "  (this device)", subtitle: detail.isEmpty ? nil : detail,
-                           act: .copyKey, tip: "Click to copy this device's key")
-            }
-            return Row(title: name, subtitle: detail.isEmpty ? nil : detail, tone: .plain)
-        }
-        devices += m.devices.map(deviceItem)
-        if !m.added.isEmpty {
-            devices.append(Row(title: "Added Since the Last Change", tone: .info))
-            for d in m.added {
-                devices.append(deviceItem(d))
-                if !d.counted { devices.append(note(whole(joined(["Not counted", d.whyNot], ": ")))) }
-            }
-        }
-        // What this device has to tell its person. It is cleared at a
-        // terminal, which asks of each.
-        if !m.notices.isEmpty {
-            devices.append(.line)
-            devices += m.notices.map { note(whole($0), .amber) }
-            devices.append(Row(title: "Clear These Notices", subtitle: "Click to copy the command. Run it in a terminal.",
-                               act: .copyText("cordelia devices --clear", note: "Copied. Run it in a terminal.")))
-        }
-        if m.mayAdd {
-            devices.append(.line)
-            devices.append(Row(title: "Add a Device", subtitle: "Copy the new machine's key first, then click here",
-                               act: .copyAddDevice(own: m.deviceKey),
-                               tip: "The menu copies the command and runs nothing. Run it in a terminal."))
-        }
-        let count = m.devices.count + m.added.count
-        rows.append(Row(title: m.noPhrase || count == 0 ? "Your Devices" : "Your Devices: \(count)", children: devices))
-    }
-
-    // ── Your Folders, after Your Devices: home memory first, then each folder,
-    // then what waits to be sent, and Sync Another Folder in the same submenu.
-    // The title is red when any of them has an error, so a fault is not hidden.
+    // ── Memory: one row, and in it when memory last changed, the switch, home
+    // memory, each folder, what waits to be sent, and the folders found that
+    // do not sync (strategy #40). The title is red when any folder has an
+    // error, so a fault is not hidden.
+    rows.append(.line)
+    var memory: [Row] = []
+    let changed = ago(m.lastChangeAt, now: now)
+    if !changed.isEmpty { memory.append(note("Last change " + changed)) }
+    memory.append(Row(title: "Sync Memory on This Mac", checked: m.syncOn, act: .setSync(on: !m.syncOn),
+                      tip: m.syncOn ? "Click to stop syncing memory on this device"
+                                    : "Click to sync Claude Code's memory"))
+    let syncing = m.syncOn ? m.projects.count + (m.home ? 1 : 0) : 0
+    let fault = m.syncOn && (m.projects.contains { $0.error != nil } || (m.home && m.homeEntry?.error != nil))
     if m.syncOn {
-        var folders: [Row] = []
+        memory.append(.line)
         if m.staysHere && !m.projects.isEmpty {
-            folders.append(note("This device sends nothing. These stay on this machine."))
+            memory.append(note("This device sends nothing. These stay on this machine."))
         }
         if m.projects.isEmpty && !m.home {
-            folders.append(Row(title: "Nothing syncs yet", tone: .info))
+            memory.append(Row(title: "Nothing syncs yet", tone: .info))
         }
         if m.home {
-            folders.append(Row(title: "Home Memory", checked: true, act: .home(on: false),
-                            tip: whole(homeSays(m)) + " Click to stop syncing it here.",
-                            tone: m.homeEntry?.error == nil ? .normal : .urgent))
+            memory.append(Row(title: "Home Memory", checked: true, act: .home(on: false),
+                              tip: whole(homeSays(m)) + " Click to stop syncing it here.",
+                              tone: m.homeEntry?.error == nil ? .normal : .urgent))
         } else if !onNever(never, name: "~", home: home) {
-            folders.append(Row(title: "Home Memory", checked: false, act: .home(on: true),
-                            tip: whole(homeSays(m)) + " Click to sync it. Asks first."))
+            memory.append(Row(title: "Home Memory", checked: false, act: .home(on: true),
+                              tip: whole(homeSays(m)) + " Click to sync it. Asks first."))
         }
         for p in m.projects {
             let title = plain(p.cwd.map { shortPath($0, home: home) } ?? p.name)
             let says = folderSays(p)
             let how = !says.isEmpty ? says : (m.staysHere ? "Mapped as " : "Syncs as ") + plain(p.name)
             let folder = m.mappings.last { $0.name == p.name }?.folder ?? ""
-            folders.append(Row(title: title, checked: true,
-                            act: .stop(target: folder.isEmpty ? p.name : folder, title: title),
-                            tip: whole(how) + " Click to stop syncing it here.",
-                            tone: p.error == nil ? .normal : .urgent))
+            memory.append(Row(title: title, checked: true,
+                              act: .stop(target: folder.isEmpty ? p.name : folder, title: title),
+                              tip: whole(how) + " Click to stop syncing it here.",
+                              tone: p.error == nil ? .normal : .urgent))
         }
         if m.waiting > 0 {
-            folders.append(Row(title: "Waiting to send: \(m.waiting)", tone: .info))
+            memory.append(Row(title: "Waiting to send: \(m.waiting)", tone: .info))
         }
 
         // ── Turning more on: found here, and on the other devices ──
@@ -511,25 +483,55 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
                 if !more.isEmpty { more.append(.line) }
                 more.append(Row(title: "\(hidden) on your never-sync list, not shown", tone: .info))
             }
-            folders.append(.line)
-            folders.append(Row(title: "Sync Another Folder", children: more))
+            memory.append(.line)
+            let others = m.found.count
+            memory.append(Row(title: others == 0 ? "Sync Another Folder"
+                                  : plural(others, "other folder") + " not syncing", children: more))
         }
-        let syncing = m.projects.count + (m.home ? 1 : 0)
-        let fault = m.projects.contains { $0.error != nil } || (m.home && m.homeEntry?.error != nil)
-        rows.append(Row(title: syncing == 0 ? "Your Folders" : "Your Folders: \(syncing)",
-                        tone: fault ? .urgent : .normal, children: folders))
+    }
+    let memoryTitle = !m.syncOn ? "Memory does not sync on this Mac"
+        : (syncing == 0 ? "No folder syncs yet" : "Memory syncs for " + plural(syncing, "folder"))
+    rows.append(Row(title: memoryTitle, tone: fault ? .urgent : .normal, children: memory,
+                    symbol: "arrow.triangle.2.circlepath"))
+
+    // ── Team channels: one row each, with its members and what the node says
+    // of it (strategy #40). Nothing in it is clicked: what changes a channel is
+    // run at a terminal.
+    if !m.teams.isEmpty || !m.otherChannels.isEmpty {
+        rows.append(.line)
+        for t in m.teams {
+            let joining = t.members.filter { $0.isIn == false }.count
+            var title = plain(fileName(t.name)) + "  ·  " + plural(t.members.count, "device")
+            if joining > 0 { title += "  ·  \(joining) still joining" }
+            var members: [Row] = t.members.map { d in
+                let name = d.label.isEmpty ? shortKey(d.key) : d.label
+                let mine = !d.key.isEmpty && d.key == m.deviceKey ? "  (this device)" : ""
+                return Row(title: name + mine, subtitle: d.isIn == false ? "not in yet" : nil,
+                           checked: d.isIn == true ? true : nil, tone: .plain)
+            }
+            if members.isEmpty { members.append(note("No member listed yet")) }
+            let fetched = ago(t.fetched, now: now)
+            if !t.lines.isEmpty || !fetched.isEmpty { members.append(.line) }
+            members += t.lines.map { note(plain($0.says), $0.amber ? .amber : .info) }
+            if !fetched.isEmpty { members.append(note("Member list from your clone, last pulled " + fetched)) }
+            rows.append(Row(title: cut(title, 96), tone: t.lines.contains { $0.amber } ? .amber : .normal,
+                            children: members, symbol: "person.2.fill"))
+        }
+        for c in m.otherChannels {
+            rows.append(Row(title: plain(fileName(c)), tone: .plain, symbol: "person.2.fill"))
+        }
     }
 
-    // ── Relays ──
+    // ── The relays, then the devices (strategy #40) ──
     rows.append(.line)
     let up = m.relays.filter { $0.connected }.count
     let relayTitle: String
     if up == 0 {
-        relayTitle = "Relays: none connected"
+        relayTitle = "Not connected"
     } else if up < m.relays.count {
-        relayTitle = "Relays: \(up) of \(m.relays.count) connected"
+        relayTitle = "Connected to \(up) of \(m.relays.count) relays"
     } else {
-        relayTitle = "Relays: \(up) connected"
+        relayTitle = "Connected"
     }
     var relays: [Row] = m.relays.map {
         let name = plain($0.name)
@@ -539,6 +541,86 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
         relays.insert(note("No relay connected. Changes wait here until one is."), at: 0)
     }
     rows.append(Row(title: relayTitle, tone: up < m.relays.count || up == 0 ? .urgent : .normal, children: relays))
+
+    // ── Your devices ──
+    if m.hasPerson || !m.deviceKey.isEmpty {
+        var devices: [Row] = []
+        // No recovery phrase yet: nothing syncs, and there are three ways on,
+        // as the node names them. Each is run at a terminal, so each is a
+        // command to copy. The third is for a person who has lost every
+        // device: a new phrase made first would be in the way of the recovery.
+        if m.noPhrase {
+            devices.append(note(sentence(m.personShort.isEmpty ? m.summary : m.personShort) + ". Memory stays on this machine."))
+            devices.append(note("To go on, run one of these in a terminal:"))
+            devices.append(Row(title: "cordelia phrase", subtitle: "Only if you have never made a phrase",
+                               act: .copyText("cordelia phrase", note: "Copied. Run it in a terminal."),
+                               tip: "Click to copy the command"))
+            devices.append(Row(title: "cordelia accept <key>", subtitle: "After add-device on a machine that has the phrase",
+                               act: .copyText("cordelia accept <key>",
+                                              note: "Copied. Put in the key that add-device printed, and run it in a terminal."),
+                               tip: "Click to copy the command"))
+            devices.append(Row(title: "cordelia recover", subtitle: "If you lost every device. Do not make a new phrase.",
+                               act: .copyText("cordelia recover",
+                                              note: "Copied. Run it in a terminal. It asks for your twelve words."),
+                               tip: "Click to copy the command"))
+        }
+        if !m.deviceKey.isEmpty && (m.noPhrase || !m.hasPerson) {
+            devices.append(Row(title: "This Device's Key",
+                               subtitle: shortKey(m.deviceKey) + (m.noPhrase ? " · for add-device there" : ""),
+                               act: .copyKey, tip: "Click to copy this device's key"))
+        }
+        // Under a phrase: the devices of the last change and those added
+        // since, as the node lists them. A removed key is not listed: a
+        // removal that has not reached every device holds in amber at the head
+        // of the menu, and `cordelia devices` lists the removed keys.
+        if !m.cannotGoOn.isEmpty { devices.append(note(m.cannotGoOn, .urgent)) }
+        // Only this device's own row is a row to click: it copies its key,
+        // which another machine needs to add it or to be added from it.
+        // Another device's row does nothing. A device is removed only at a
+        // terminal, and the menu offers no row that looks as if it removed one.
+        func deviceName(_ d: PersonDevice) -> String { d.label.isEmpty ? shortKey(d.key) : d.label }
+        func deviceItem(_ d: PersonDevice) -> Row {
+            let detail = joined([d.words, d.left ? "has left" : "", d.note], " · ")
+            if d.thisDevice {
+                return Row(title: deviceName(d) + "  (this device)", subtitle: detail.isEmpty ? nil : detail,
+                           act: .copyKey, tip: "Click to copy this device's key")
+            }
+            return Row(title: deviceName(d), subtitle: detail.isEmpty ? nil : detail, tone: .plain)
+        }
+        devices += m.devices.map(deviceItem)
+        if !m.added.isEmpty {
+            devices.append(Row(title: "Added Since the Last Change", tone: .info))
+            for d in m.added {
+                devices.append(deviceItem(d))
+                if !d.counted { devices.append(note(whole(joined(["Not counted", d.whyNot], ": ")))) }
+            }
+        }
+        // What this device has to tell its person. It is cleared at a
+        // terminal, which asks of each.
+        if !m.notices.isEmpty {
+            devices.append(.line)
+            devices += m.notices.map { note(whole($0), .amber) }
+            devices.append(Row(title: "Clear These Notices", subtitle: "Click to copy the command. Run it in a terminal.",
+                               act: .copyText("cordelia devices --clear", note: "Copied. Run it in a terminal.")))
+        }
+        if m.mayAdd {
+            devices.append(.line)
+            devices.append(Row(title: "Add a Device", subtitle: "Copy the new machine's key first, then click here",
+                               act: .copyAddDevice(own: m.deviceKey),
+                               tip: "The menu copies the command and runs nothing. Run it in a terminal."))
+        }
+        // This device by name, then the others, as the contributor's menu says it.
+        let all = m.devices + m.added
+        let title: String
+        if m.noPhrase || all.isEmpty {
+            title = "Your Devices"
+        } else {
+            let mine = all.first { $0.thisDevice }.map(deviceName) ?? "This Mac"
+            let others = all.filter { !$0.thisDevice && !$0.left }.map(deviceName)
+            title = cut(mine + "  ·  " + (others.isEmpty ? "your only device so far" : "also on " + others.joined(separator: ", ")), 96)
+        }
+        rows.append(Row(title: title, children: devices))
+    }
 
     return tree(rows)
 }
@@ -578,6 +660,7 @@ func dump(_ tree: MenuTree) -> String {
             line += r.title
             if let s = r.subtitle { line += "  |  " + s }
             var tags: [String] = []
+            if let symbol = r.symbol { tags.append("icon " + symbol + (r.tint.map { " " + $0.rawValue } ?? "")) }
             if r.tone != .normal { tags.append(r.tone.rawValue) }
             if !r.enabled { tags.append("disabled") }
             if let a = r.act { tags.append("-> " + a.name) }

@@ -1,13 +1,18 @@
 icon: exclamationmark.triangle.fill urgent
 tooltip: Cordelia: memory not syncing: this device was removed
 
-    Memory not syncing: this device was removed   {urgent, disabled}
-    Memory: 2 devices added, not yet cleared   {amber, disabled}
-[ ] Sync Memory on This Mac   {-> sync on}
-        runs: cordelia sync claude
-        tip: Click to sync Claude Code's memory
+    Memory not syncing: this device was removed   {icon circle.fill red, urgent, disabled}
+    Memory: 2 devices added, not yet cleared   {icon circle.fill orange, amber, disabled}
+    No new messages   {icon envelope, plain, disabled}
 ────
-    Your Devices: 3   {submenu}
+    Memory does not sync on this Mac   {icon arrow.triangle.2.circlepath, submenu}
+    [ ] Sync Memory on This Mac   {-> sync on}
+            runs: cordelia sync claude
+            tip: Click to sync Claude Code's memory
+────
+    Connected   {submenu}
+        127.0.0.1:21012  |  Connected 25s · has not said whether it holds the latest change   {plain, disabled}
+    desktop · also on laptop, tablet   {submenu}
         This device was removed. `cordelia init --new-key` gives it a new key; it is then added as a ne…   {urgent, disabled}
             tip: This device was removed. `cordelia init --new-key` gives it a new key; it is then added as a new device.
         laptop  |  gun average pony upset   {plain, disabled}
@@ -23,9 +28,13 @@ tooltip: Cordelia: memory not syncing: this device was removed
             copies: cordelia devices --clear
             says: Copied. Run it in a terminal.
 ────
-    Relays: 1 connected   {submenu}
-        127.0.0.1:21012  |  Connected 25s · has not said whether it holds the latest change   {plain, disabled}
-────
+    Full status in Terminal   {-> status-in-terminal}
+        tip: Opens a terminal that runs cordelia status
+    Show log   {-> show-log /Users/alex/.cordelia/logs/cordelia.log}
+        tip: Opens the node's log in Console
+    Refresh   {-> refresh}
+        tip: Asks the node again now
+    Cordelia 0.2.0-alpha.10   {info, disabled}
     About Cordelia   {-> about}
     Quit Cordelia Menu   {-> quit}
         tip: The node keeps running and memory keeps syncing

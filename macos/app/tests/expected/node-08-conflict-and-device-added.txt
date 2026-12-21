@@ -1,16 +1,29 @@
 icon: exclamationmark.triangle.fill urgent
 tooltip: Cordelia: memory: 1 conflict
 
-    Memory: 1 conflict   {urgent, disabled}
-    Memory: 1 device added, not yet cleared   {amber, disabled}
-[x] Sync Memory on This Mac   {-> sync off}
-        runs: cordelia sync off
-        tip: Click to stop syncing memory on this device
+    Memory: 1 conflict   {icon circle.fill red, urgent, disabled}
+    Memory: 1 device added, not yet cleared   {icon circle.fill orange, amber, disabled}
+    No new messages   {icon envelope, plain, disabled}
     1 Conflict to Merge   {urgent, submenu}
         differs.conflict-07ff1642.md   {-> open /tmp/.tmpsj7fQs/home/.claude/projects/-tmp--tmpsj7fQs-home-notes/memory/differs.conflict-07ff1642.md}
             tip: Two machines edited this at once. Merge it, then delete this file.
 ────
-    Your Devices: 2   {submenu}
+    Memory syncs for 1 folder   {icon arrow.triangle.2.circlepath, submenu}
+        Last change 73 days ago   {info, disabled}
+    [x] Sync Memory on This Mac   {-> sync off}
+            runs: cordelia sync off
+            tip: Click to stop syncing memory on this device
+    ────
+    [ ] Home Memory   {-> home on}
+            runs: cordelia sync home on
+            tip: What Claude remembers outside any project. Click to sync it. Asks first.
+    [x] ~/notes   {-> stop ~/notes}
+            runs: cordelia sync unmap /tmp/.tmpsj7fQs/home/notes
+            tip: Syncs as lab. Click to stop syncing it here.
+────
+    Connected   {submenu}
+        127.0.0.1:25873  |  Connected 1m · holds the latest change   {plain, disabled}
+    laptop · also on desktop   {submenu}
         desktop  |  motion chalk pill use   {plain, disabled}
         Added Since the Last Change   {info, disabled}
         laptop  (this device)  |  tissue witness blush recall · added from desktop   {-> copy-key}
@@ -23,17 +36,14 @@ tooltip: Cordelia: memory: 1 conflict
     ────
         Add a Device  |  Copy the new machine's key first, then click here   {-> copy-add-device}
             tip: The menu copies the command and runs nothing. Run it in a terminal.
-    Your Folders: 1   {submenu}
-    [ ] Home Memory   {-> home on}
-            runs: cordelia sync home on
-            tip: What Claude remembers outside any project. Click to sync it. Asks first.
-    [x] ~/notes   {-> stop ~/notes}
-            runs: cordelia sync unmap /tmp/.tmpsj7fQs/home/notes
-            tip: Syncs as lab. Click to stop syncing it here.
 ────
-    Relays: 1 connected   {submenu}
-        127.0.0.1:25873  |  Connected 1m · holds the latest change   {plain, disabled}
-────
+    Full status in Terminal   {-> status-in-terminal}
+        tip: Opens a terminal that runs cordelia status
+    Show log   {-> show-log /tmp/.tmpsj7fQs/home/.cordelia/logs/cordelia.log}
+        tip: Opens the node's log in Console
+    Refresh   {-> refresh}
+        tip: Asks the node again now
+    Cordelia 0.2.0-alpha.10   {info, disabled}
     About Cordelia   {-> about}
     Quit Cordelia Menu   {-> quit}
         tip: The node keeps running and memory keeps syncing

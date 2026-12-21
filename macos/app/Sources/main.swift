@@ -6,6 +6,7 @@
 //       [--config F] [--home D]    another settings file or home directory
 //       [--node-agent S]           ok, needs-approval or absent, instead of asking macOS
 //       [--stored-bytes N]         that size of stored memory, instead of asking `cordelia stats`
+//       [--now TIME]               that time, such as 2026-12-21T12:00:00Z, instead of the clock
 //   Cordelia --dump-about          print what the About window says and exit; with
 //       [--cli-version V]          that version instead of asking `cordelia` ("" for none)
 //   Cordelia --dump-add-device     print the command "Add a Device" would copy and what it
@@ -74,7 +75,8 @@ if arguments.contains("--dump-menu") {
         stored = CLI(command: config.command).storedBytes()
     }
     let tree = buildMenu(model, config: config, home: home,
-                         nodeAgent: agent ?? nodeAgentState(home: home), storedBytes: stored)
+                         nodeAgent: agent ?? nodeAgentState(home: home), storedBytes: stored,
+                         now: option("--now").flatMap(parseTime) ?? Date())
     print(dump(tree), terminator: "")
     exit(0)
 }

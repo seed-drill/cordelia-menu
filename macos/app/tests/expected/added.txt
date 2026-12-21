@@ -1,28 +1,14 @@
 icon: exclamationmark.triangle amber
 tooltip: Cordelia: a device was added: travel
 
-    A device was added: travel   {amber, disabled}
-[x] Sync Memory on This Mac   {-> sync off}
-        runs: cordelia sync off
-        tip: Click to stop syncing memory on this device
+    A device was added: travel   {icon circle.fill orange, amber, disabled}
+    No new messages   {icon envelope, plain, disabled}
 ────
-    Your Devices: 4   {submenu}
-        macbook  (this device)  |  amber lake quiet stone   {-> copy-key}
-            tip: Click to copy this device's key
-        studio  |  river maple candle north   {plain, disabled}
-        Added Since the Last Change   {info, disabled}
-        travel  |  copper window tiger salt · added from macbook   {plain, disabled}
-        cordelia_pk1tablet…qqqqqq  |  garden pencil orbit flame · has left · added from studio   {plain, disabled}
-        Not counted: it has not accepted yet.   {info, disabled}
+    Memory syncs for 1 folder   {icon arrow.triangle.2.circlepath, submenu}
+    [x] Sync Memory on This Mac   {-> sync off}
+            runs: cordelia sync off
+            tip: Click to stop syncing memory on this device
     ────
-        A device was added from macbook on 8 October: travel.   {amber, disabled}
-        Clear These Notices  |  Click to copy the command. Run it in a terminal.   {-> copy}
-            copies: cordelia devices --clear
-            says: Copied. Run it in a terminal.
-    ────
-        Add a Device  |  Copy the new machine's key first, then click here   {-> copy-add-device}
-            tip: The menu copies the command and runs nothing. Run it in a terminal.
-    Your Folders: 1   {submenu}
     [ ] Home Memory   {-> home on}
             runs: cordelia sync home on
             tip: Your other devices sync it. Click to sync it. Asks first.
@@ -30,7 +16,7 @@ tooltip: Cordelia: a device was added: travel
             runs: cordelia sync unmap /Users/alex/work/app
             tip: Syncs as github.com/example/app. Click to stop syncing it here.
     ────
-        Sync Another Folder   {submenu}
+        5 other folders not syncing   {submenu}
             ~/work/site  |  github.com/example/site   {-> map ~/work/site as github.com/example/site}
                 runs: cordelia sync map /Users/alex/work/site
                 tip: Asks first.
@@ -51,10 +37,33 @@ tooltip: Cordelia: a device was added: travel
                 ~/.claude/projects/-Users-alex  |  Its directory is not known   {info, disabled}
                 /opt/outside  |  Outside your home directory: it cannot be mapped   {info, disabled}
 ────
-    Relays: 2 connected   {submenu}
+    Connected   {submenu}
         relay1.example.net:9474  |  Connected 1h 19m · holds the latest change   {plain, disabled}
         relay2.example.net:9474  |  Connected 1m · holds the latest change   {plain, disabled}
+    macbook · also on studio, travel   {submenu}
+        macbook  (this device)  |  amber lake quiet stone   {-> copy-key}
+            tip: Click to copy this device's key
+        studio  |  river maple candle north   {plain, disabled}
+        Added Since the Last Change   {info, disabled}
+        travel  |  copper window tiger salt · added from macbook   {plain, disabled}
+        cordelia_pk1tablet…qqqqqq  |  garden pencil orbit flame · has left · added from studio   {plain, disabled}
+        Not counted: it has not accepted yet.   {info, disabled}
+    ────
+        A device was added from macbook on 8 October: travel.   {amber, disabled}
+        Clear These Notices  |  Click to copy the command. Run it in a terminal.   {-> copy}
+            copies: cordelia devices --clear
+            says: Copied. Run it in a terminal.
+    ────
+        Add a Device  |  Copy the new machine's key first, then click here   {-> copy-add-device}
+            tip: The menu copies the command and runs nothing. Run it in a terminal.
 ────
+    Full status in Terminal   {-> status-in-terminal}
+        tip: Opens a terminal that runs cordelia status
+    Show log   {-> show-log /Users/alex/.cordelia/logs/cordelia.log}
+        tip: Opens the node's log in Console
+    Refresh   {-> refresh}
+        tip: Asks the node again now
+    Cordelia 0.2.0-alpha.10   {info, disabled}
     About Cordelia   {-> about}
     Quit Cordelia Menu   {-> quit}
         tip: The node keeps running and memory keeps syncing

@@ -1,12 +1,18 @@
 icon: cordelia dimmed
 tooltip: Cordelia: memory sync off
 
-    Memory sync off   {info, disabled}
-[ ] Sync Memory on This Mac   {-> sync on}
-        runs: cordelia sync claude
-        tip: Click to sync Claude Code's memory
+    Memory sync off   {icon circle.fill grey, info, disabled}
+    No new messages   {icon envelope, plain, disabled}
 ────
-    Your Devices: 2   {submenu}
+    Memory does not sync on this Mac   {icon arrow.triangle.2.circlepath, submenu}
+        Last change 73 days ago   {info, disabled}
+    [ ] Sync Memory on This Mac   {-> sync on}
+            runs: cordelia sync claude
+            tip: Click to sync Claude Code's memory
+────
+    Connected   {submenu}
+        127.0.0.1:29952  |  Connected 44s · holds the latest change   {plain, disabled}
+    desktop · also on b   {submenu}
         desktop  (this device)  |  later super when city   {-> copy-key}
             tip: Click to copy this device's key
         Added Since the Last Change   {info, disabled}
@@ -15,9 +21,13 @@ tooltip: Cordelia: memory sync off
         Add a Device  |  Copy the new machine's key first, then click here   {-> copy-add-device}
             tip: The menu copies the command and runs nothing. Run it in a terminal.
 ────
-    Relays: 1 connected   {submenu}
-        127.0.0.1:29952  |  Connected 44s · holds the latest change   {plain, disabled}
-────
+    Full status in Terminal   {-> status-in-terminal}
+        tip: Opens a terminal that runs cordelia status
+    Show log   {-> show-log /tmp/.tmp3HhudO/home/.cordelia/logs/cordelia.log}
+        tip: Opens the node's log in Console
+    Refresh   {-> refresh}
+        tip: Asks the node again now
+    Cordelia 0.2.0-alpha.10   {info, disabled}
     About Cordelia   {-> about}
     Quit Cordelia Menu   {-> quit}
         tip: The node keeps running and memory keeps syncing

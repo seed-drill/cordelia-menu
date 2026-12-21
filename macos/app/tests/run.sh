@@ -30,7 +30,9 @@ for status in fixtures/*.status.json; do
     config="fixtures/$name.config.json"; [ -f "$config" ] || config=/nonexistent/menubar.json
     extra=(); [ -f "fixtures/$name.args" ] && read -r -a extra < "fixtures/$name.args"
     # A case's own arguments come first: the app takes the first --home it is given.
-    got=$("$BIN" --dump-menu --status-file "$status" --config "$config" ${extra[@]+"${extra[@]}"} --home /Users/alex)
+    # A fixed clock, so that "Last change 4 days ago" reads the same on every run.
+    got=$("$BIN" --dump-menu --status-file "$status" --config "$config" ${extra[@]+"${extra[@]}"} \
+        --home /Users/alex --now 2026-12-21T12:00:00Z)
     check "$name" "$got"
 done
 # "Add a Device" copies a command and runs nothing. The other device's key goes in only

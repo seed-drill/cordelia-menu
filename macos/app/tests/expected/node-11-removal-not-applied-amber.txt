@@ -1,12 +1,17 @@
 icon: exclamationmark.triangle amber
 tooltip: Cordelia: memory: a removal not yet applied by every device
 
-    Memory: a removal not yet applied by every device   {amber, disabled}
-[ ] Sync Memory on This Mac   {-> sync on}
-        runs: cordelia sync claude
-        tip: Click to sync Claude Code's memory
+    Memory: a removal not yet applied by every device   {icon circle.fill orange, amber, disabled}
+    No new messages   {icon envelope, plain, disabled}
 ────
-    Your Devices: 2   {submenu}
+    Memory does not sync on this Mac   {icon arrow.triangle.2.circlepath, submenu}
+    [ ] Sync Memory on This Mac   {-> sync on}
+            runs: cordelia sync claude
+            tip: Click to sync Claude Code's memory
+────
+    Connected   {submenu}
+        127.0.0.1:21013  |  Connected 32s · holds the latest change   {plain, disabled}
+    laptop · also on desktop   {submenu}
         laptop  (this device)  |  quit argue arrow opera   {-> copy-key}
             tip: Click to copy this device's key
         desktop  |  eye drill top immense   {plain, disabled}
@@ -14,9 +19,13 @@ tooltip: Cordelia: memory: a removal not yet applied by every device
         Add a Device  |  Copy the new machine's key first, then click here   {-> copy-add-device}
             tip: The menu copies the command and runs nothing. Run it in a terminal.
 ────
-    Relays: 1 connected   {submenu}
-        127.0.0.1:21013  |  Connected 32s · holds the latest change   {plain, disabled}
-────
+    Full status in Terminal   {-> status-in-terminal}
+        tip: Opens a terminal that runs cordelia status
+    Show log   {-> show-log /Users/alex/.cordelia/logs/cordelia.log}
+        tip: Opens the node's log in Console
+    Refresh   {-> refresh}
+        tip: Asks the node again now
+    Cordelia 0.2.0-alpha.10   {info, disabled}
     About Cordelia   {-> about}
     Quit Cordelia Menu   {-> quit}
         tip: The node keeps running and memory keeps syncing

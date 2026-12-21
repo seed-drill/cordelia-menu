@@ -1,23 +1,16 @@
 icon: cordelia bubble
 tooltip: Cordelia: memory synced. 6 messages wait for you
 
-    Memory synced   {info, disabled}
-[x] Sync Memory on This Mac   {-> sync off}
-        runs: cordelia sync off
-        tip: Click to stop syncing memory on this device
-────
-    6 messages wait for you   {-> read-messages}
+    Everything is in sync   {icon circle.fill green, info, disabled}
+    6 messages wait for you   {icon envelope.badge, -> read-messages}
         tip: Opens a terminal to read them. There you can mark them read.
 ────
-    Your Devices: 2   {submenu}
-        desktop  |  later super when city   {plain, disabled}
-        Added Since the Last Change   {info, disabled}
-        b  (this device)  |  produce equip idle logic · added from desktop   {-> copy-key}
-            tip: Click to copy this device's key
+    Memory syncs for 3 folders   {icon arrow.triangle.2.circlepath, submenu}
+        Last change 73 days ago   {info, disabled}
+    [x] Sync Memory on This Mac   {-> sync off}
+            runs: cordelia sync off
+            tip: Click to stop syncing memory on this device
     ────
-        Add a Device  |  Copy the new machine's key first, then click here   {-> copy-add-device}
-            tip: The menu copies the command and runs nothing. Run it in a terminal.
-    Your Folders: 3   {submenu}
     [x] Home Memory   {-> home off}
             runs: cordelia sync home off
             tip: What Claude remembers outside any project. Click to stop syncing it here.
@@ -28,9 +21,27 @@ tooltip: Cordelia: memory synced. 6 messages wait for you
             runs: cordelia sync unmap /tmp/.tmptzHMkK/home/Documents/lab
             tip: Syncs as lab-notes. Click to stop syncing it here.
 ────
-    Relays: 1 connected   {submenu}
-        127.0.0.1:29952  |  Connected 42s · holds the latest change   {plain, disabled}
+    design-notes   {icon person.2.fill, plain, disabled}
+    reading-group   {icon person.2.fill, plain, disabled}
 ────
+    Connected   {submenu}
+        127.0.0.1:29952  |  Connected 42s · holds the latest change   {plain, disabled}
+    b · also on desktop   {submenu}
+        desktop  |  later super when city   {plain, disabled}
+        Added Since the Last Change   {info, disabled}
+        b  (this device)  |  produce equip idle logic · added from desktop   {-> copy-key}
+            tip: Click to copy this device's key
+    ────
+        Add a Device  |  Copy the new machine's key first, then click here   {-> copy-add-device}
+            tip: The menu copies the command and runs nothing. Run it in a terminal.
+────
+    Full status in Terminal   {-> status-in-terminal}
+        tip: Opens a terminal that runs cordelia status
+    Show log   {-> show-log /tmp/.tmptzHMkK/home/.cordelia/logs/cordelia.log}
+        tip: Opens the node's log in Console
+    Refresh   {-> refresh}
+        tip: Asks the node again now
+    Cordelia 0.2.0-alpha.10   {info, disabled}
     About Cordelia   {-> about}
     Quit Cordelia Menu   {-> quit}
         tip: The node keeps running and memory keeps syncing

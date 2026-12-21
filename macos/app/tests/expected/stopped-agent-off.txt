@@ -1,13 +1,20 @@
 icon: exclamationmark.triangle.fill urgent
 tooltip: Cordelia: the node is not running
 
-    The node is not running   {info, disabled}
+    The node is not running   {icon circle.fill red, info, disabled}
     Allow Cordelia to Start at Login…   {urgent, -> open-login-items}
         tip: macOS has the node's background item switched off, so memory stops syncing at the next login. Click to open Login Items, then switch “cordelia” on.
 ────
     Start Cordelia   {-> start-node}
         tip: It runs in the background and keeps memory in step
 ────
+    Full status in Terminal   {-> status-in-terminal}
+        tip: Opens a terminal that runs cordelia status
+    Show log   {-> show-log /Users/alex/.cordelia/logs/cordelia.log}
+        tip: Opens the node's log in Console
+    Refresh   {-> refresh}
+        tip: Asks the node again now
+    Cordelia 0.2.0-alpha.10   {info, disabled}
     About Cordelia   {-> about}
     Quit Cordelia Menu   {-> quit}
         tip: The node keeps running and memory keeps syncing

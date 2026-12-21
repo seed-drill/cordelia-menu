@@ -120,6 +120,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
                     attributes: [.foregroundColor: colour, .font: NSFont.menuFont(ofSize: 0)])
             }
             if let checked = row.checked { item.state = checked ? .on : .off }
+            // A symbol before the title: in its tint where it has one, and
+            // otherwise drawn as the menu draws text.
+            if let symbol = row.symbol, let image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil) {
+                if let tint = row.tint {
+                    let colour: NSColor = [.green: .systemGreen, .orange: .systemOrange,
+                                           .red: .systemRed, .grey: .systemGray][tint] ?? .labelColor
+                    item.image = image.withSymbolConfiguration(NSImage.SymbolConfiguration(paletteColors: [colour])) ?? image
+                } else {
+                    image.isTemplate = true
+                    item.image = image
+                }
+            }
             item.toolTip = row.tip
             if !row.children.isEmpty {
                 let sub = NSMenu()

@@ -5,7 +5,7 @@ import Foundation
 
 /// The Omarchy panel commit this app matches. See the README, "Keeping in step".
 let TRACKS = "7be7e6e"
-let APP_VERSION = "0.3.6"
+let APP_VERSION = "0.4.0"
 
 // ── About ────────────────────────────────────────────────────────────────
 
@@ -199,6 +199,12 @@ struct Model {
     /// the person to read them (Service.unreadForYou). Only the person, at a terminal, marks
     /// them read: what the menu could do, an agent running as the person could do too.
     let unreadForYou: Int
+    /// When memory last changed, as the node says it (`sync.last_change_at`). "" where it does not.
+    let lastChangeAt: String
+    /// The shared channels whose repository lists its members (`shared.repositories`).
+    let teams: [Team]
+    /// The channels this device is in that no repository here names (`shared.channels`).
+    let otherChannels: [String]
 
     init(status st: JSON, home homeDir: String) {
         let s = st["sync"] as? JSON ?? [:]
@@ -271,7 +277,66 @@ struct Model {
         let mine = integer(record(st["messages"])?["unread_by_a_person"])
         let inChannels = records(record(st["shared"])?["channels"]).map { integer($0["unread_by_a_person"]) }
         unreadForYou = ([mine] + inChannels).compactMap { $0 }.filter { $0 > 0 }.reduce(0, +)
+
+        lastChangeAt = s["last_change_at"] as? String ?? ""
+        let repositories = records(record(st["shared"])?["repositories"])
+        teams = repositories.map { r in
+            Team(name: plain(r["name"]).isEmpty ? plain(r["identity"]) : plain(r["name"]),
+                 members: records(r["members"]).map {
+                     Member(label: plain($0["label"]), key: $0["key"] as? String ?? "", isIn: $0["in"] as? Bool)
+                 },
+                 lines: records(r["lines"]).map { (says: plain($0["says"]), amber: $0["amber"] as? Bool == true) }
+                     .filter { !$0.says.isEmpty },
+                 fetched: record(r["read"])?["fetched"] as? String ?? "")
+        }
+        let named = Set(repositories.compactMap { $0["name"] as? String })
+        otherChannels = records(record(st["shared"])?["channels"]).compactMap { $0["name"] as? String }
+            .filter { !named.contains($0) }.map { plain($0) }.filter { !$0.isEmpty }
     }
+}
+
+/// A device that a shared channel's repository lists as a member.
+struct Member {
+    let label: String
+    let key: String
+    /// Whether it is in the channel yet: nil where the node cannot say.
+    let isIn: Bool?
+}
+
+/// A shared channel, by the repository that lists its members.
+struct Team {
+    let name: String
+    let members: [Member]
+    /// What the node says of it, each amber or not.
+    let lines: [(says: String, amber: Bool)]
+    /// When the member list was last pulled into the clone. "" where never.
+    let fetched: String
+}
+
+/// A time the node gave, such as `2026-10-09T04:46:03.119098072+00:00`. Its
+/// fraction of a second is dropped: the formatter reads at most three digits.
+func parseTime(_ stamp: String) -> Date? {
+    let bare = stamp.replacingOccurrences(of: #"\.\d+"#, with: "", options: .regularExpression)
+    let reader = ISO8601DateFormatter()
+    reader.formatOptions = [.withInternetDateTime]
+    return reader.date(from: bare)
+}
+
+/// How long before `now` a time the node gave was, as a person says it:
+/// "just now", "4 days ago". "" where the time cannot be read.
+func ago(_ stamp: String, now: Date) -> String {
+    guard let then = parseTime(stamp) else { return "" }
+    let secs = Int(now.timeIntervalSince(then))
+    for (size, word) in [(86400, "day"), (3600, "hour"), (60, "minute")] where secs >= max(size, 90) {
+        let n = secs / size
+        return "\(n) \(word)\(n == 1 ? "" : "s") ago"
+    }
+    return "just now"
+}
+
+/// `1 device`, `3 devices`.
+func plural(_ n: Int, _ word: String) -> String {
+    n == 1 ? "1 \(word)" : "\(n) \(word)s"
 }
 
 private func strings(_ value: Any?) -> [String] {
