@@ -1,0 +1,3 @@
+This is for a person at a terminal. An agent must not run it, and must not answer its question.
+This device has no message of the agent lab-notes.
+The messages are not marked as read by a person. This did not run at a terminal.

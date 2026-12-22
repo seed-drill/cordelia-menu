@@ -11,6 +11,11 @@
 //       [--cli-version V]          that version instead of asking `cordelia` ("" for none)
 //   Cordelia --dump-add-device     print the command "Add a Device" would copy and what it
 //       --clipboard TEXT --own KEY   would say, for that clipboard and that key of this device
+//   Cordelia --dump-messages       print the page "Read Messages as Markdown" would open, and exit; with
+//       --log-file F               what `cordelia msg log` printed with no terminal, saved; once for
+//                                  each folder. The dump never runs that command itself
+//       [--status-file F]          a saved `status --json`, for the shared channels where messages wait
+//       [--now TIME] [--zone ID]   that time, and that time zone, such as UTC
 //   Cordelia --login-item on|off|status   open this app at login, or not
 //   Cordelia --make-iconset DIR    write the app icon's PNGs (used by build.sh)
 //   Cordelia --make-menubar-image FILE   write the menu bar mark as a PNG, enlarged, to look at
@@ -49,6 +54,26 @@ if arguments.contains("--dump-about") {
 if arguments.contains("--dump-add-device") {
     let made = addDeviceCommand(clipboard: option("--clipboard") ?? "", own: option("--own") ?? "")
     print("copies: \(made.command)\nsays: \(made.note)")
+    exit(0)
+}
+
+if arguments.contains("--dump-messages") {
+    var logs: [(code: Int32, out: String, err: String)] = []
+    for (i, flag) in arguments.enumerated() where flag == "--log-file" && i + 1 < arguments.count {
+        guard let data = FileManager.default.contents(atPath: arguments[i + 1]) else {
+            FileHandle.standardError.write("cannot read \(arguments[i + 1])\n".data(using: .utf8)!)
+            exit(2)
+        }
+        logs.append((0, String(decoding: data, as: UTF8.self), ""))
+    }
+    var shared: [ChannelWaiting] = []
+    if let file = option("--status-file"), let data = FileManager.default.contents(atPath: file) {
+        let status = (try? JSONSerialization.jsonObject(with: data)) as? JSON ?? [:]
+        shared = Model(status: status, home: option("--home") ?? NSHomeDirectory()).channelsWaiting
+    }
+    let made = messagesPage(logs: logs, shared: shared, now: option("--now").flatMap(parseTime) ?? Date(),
+                            zone: option("--zone").flatMap(TimeZone.init(identifier:)) ?? .current)
+    print(made.page, terminator: "")
     exit(0)
 }
 

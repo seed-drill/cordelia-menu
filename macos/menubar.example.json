@@ -1,4 +1,5 @@
 {
   "command": "~/.cordelia/bin/cordelia",
-  "never": ["~", "github.com/your-company/*", "~/client-work"]
+  "never": ["~", "github.com/your-company/*", "~/client-work"],
+  "messages_markdown": false
 }

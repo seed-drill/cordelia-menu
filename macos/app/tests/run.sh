@@ -35,6 +35,17 @@ for status in fixtures/*.status.json; do
         --home /Users/alex --now 2026-12-21T12:00:00Z)
     check "$name" "$got"
 done
+# The page that "Read Messages as Markdown" opens, from what `cordelia msg log` printed with no
+# terminal, saved: fixtures/<name>.msglog.txt, with <name>.msglog2.txt for a second folder, and
+# <name>.status.json, where there is one, for the shared channels. The dump never runs
+# `msg log`. A fixed clock and time zone, so that "As of" reads the same on every run.
+for log in fixtures/*.msglog.txt; do
+    name=$(basename "$log" .msglog.txt)
+    logs=(--log-file "$log"); [ -f "fixtures/$name.msglog2.txt" ] && logs+=(--log-file "fixtures/$name.msglog2.txt")
+    status=(); [ -f "fixtures/$name.status.json" ] && status=(--status-file "fixtures/$name.status.json")
+    check "$name-page" "$("$BIN" --dump-messages "${logs[@]}" ${status[@]+"${status[@]}"} \
+        --now 2026-12-21T12:00:00Z --zone UTC)"
+done
 # "Add a Device" copies a command and runs nothing. The other device's key goes in only
 # where the clipboard holds a key and nothing else, and never this device's own.
 OTHER=cordelia_pk1studioqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq

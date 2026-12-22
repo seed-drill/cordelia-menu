@@ -17,6 +17,10 @@ enum Act {
     /// Open a terminal that runs `cordelia msg log`, where the person reads the messages
     /// and marks them read. The menu marks nothing itself.
     case readMessages
+    /// Open the messages between the person's agents as a Markdown page (Messages.swift):
+    /// `cordelia msg log` is run for each of `folders`, away from a terminal, where it marks
+    /// nothing. Offered only where the settings ask for it.
+    case messagesPage(folders: [String], shared: [ChannelWaiting])
     case home(on: Bool)
     /// Sync a folder the node lists, with what its row says maps it.
     case map(args: [String], cwd: String, under: String, title: String)
@@ -51,6 +55,7 @@ enum Act {
         case .setSync(let on): return "sync " + (on ? "on" : "off")
         case .startNode: return "start-node"
         case .readMessages: return "read-messages"
+        case .messagesPage: return "messages-page"
         case .home(let on): return "home " + (on ? "on" : "off")
         case .map(_, _, let under, let title): return "map \(title)" + (under.isEmpty ? "" : " as \(under)")
         case .stop(_, let title): return "stop \(title)"
@@ -83,6 +88,8 @@ func command(for act: Act) -> [String]? {
     case .map(let args, _, _, _): return args
     case .stop(let target, _): return ["sync", "unmap", target]
     case .noticeSeen: return ["sync", "status", "--seen"]
+    // Once for each folder that syncs, in that folder, with no terminal.
+    case .messagesPage: return ["msg", "log"]
     default: return nil
     }
 }
@@ -344,13 +351,28 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
 
     // ── Messages for you ── Always shown (cordelia-node#391). You read them, and
     // mark them read, at a terminal: the click opens one that runs
-    // `cordelia msg log`. The menu never runs it itself, and shows no text.
+    // `cordelia msg log`. The menu never runs it itself, and shows no text,
+    // unless the settings ask for the page below.
     if m.unreadForYou > 0 {
         rows.append(Row(title: forYou(m.unreadForYou), act: .readMessages,
                         tip: "Opens a terminal to read them. There you can mark them read.",
                         symbol: "envelope.badge"))
     } else {
         rows.append(Row(title: "No new messages", tone: .plain, symbol: "envelope"))
+    }
+    // The messages between your own agents as a Markdown page, where the
+    // settings say "messages_markdown": true. Always there then: the count
+    // above leaves out a message between two agents of one device. The page
+    // marks nothing, and holds no text of a shared channel.
+    if config.messagesMarkdown {
+        var folders: [String] = []
+        for mapping in m.mappings where !mapping.folder.isEmpty && !folders.contains(mapping.folder) {
+            folders.append(mapping.folder)
+        }
+        rows.append(Row(title: "Read Messages as Markdown",
+                        act: .messagesPage(folders: folders, shared: m.channelsWaiting),
+                        tip: "Opens the messages between your agents as a page. Nothing is marked read.",
+                        symbol: "doc.text"))
     }
 
     // Conflicts and the notice stay at the head: they show only when

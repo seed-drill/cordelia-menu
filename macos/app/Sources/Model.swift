@@ -5,7 +5,7 @@ import Foundation
 
 /// The Omarchy panel commit this app matches. See the README, "Keeping in step".
 let TRACKS = "268870d"
-let APP_VERSION = "0.4.1"
+let APP_VERSION = "0.5.0"
 
 // ── About ────────────────────────────────────────────────────────────────
 
@@ -33,6 +33,9 @@ typealias JSON = [String: Any]
 struct Config {
     var command: String
     var never: [String]
+    /// The menu offers the messages between the person's agents as a Markdown
+    /// page (Messages.swift). Off unless the file says `true`.
+    var messagesMarkdown: Bool = false
     var broken: Bool
 
     /// The settings file, or the defaults if there is none. A file that can't
@@ -54,7 +57,9 @@ struct Config {
             never = list.map { "\($0)".trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
         }
         let command = (cfg["command"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? fallback
-        return Config(command: expandTilde(command, home: home), never: never, broken: false)
+        // Only `true` turns the page on: not 1, and not "true".
+        let page = (cfg["messages_markdown"] as? NSNumber).map { CFGetTypeID($0) == CFBooleanGetTypeID() && $0.boolValue } ?? false
+        return Config(command: expandTilde(command, home: home), never: never, messagesMarkdown: page, broken: false)
     }
 }
 
@@ -199,6 +204,8 @@ struct Model {
     /// the person to read them (Service.unreadForYou). Only the person, at a terminal, marks
     /// them read: what the menu could do, an agent running as the person could do too.
     let unreadForYou: Int
+    /// The shared channels where messages wait for the person, each with how many.
+    let channelsWaiting: [ChannelWaiting]
     /// When memory last changed, as the node says it (`sync.last_change_at`). "" where it does not.
     let lastChangeAt: String
     /// The shared channels whose repository lists its members (`shared.repositories`).
@@ -277,6 +284,10 @@ struct Model {
         let mine = integer(record(st["messages"])?["unread_by_a_person"])
         let inChannels = records(record(st["shared"])?["channels"]).map { integer($0["unread_by_a_person"]) }
         unreadForYou = ([mine] + inChannels).compactMap { $0 }.filter { $0 > 0 }.reduce(0, +)
+        channelsWaiting = records(record(st["shared"])?["channels"]).compactMap {
+            guard let n = integer($0["unread_by_a_person"]), n > 0 else { return nil }
+            return ChannelWaiting(name: plain($0["name"]), count: n)
+        }
 
         lastChangeAt = s["last_change_at"] as? String ?? ""
         let repositories = records(record(st["shared"])?["repositories"])
