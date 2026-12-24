@@ -95,7 +95,8 @@ if let dir = option("--make-iconset") {
 }
 
 if let file = option("--make-menubar-image") {
-    exit(writeMenuBarImage(file, bubble: arguments.contains("--bubble"), sign: option("--sign")) ? 0 : 1)
+    let state = option("--state").flatMap(MarkState.init(rawValue:)) ?? .synced
+    exit(writeMenuBarImage(file, state: state, light: arguments.contains("--light")) ? 0 : 1)
 }
 
 let app = NSApplication.shared

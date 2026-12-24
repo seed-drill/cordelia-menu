@@ -30,13 +30,14 @@ private func drawIcon(size: CGFloat) {
     let inset = size * 0.1
     let tile = NSRect(x: inset, y: inset, width: size - 2 * inset, height: size - 2 * inset)
     let shape = NSBezierPath(roundedRect: tile, xRadius: tile.width * 0.225, yRadius: tile.width * 0.225)
-    // The site's card and page backgrounds (#131e28 over #0a1118), and its accent (#1DD3B0).
+    // The site's card and page backgrounds (#131e28 over #0a1118).
     let top = NSColor(srgbRed: 0x13 / 255.0, green: 0x1e / 255.0, blue: 0x28 / 255.0, alpha: 1)
     let bottom = NSColor(srgbRed: 0x0a / 255.0, green: 0x11 / 255.0, blue: 0x18 / 255.0, alpha: 1)
     NSGradient(starting: top, ending: bottom)?.draw(in: shape, angle: -90)
 
-    // The mark in the middle 80% of the tile.
+    // The mark in the middle 80% of the tile: the ring in the site's text colour, the dot in its accent.
     let box = tile.width * 0.8
-    NSColor(srgbRed: 0x1d / 255.0, green: 0xd3 / 255.0, blue: 0xb0 / 255.0, alpha: 1).setStroke()
-    strokeCordeliaMark(in: NSRect(x: tile.midX - box / 2, y: tile.midY - box / 2, width: box, height: box))
+    drawCordeliaMark(in: NSRect(x: tile.midX - box / 2, y: tile.midY - box / 2, width: box, height: box),
+                     ring: NSColor(srgbRed: 0xf0 / 255.0, green: 0xf4 / 255.0, blue: 0xf2 / 255.0, alpha: 1),
+                     dot: NSColor(srgbRed: 0x1d / 255.0, green: 0xd3 / 255.0, blue: 0xb0 / 255.0, alpha: 1))
 }

@@ -16,6 +16,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
     private let menu = NSMenu()
     private var timer: Timer?
     private var cliVersion = ""
+    /// What the mark shows, and while memory syncs, where its dot is.
+    private var shown = MarkState.synced
+    private var degrees: CGFloat?
+    private var turning: Timer?
+    private var bar: NSKeyValueObservation?
     private lazy var actions = Actions(home: home, config: { [unowned self] in self.config() })
 
     private var configPath: String { home + "/.config/cordelia/menubar.json" }
@@ -32,6 +37,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         menu.autoenablesItems = false
         item.menu = menu
         item.button?.imagePosition = .imageOnly
+        // The bar turns light or dark with the desktop behind it, and the ring with it.
+        bar = item.button?.observe(\.effectiveAppearance) { [weak self] _, _ in
+            DispatchQueue.main.async { self?.paint() }
+        }
         actions.changed = { [weak self] in self?.refresh() }
         Notifier.setUp(delegate: self)
         logAction("started: Cordelia menu \(APP_VERSION), panel \(TRACKS), pid \(ProcessInfo.processInfo.processIdentifier)")
@@ -67,25 +76,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
 
     private func draw(_ tree: MenuTree) {
         guard let button = item.button else { return }
-        // Cordelia's own mark always. A level or a passing state is a sign at
-        // its corner, never in its place.
-        if tree.symbol == MARK {
-            // Messages wait for the person: a speech bubble at the mark's corner.
-            button.image = tree.bubble ? withBubble(cordeliaMarkImage()) : cordeliaMarkImage()
-        } else if tree.urgent {
-            // Red is highlighted: the sign in red, and the mark in the bar's
-            // own colour, which a coloured image must be given.
-            var ink = NSColor.black
-            button.effectiveAppearance.performAsCurrentDrawingAppearance {
-                ink = NSColor.labelColor.usingColorSpace(.sRGB) ?? .black
-            }
-            button.image = withSign(tree.symbol, colour: .systemRed, markColour: ink, large: true)
-        } else {
-            // Amber and the passing states are drawn as the bar draws any other item.
-            button.image = withSign(tree.symbol, large: tree.amber)
-        }
+        shown = MarkState(tree)
         button.appearsDisabled = tree.dimmed
         button.toolTip = tree.tooltip
+        // The dot goes round while memory syncs, unless this Mac asks for less motion.
+        if shown == .syncing && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            if turning == nil {
+                let t = Timer(timeInterval: 1.0 / 15, repeats: true) { [weak self] _ in self?.turn() }
+                RunLoop.main.add(t, forMode: .common)
+                turning = t
+            }
+        } else {
+            turning?.invalidate()
+            turning = nil
+            degrees = nil
+        }
+        paint()
+    }
+
+    /// One step of the dot round the ring, clockwise: once round in 1.6 seconds.
+    private func turn() {
+        degrees = (degrees ?? 40) - 15
+        paint()
+    }
+
+    private func paint() {
+        guard let button = item.button else { return }
+        button.image = degrees.map { menuBarImage(shown, for: button.effectiveAppearance, degrees: $0) }
+            ?? menuBarImage(shown, for: button.effectiveAppearance)
     }
 
     // The status call takes about 10 ms, so the menu is filled as it opens.
