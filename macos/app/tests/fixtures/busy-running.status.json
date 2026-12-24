@@ -1,11 +1,40 @@
 {
-  "version": "0.2.0-alpha.10",
   "device": "cordelia_pk1cjq8d7eejumugt6ujve4sxs774wswt848df8q2t0fegghr0646zs0znwtm",
-  "role": "personal",
-  "state": "busy",
+  "holds": [],
   "level": null,
+  "no_relay_secs": null,
+  "node_version": "0.2.0-alpha.10",
+  "outbox_refused": [],
+  "outbox_waiting": 0,
+  "peers": {
+    "hot": 1,
+    "list": [
+      {
+        "address": "127.0.0.1:29952",
+        "connected_secs": 41,
+        "idle_secs": 0,
+        "key": "cordelia_pk1ewjyumn7gy875t92wr7nu395u5rq4apxwceplfpfcjm4hmt2r32qdr2ssq",
+        "role": "relay",
+        "state": "hot"
+      }
+    ],
+    "relays": [
+      {
+        "error": null,
+        "host": "127.0.0.1:29952",
+        "key": null,
+        "last_tried_secs": null,
+        "state": "connected",
+        "unreachable_secs": null
+      }
+    ],
+    "warm": 0
+  },
+  "role": "personal",
   "running": true,
-  "slow": true,
-  "summary": "memory: node busy",
-  "holds": []
+  "state": "busy",
+  "summary": "memory: the node is busy",
+  "uptime_secs": 46,
+  "version": "0.2.0-alpha.10",
+  "slow": true
 }

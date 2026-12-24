@@ -235,7 +235,7 @@ func bytes(_ n: Int) -> String {
 /// Whether `cordelia stats` may be run: only beside a running node of the
 /// command's own version, on a person's device. It opens the database itself.
 func maySize(_ m: Model) -> Bool {
-    m.running && !m.version.isEmpty && m.nodeVersion == m.version && m.role == "personal"
+    m.running && m.state != "busy" && !m.version.isEmpty && m.nodeVersion == m.version && m.role == "personal"
 }
 
 /// How much memory this device stores, as the first line says it while

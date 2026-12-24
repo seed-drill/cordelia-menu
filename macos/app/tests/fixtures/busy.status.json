@@ -6,6 +6,6 @@
   "level": null,
   "running": null,
   "slow": true,
-  "summary": "memory: node busy",
+  "summary": "memory: the node is busy",
   "holds": []
 }

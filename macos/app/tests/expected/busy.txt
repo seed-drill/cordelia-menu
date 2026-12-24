@@ -1,7 +1,7 @@
 icon: cordelia
-tooltip: Cordelia: memory: node busy
+tooltip: Cordelia: memory: the node is busy
 
-    Memory: node busy   {icon circle.fill grey, info, disabled}
+    Memory: the node is busy   {icon circle.fill grey, info, disabled}
 ────
     Full status in Terminal   {-> status-in-terminal}
         tip: Opens a terminal that runs cordelia status
