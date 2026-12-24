@@ -5,7 +5,7 @@ import Foundation
 
 /// The Omarchy panel commit this app matches. See the README, "Keeping in step".
 let TRACKS = "268870d"
-let APP_VERSION = "0.4.2"
+let APP_VERSION = "0.4.3"
 
 // ── About ────────────────────────────────────────────────────────────────
 
@@ -221,7 +221,7 @@ struct Model {
         role = st["role"] as? String ?? ""
         version = st["version"] as? String ?? ""
         nodeVersion = st["node_version"] as? String ?? ""
-        otherVersion = running && !version.isEmpty && nodeVersion != version
+        otherVersion = running && state != "busy" && !version.isEmpty && nodeVersion != version
 
         syncOn = s["enabled"] as? Bool == true
         mappings = records(s["mappings"]).map { (folder: $0["folder"] as? String ?? "", name: $0["name"] as? String ?? "") }

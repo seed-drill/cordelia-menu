@@ -335,6 +335,9 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
                            + "Click to open Login Items, then switch “cordelia” on.",
                         tone: .urgent))
     }
+    // A node that runs and was too busy to answer in time: there is nothing to
+    // start, and the menu asks again by itself.
+    if m.state == "busy" { return tree(rows) }
     if !m.running {
         rows.append(.line)
         rows.append(Row(title: "Start Cordelia", act: .startNode,

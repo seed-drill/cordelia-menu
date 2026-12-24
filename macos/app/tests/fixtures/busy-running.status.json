@@ -1,0 +1,11 @@
+{
+  "version": "0.2.0-alpha.10",
+  "device": "cordelia_pk1cjq8d7eejumugt6ujve4sxs774wswt848df8q2t0fegghr0646zs0znwtm",
+  "role": "personal",
+  "state": "busy",
+  "level": null,
+  "running": true,
+  "slow": true,
+  "summary": "memory: node busy",
+  "holds": []
+}
