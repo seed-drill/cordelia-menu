@@ -244,7 +244,7 @@ Item {
   // command: never beside a node of another version, or with none running.
   // Where it is not run, no sizes are shown.
   function readStats() {
-    var same = status.running === true && typeof status.version === "string" && status.version !== ""
+    var same = running && typeof status.version === "string" && status.version !== ""
       && status.node_version === status.version
     if (!same) {
       stats = null
