@@ -262,7 +262,8 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
     let sign = red ? "red" : (amber ? "amber" : m.state)
     var rows: [Row] = []
 
-    // The foot (cordelia-node#391): what is behind the menu, then the version, greyed.
+    // The foot (cordelia-node#391): what is behind the menu. The versions, of
+    // Cordelia and of this menu, are in About Cordelia, and in no row of their own.
     var tail: [Row] = [.line]
     if m.installed {
         tail.append(Row(title: "Full status in Terminal", act: .statusInTerminal,
@@ -270,8 +271,6 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
         tail.append(Row(title: "Show log", act: .showLog(home + "/.cordelia/logs/cordelia.log"),
                         tip: "Opens a terminal with the last lines of the node's log, and each new one"))
         tail.append(Row(title: "Refresh", act: .refresh, tip: "Asks the node again now"))
-        let version = m.version.isEmpty ? m.nodeVersion : m.version
-        if !version.isEmpty { tail.append(note("Cordelia " + plain(version))) }
     }
     tail.append(Row(title: "About Cordelia", act: .about))
     tail.append(Row(title: "Quit Cordelia Menu", act: .quit, tip: "The node keeps running and memory keeps syncing"))
@@ -341,7 +340,7 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
     if !m.running {
         rows.append(.line)
         rows.append(Row(title: "Start Cordelia", act: .startNode,
-                        tip: "It runs in the background and keeps memory in step"))
+                        tip: "It runs in the background and keeps memory the same on all your computers"))
         return tree(rows)
     }
 

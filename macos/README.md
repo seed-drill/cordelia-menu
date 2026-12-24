@@ -33,8 +33,11 @@ The rest is one row a subject, each with the detail in its submenu. The layout c
   - A device with no recovery phrase yet shows three ways on, each a command to copy: `cordelia phrase` (only if you have never made a phrase), `cordelia accept <key>` (after `add-device` on a machine that has the phrase), and `cordelia recover` (if you lost every device; do not make a new phrase first).
   - What the node has to tell you is listed, with *Clear These Notices*, which copies `cordelia devices --clear`.
   - The menu runs none of these commands. Each asks at a terminal, so the menu copies it.
-- **Full status in Terminal** opens a terminal that runs `cordelia status`. **Show log** opens a terminal with the last 200 lines of the node's log, then each new one (`tail -F`), until you press Enter: the log is never cut, and Console stalls on a large one. **Refresh** asks the node again now. Then the version of Cordelia, greyed.
-- **About Cordelia** has the versions of the node and of this menu.
+- **Full status in Terminal** opens a terminal that runs `cordelia status`. **Show log** opens a terminal with the last 200 lines of the node's log, then each new one (`tail -F`), until you press Enter: the log is never cut, and Console stalls on a large one. **Refresh** asks the node again now.
+- **About Cordelia** has the versions of the node and of this menu, both on its version line: `Version 0.2.0-alpha.29 · Menu 0.5.0`. Its button **View Release Notes** opens Cordelia's release notes in a window: each release with its date and its notes, the newest first, with the one this Mac runs marked *Installed* and any after it *Newer than yours*.
+  - **The notes are fetched from github.com** when you click, and when you ask again in the window. This is the one thing the menu uses the network for, and it does so at no other time: it keeps no copy, sends nothing of this Mac, and looks for no update by itself.
+  - **A link in the notes can be clicked** only where it goes to GitHub or to seeddrill.ai.
+  - **The size of the text is yours to set,** with the two buttons at the top, or Command-Plus and Command-Minus; Command-0 is the usual size. The app keeps your choice.
 - **Quit Cordelia Menu** closes the menu bar app only. The node keeps running and memory keeps syncing.
 
 Hover over any row to see what it does. Each action shows a notification. Every click and its outcome are logged to `~/.cordelia/logs/menubar.log`, so a click that did nothing can be seen.
@@ -101,12 +104,13 @@ Port the change and move `TRACKS`. The files map one to one:
 | `Actions.swift` | its command functions |
 | `MenuTree.swift` | the sections of `Panel.qml`, with its words, as menu rows |
 | `App.swift` | draws the rows as a native menu; no logic of its own |
+| `Releases.swift`, `ReleaseNotesWindow.swift`, `TextSize.swift` | nothing: About Cordelia's window and its release notes are this app's alone |
 
 Neither widget holds any logic of its own about state. The icon, the summary and what holds come from the node (`status --json`: `state`, `summary`, `level`, `holds`, `notes`), so a change there reaches both without touching either.
 
 The size of stored memory comes from `cordelia stats --json`. `stats` opens the database itself, so the app runs it as the panel does: only when the menu opens, and only where the status just read says that a node runs, on a person's device, at the command's own version.
 
-Two things differ from the panel on purpose. The size sits with the summary in the first line, and the never-sync list, below, is this app's alone. The layout of the contributor's menu (seed-drill/cordelia-node#391) is this menu's alone; the panel has its words (#26).
+Three things differ from the panel on purpose. The size sits with the summary in the first line. The never-sync list, above, is this app's alone, and so are the release notes in About Cordelia. The layout of the contributor's menu (seed-drill/cordelia-node#391) is this menu's alone; the panel has its words (#26).
 
 ## Tests
 
@@ -121,4 +125,4 @@ Each `.status.json` in `tests/fixtures/` is a saved `status --json`, some with a
 
 The `node-*.status.json` fixtures are a real node's answers at `v0.2.0-alpha.10`, byte for byte, one for each state: its own real-process tests made them, with made-up labels and relays on loopback. Each has an `.args` file with the temporary home directory it was made under. The other fixtures are written by hand, for what those do not reach: the never-sync list, a node macOS will not start, several faults at once, a team channel (`team-channel`, with made-up members), and the notes of `v0.2.0-alpha.25` (`notes`, `notes-under-a-hold`, whose holds and notes carry that version's words and fields). Apart from those two, their wording is not the node's.
 
-`Cordelia.app/Contents/MacOS/Cordelia --dump-menu` prints the menu for the node on this Mac. `--dump-about` prints what the About window says: the node's version at the top, the menu's own beneath. `--dump-add-device` prints what *Add a Device* would copy for a given clipboard.
+`Cordelia.app/Contents/MacOS/Cordelia --dump-menu` prints the menu for the node on this Mac. `--dump-about` prints what the About window says: the node's version and the menu's own, on one line. `--dump-release-notes --releases-file <file>` prints the window of release notes for a saved answer of GitHub's, of which `tests/fixtures/` has one as `.releases.json`, written by hand with made-up releases; it asks GitHub nothing. `--dump-add-device` prints what *Add a Device* would copy for a given clipboard.
