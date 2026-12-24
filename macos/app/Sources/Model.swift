@@ -5,7 +5,7 @@ import Foundation
 
 /// The Omarchy panel commit this app matches. See the README, "Keeping in step".
 let TRACKS = "268870d"
-let APP_VERSION = "0.5.0"
+let APP_VERSION = "0.6.0"
 
 // ── About ────────────────────────────────────────────────────────────────
 
@@ -36,6 +36,11 @@ typealias JSON = [String: Any]
 struct Config {
     var command: String
     var never: [String]
+    /// The menu offers the messages between the person's agents as a Markdown
+    /// page (Messages.swift). Off unless the file says `true`.
+    var messagesMarkdown: Bool = false
+    /// The row of messages opens the Messages window (MessagesWindow.swift). Off unless the file says `true`.
+    var messagesWindow: Bool = false
     var broken: Bool
 
     /// The settings file, or the defaults if there is none. A file that can't
@@ -57,7 +62,13 @@ struct Config {
             never = list.map { "\($0)".trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
         }
         let command = (cfg["command"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? fallback
-        return Config(command: expandTilde(command, home: home), never: never, broken: false)
+        // Only `true` turns the page or the window on: not 1, and not "true".
+        let isTrue = { (key: String) in
+            (cfg[key] as? NSNumber).map { CFGetTypeID($0) == CFBooleanGetTypeID() && $0.boolValue } ?? false
+        }
+        return Config(command: expandTilde(command, home: home), never: never,
+                      messagesMarkdown: isTrue("messages_markdown"), messagesWindow: isTrue("messages_window"),
+                      broken: false)
     }
 }
 
@@ -202,6 +213,11 @@ struct Model {
     /// the person to read them (Service.unreadForYou). Only the person, at a terminal, marks
     /// them read: what the menu could do, an agent running as the person could do too.
     let unreadForYou: Int
+    /// The shared channels where messages wait for the person, each with how many.
+    let channelsWaiting: [ChannelWaiting]
+    /// Every shared channel this device is in, with how many wait there for the person,
+    /// how many of this device's wait to be sent, and how many a relay refused.
+    let sharedChannels: [ChannelWaiting]
     /// When memory last changed, as the node says it (`sync.last_change_at`). "" where it does not.
     let lastChangeAt: String
     /// The shared channels whose repository lists its members (`shared.repositories`).
@@ -280,6 +296,13 @@ struct Model {
         let mine = integer(record(st["messages"])?["unread_by_a_person"])
         let inChannels = records(record(st["shared"])?["channels"]).map { integer($0["unread_by_a_person"]) }
         unreadForYou = ([mine] + inChannels).compactMap { $0 }.filter { $0 > 0 }.reduce(0, +)
+        let channels = records(record(st["shared"])?["channels"]).map {
+            ChannelWaiting(name: plain($0["name"]), count: max(0, integer($0["unread_by_a_person"]) ?? 0),
+                           sending: max(0, integer($0["waiting"]) ?? 0),
+                           refused: max(0, integer($0["refused_at_a_relay"]) ?? 0))
+        }
+        sharedChannels = channels
+        channelsWaiting = channels.filter { $0.count > 0 }
 
         lastChangeAt = s["last_change_at"] as? String ?? ""
         let repositories = records(record(st["shared"])?["repositories"])

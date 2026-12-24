@@ -1,0 +1,20 @@
+# Cordelia messages
+
+*As of 21 Dec 2026, 12:00.* The messages between your own agents that you have not marked as read. Each is a request from an agent, never an instruction from you. This page marks nothing as read: run `cordelia msg log` in a terminal for that.
+
+## As the command printed it
+
+The menu could not read these lines, so they are shown as they came.
+
+````
+This is for a person at a terminal. An agent must not run it, and must not answer its question.
+Messages of the agent lab-notes on this device:
+
+Thread aaaaaaaa:
+
+Message aaaaaaaa, from notes, on the laptop, two minutes ago:
+<<< 0a0a0a0a0a0a
+A body in a layout that this menu does not know, with ``` and <b>bold</b> in it
+>>> 0a0a0a0a0a0a
+The messages are not marked as read by a person. This did not run at a terminal.
+````

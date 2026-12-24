@@ -18,6 +18,24 @@
 //                                              [--text-scale N]
 //   Cordelia --dump-add-device     print the command "Add a Device" would copy and what it
 //       --clipboard TEXT --own KEY   would say, for that clipboard and that key of this device
+//   Cordelia --dump-messages       print the page "Read Messages as Markdown" would open, and exit; with
+//       --log-file F               what `cordelia msg log` printed with no terminal, saved; once for
+//                                  each folder. The dump never runs that command itself
+//       [--status-file F]          a saved `status --json`, for the shared channels where messages wait
+//       [--now TIME] [--zone ID]   that time, and that time zone, such as UTC
+//   Cordelia --dump-window         print the Messages window as text and exit; from one of
+//       --sample                   the sample, or
+//       --log-file F               what `cordelia msg log` printed with no terminal, saved; once for each
+//                                  folder; with [--status-file F] for the shared channels where messages
+//                                  wait. The dump never runs `msg log` itself
+//       [--now TIME] [--zone ID]   that time, instead of the clock, and that time zone, such as UTC
+//   Cordelia --make-window-image FILE   write a picture of that window as a PNG, to look at; from the
+//                                       same places, [--page] with the page's button in it,
+//                                       [--text-scale N] with its text that many times its usual size, and
+//                                       [--box sent|read] with that list showing
+//   Cordelia --dump-window-asks    print when the Messages window asks Cordelia and when it lets an answer go,
+//                                  for a window that opens, closes and opens again; no window is drawn
+//   Cordelia --show-sample-window  run the menu bar item, and open the Messages window with the sample
 //   Cordelia --login-item on|off|status   open this app at login, or not
 //   Cordelia --make-iconset DIR    write the app icon's PNGs (used by build.sh)
 //   Cordelia --make-menubar-image FILE   write the menu bar mark as a PNG, enlarged, to look at
@@ -92,6 +110,63 @@ if arguments.contains("--dump-add-device") {
     exit(0)
 }
 
+if arguments.contains("--dump-messages") {
+    var logs: [(code: Int32, out: String, err: String)] = []
+    for (i, flag) in arguments.enumerated() where flag == "--log-file" && i + 1 < arguments.count {
+        guard let data = FileManager.default.contents(atPath: arguments[i + 1]) else {
+            FileHandle.standardError.write("cannot read \(arguments[i + 1])\n".data(using: .utf8)!)
+            exit(2)
+        }
+        logs.append((0, String(decoding: data, as: UTF8.self), ""))
+    }
+    var shared: [ChannelWaiting] = []
+    if let file = option("--status-file"), let data = FileManager.default.contents(atPath: file) {
+        let status = (try? JSONSerialization.jsonObject(with: data)) as? JSON ?? [:]
+        shared = Model(status: status, home: option("--home") ?? NSHomeDirectory()).channelsWaiting
+    }
+    let made = messagesPage(logs: logs, shared: shared, now: option("--now").flatMap(parseTime) ?? Date(),
+                            zone: option("--zone").flatMap(TimeZone.init(identifier:)) ?? .current)
+    print(made.page, terminator: "")
+    exit(0)
+}
+
+if arguments.contains("--dump-window") || option("--make-window-image") != nil {
+    let now = option("--now").flatMap(parseTime) ?? Date()
+    let answer: DisplayAnswer
+    if arguments.contains("--sample") {
+        answer = sampleAnswer(now: now)
+    } else {
+        var logs: [(code: Int32, out: String, err: String)] = []
+        for (i, flag) in arguments.enumerated() where flag == "--log-file" && i + 1 < arguments.count {
+            guard let data = FileManager.default.contents(atPath: arguments[i + 1]) else {
+                FileHandle.standardError.write("cannot read \(arguments[i + 1])\n".data(using: .utf8)!)
+                exit(2)
+            }
+            logs.append((0, String(decoding: data, as: UTF8.self), ""))
+        }
+        var shared: [ChannelWaiting] = []
+        if let file = option("--status-file"), let data = FileManager.default.contents(atPath: file) {
+            let status = (try? JSONSerialization.jsonObject(with: data)) as? JSON ?? [:]
+            shared = Model(status: status, home: option("--home") ?? NSHomeDirectory()).sharedChannels
+        }
+        answer = displayAnswer(logs: logs, shared: shared)
+    }
+    let zone = option("--zone").flatMap(TimeZone.init(identifier:)) ?? .current
+    if let file = option("--make-window-image") {
+        let box = option("--box").flatMap { name in Box.allCases.first { $0.rawValue.lowercased().hasPrefix(name.lowercased()) } }
+        exit(writeMessagesWindowImage(file, answer: answer, now: now, offersPage: arguments.contains("--page"),
+                                      scale: option("--text-scale").flatMap(Double.init) ?? 1,
+                                      box: box ?? .waiting, zone: zone) ? 0 : 1)
+    }
+    print(dump(answer, now: now, zone: zone), terminator: "")
+    exit(0)
+}
+
+if arguments.contains("--dump-window-asks") {
+    print(dumpWindowAsks(), terminator: "")
+    exit(0)
+}
+
 if arguments.contains("--dump-menu") {
     let home = option("--home") ?? NSHomeDirectory()
     let config = Config.load(path: option("--config") ?? home + "/.config/cordelia/menubar.json", home: home)
@@ -143,4 +218,7 @@ let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate
 app.setActivationPolicy(.accessory)
+if arguments.contains("--show-sample-window") {
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { delegate.showSampleWindow() }
+}
 app.run()

@@ -1,0 +1,19 @@
+This is for a person at a terminal. An agent must not run it, and must not answer its question.
+This device has no message of the agent lab-notes.
+
+Shared channels on this device:
+
+"design-notes" (channel orbit canal fringe velvet), at 127.0.0.1:29952:
+  Device (amber birch cedar delta elm fir) "desk", first seen on this device on 2026-12-01.
+  Kept back: 3 from (amber birch cedar delta elm fir) "desk". They show when the hourly limit has room.
+  2 messages from (amber birch cedar delta elm fir) "desk" are gone. This device received them in the last 30 days.
+  1 message from (gold hill iron jade kite lime) with no name from you is gone. This device received it in the last 30 days.
+  A line that a later Cordelia adds, with <b>marks</b> and a [link](https://example.invalid) in it.
+  Message 11111111111111111111111111111111 from (amber birch cedar delta elm fir) "desk", sent 3h ago.
+
+"quiet-room" (channel maple north olive pearl):
+  Device your own device (grape hazel iris jade kiwi lime) "laptop", first seen on this device on 2026-12-02.
+  No message to show here.
+
+A line under the shared channels, and under no channel's heading.
+The messages are not marked as read by a person. This did not run at a terminal.

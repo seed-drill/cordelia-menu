@@ -16,6 +16,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
     private let menu = NSMenu()
     private var timer: Timer?
     private var cliVersion = ""
+    /// This copy is the one in the menu bar, and not a second one that gave way.
+    private var inTheBar = false
     private lazy var actions = Actions(home: home, config: { [unowned self] in self.config() })
 
     private var configPath: String { home + "/.config/cordelia/menubar.json" }
@@ -34,6 +36,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         item.button?.imagePosition = .imageOnly
         actions.changed = { [weak self] in self?.refresh() }
         Notifier.setUp(delegate: self)
+        inTheBar = true
+        removeMessagesPage()
         logAction("started: Cordelia menu \(APP_VERSION), panel \(TRACKS), pid \(ProcessInfo.processInfo.processIdentifier)")
         draw(tree(timeout: 2))
         refresh()
@@ -41,6 +45,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         t.tolerance = 2
         RunLoop.main.add(t, forMode: .common)
         timer = t
+    }
+
+    /// The Messages window with its sample, to look at: no command is run for it.
+    func showSampleWindow() {
+        MessagesWindow.shared.store.sample = true
+        actions.perform(.messagesWindow)
+    }
+
+    /// A second copy that gave way leaves the first one's page where it is.
+    func applicationWillTerminate(_ notification: Notification) {
+        if inTheBar { removeMessagesPage() }
     }
 
     /// The menu as the node describes it now. The size of what this device

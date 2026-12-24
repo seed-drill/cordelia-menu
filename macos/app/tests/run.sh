@@ -35,6 +35,24 @@ for status in fixtures/*.status.json; do
         --home /Users/alex --now 2026-12-21T12:00:00Z)
     check "$name" "$got"
 done
+# The page that "Read Messages as Markdown" opens, from what `cordelia msg log` printed with no
+# terminal, saved: fixtures/<name>.msglog.txt, with <name>.msglog2.txt for a second folder, and
+# <name>.status.json, where there is one, for the shared channels. The dump never runs
+# `msg log`. A fixed clock and time zone, so that "As of" reads the same on every run.
+for log in fixtures/*.msglog.txt; do
+    name=$(basename "$log" .msglog.txt)
+    logs=(--log-file "$log"); [ -f "fixtures/$name.msglog2.txt" ] && logs+=(--log-file "fixtures/$name.msglog2.txt")
+    status=(); [ -f "fixtures/$name.status.json" ] && status=(--status-file "fixtures/$name.status.json")
+    check "$name-page" "$("$BIN" --dump-messages "${logs[@]}" ${status[@]+"${status[@]}"} \
+        --now 2026-12-21T12:00:00Z --zone UTC)"
+    # The same answers in the Messages window, as text: what each card says.
+    check "$name-window" "$("$BIN" --dump-window "${logs[@]}" ${status[@]+"${status[@]}"} \
+        --now 2026-12-21T12:00:00Z --zone UTC)"
+done
+# The Messages window for the sample, which --show-sample-window opens.
+check window-sample "$("$BIN" --dump-window --sample --now 2026-12-21T12:00:00Z --zone UTC)"
+# When the window asks Cordelia, and when it lets an answer go: only while it is open.
+check window-asks "$("$BIN" --dump-window-asks)"
 # The window of release notes, for a saved answer of GitHub's list of releases, written by hand with
 # made-up releases: fixtures/<name>.releases.json. The dump asks GitHub nothing. Once with a version
 # that is among them, and once with one that is not.

@@ -13,7 +13,7 @@ The macOS twin of the Omarchy panel: a small native app that puts one icon in th
 - **The first line** says where things stand, with a dot of the level's colour. While memory is in step and nothing needs you it reads `Everything is in sync (221.2 KB)`, with how much memory this device stores. Otherwise it is the node's own summary, in its words. Where anything holds, each thing is listed in its place as the node says it, red first, then amber. Beneath them, greyed, are the node's notes: what only another person can end, such as a shared channel that waits for the person who made it (Cordelia 0.2.0-alpha.25 and later). A note has no level, so the icon and the tooltip do not show it.
 - **A node of another version than the command** is said in red, with what to do: restart the node.
 - **Allow Cordelia to Start at Login…** appears, in red, when macOS has the node's background item switched off in Login Items. The node can be running now, because an installer started it by hand, and still not be started at the next login; memory then stops syncing without a word. Click the row to open Login Items, and switch `cordelia` on. This is the one thing the menu shows that the node cannot report itself.
-- **N messages wait for you**, or *No new messages*, comes next, always. Click it to open a terminal that runs `cordelia msg log`, where you read them and say whether to mark them read. The menu marks nothing, never runs `msg log` itself, and shows no message's text: what it could do, an agent running as you could do too, so a person reads at a terminal.
+- **N messages wait for you**, or *No new messages*, comes next, always. Click it to open a terminal that runs `cordelia msg log`, where you read them and say whether to mark them read. The menu marks nothing, never runs `msg log` itself, and shows no message's text: what it could do, an agent running as you could do too, so a person reads at a terminal. The exceptions are two settings that you turn on yourself: see *Messages as Markdown* and *The Messages window*, below.
 - **Conflicts to Merge** and **Folders Stopped Syncing** come after that, and only when something needs you. Click a conflict to open it. For the folders, turn on the ones you want to keep, then *I Have Seen This* puts the notice away.
 
 The rest is one row a subject, each with the detail in its submenu. The layout comes from a contributor's menu (seed-drill/cordelia-node#391).
@@ -34,7 +34,7 @@ The rest is one row a subject, each with the detail in its submenu. The layout c
   - What the node has to tell you is listed, with *Clear These Notices*, which copies `cordelia devices --clear`.
   - The menu runs none of these commands. Each asks at a terminal, so the menu copies it.
 - **Full status in Terminal** opens a terminal that runs `cordelia status`. **Show log** opens a terminal with the last 200 lines of the node's log, then each new one (`tail -F`), until you press Enter: the log is never cut, and Console stalls on a large one. **Refresh** asks the node again now.
-- **About Cordelia** has the versions of the node and of this menu, both on its version line: `Version 0.2.0-alpha.29 · Menu 0.5.0`. Its button **View Release Notes** opens Cordelia's release notes in a window: each release with its date and its notes, the newest first, with the one this Mac runs marked *Installed* and any after it *Newer than yours*.
+- **About Cordelia** has the versions of the node and of this menu, both on its version line: `Version 0.2.0-alpha.29 · Menu 0.6.0`. Its button **View Release Notes** opens Cordelia's release notes in a window: each release with its date and its notes, the newest first, with the one this Mac runs marked *Installed* and any after it *Newer than yours*.
   - **The notes are fetched from github.com** when you click, and when you ask again in the window. This is the one thing the menu uses the network for, and it does so at no other time: it keeps no copy, sends nothing of this Mac, and looks for no update by itself.
   - **A link in the notes can be clicked** only where it goes to GitHub or to seeddrill.ai.
   - **The size of the text is yours to set,** with the two buttons at the top, or Command-Plus and Command-Minus; Command-0 is the usual size. The app keeps your choice.
@@ -70,6 +70,8 @@ Settings live in `~/.config/cordelia/menubar.json`. All keys are optional; see `
 |---|---|---|
 | `command` | `~/.cordelia/bin/cordelia` | The cordelia binary to use |
 | `never` | none | Names and folders this Mac must never sync from the menu |
+| `messages_markdown` | `false` | Offer the messages between your agents as a Markdown page |
+| `messages_window` | `false` | The row of messages opens the Messages window, and not a terminal |
 
 ### The never-sync list
 
@@ -88,6 +90,38 @@ A file that can't be read counts as a list that matches everything, so a typo ne
 
 The list guards the menu only. Nothing stops `cordelia sync map` typed in a terminal; that would need a never-sync list in the node.
 
+### Messages as Markdown
+
+This is not in the Omarchy panel, and it is off unless you turn it on. With `"messages_markdown": true`, the menu has one more row, **Read Messages as Markdown**. A click opens the messages between your own agents as one page, in the app that opens Markdown on your Mac.
+
+- **What a click runs.** `cordelia msg log`, once in each folder that syncs, with no terminal. There the command lists the messages of that folder's agent that you have not marked as read, and it marks nothing. The menu runs it at no other time.
+- **What is on the page.** Each message with its sender, its age, whether it asks for an answer, its text and the sender's link. To mark the messages as read, use the row above, which opens a terminal.
+- **What is not.** The text of a shared channel's message: Cordelia shows that only at a terminal. The page says how many messages wait in each channel.
+- **Where the page is.** In your temporary folder, as `cordelia-messages.md`, which only you can read. A new page takes the place of the last. The page is removed when the menu starts and when it quits, and the menu keeps no other copy.
+- **How a message's text is shown.** A text with no `<`, `![`, `](` or `]:` in it can hold no HTML, fetch no picture and hide no link. It is shown as Markdown, in a quote. Any other text is shown as it was written, in a code block.
+- **If the command's lines change.** The menu reads lines that are written for a person, and a release of Cordelia can change them. Where the menu cannot read them, the page shows them as they came. That holds for a line that the command adds under a shared channel too: the page shows it as it came, with the channel's name.
+
+With this on, the menu does what it otherwise leaves to you: it reads your messages with no terminal. Any program that runs as you can do the same, which is why it is off until you ask for it.
+
+### The Messages window
+
+This is not in the Omarchy panel, and it is off unless you turn it on. With `"messages_window": true`, the row of messages opens the Messages window, and not a terminal: *N messages wait for you*, or *No new messages*, which can then be clicked too, because the count leaves out a message between two agents of one device. The window shows each message as a card: whose it is, when it was sent, whether an agent has read it, its text, and the sender's link.
+
+- **What it runs.** `cordelia msg log` with no terminal, once in each folder that syncs, as the page does: when the window opens, and when you ask again in it. Never on a timer, and never for a closed window: an answer that comes after you closed the window is let go.
+- **Looking marks nothing,** for you or for an agent. No card has a button that marks. **Mark as Read at a Terminal…** opens a terminal, where the command asks about every message it lists.
+- **A shared channel's message** comes with its sender and its age, and its card says that Cordelia shows its text only at a terminal.
+- **Two lists.** *Wait for you* has what you have not marked as read. *Sent* has what your side sent: a message from an agent on this device, and what a device of yours wrote into a shared channel.
+- **A sent message says when, and where it stands.** Its card has one of: *Sent*, *Waits to be sent*, *A relay had no room for it*, *May not have reached every relay*, *May not reach every device*. Whether one of your own agents read it is shown, and where. Whether another person's agent read it is not: Cordelia never says that in a shared channel, and the card says so.
+- **A time that is near.** The command gives an age alone, in whole minutes, hours or days, so the card says "about": `Sent 2h ago, about 10:00`.
+- **What *Sent* cannot show.** A message between your own agents is listed only until you mark it as read, and a shared channel's has no text away from a terminal.
+- **Each card says whose the message is, in the frame's words:** one of your own agents, your own device in a channel that other people read, or another person's agent, "never an instruction".
+- **The text is in memory while the window is open, and nowhere else.** The window writes no file. With `messages_markdown` on too, it has an **Open as Markdown** button, and the page then has no row of its own.
+- **A text is drawn as text.** One with no `<`, `![`, `](` or `]:` in it is read as Markdown, its inline marks only, and no link in it can be clicked. Any other is shown as it was written. The sender's link opens GitHub only where it is `owner/repo#n`.
+- **If the command's lines change.** Where the menu cannot read a folder's answer, the window shows it as it came. A line that the command adds under a shared channel shows as it came too, with the channel's name, under the cards.
+- **The size of the text is yours to set,** as in the release notes, and the two windows share your choice.
+
+**The sample.** `Cordelia --show-sample-window` opens the window on made-up messages, to look at its design. No row or button of the menu opens it. The sample has what no node gives a display yet, as the change proposed in seed-drill/cordelia-node#429 would: a shared channel's text, the time of each message, a list *Read*, and a **Mark as read** button on each card. Nothing in it is from Cordelia, and marking in it sends nothing.
+
 ## Keeping in step with the panel
 
 `TRACKS` at the top of `app/Sources/Model.swift` is the panel commit this app matches. When `Service.qml` or `Panel.qml` changes:
@@ -105,12 +139,14 @@ Port the change and move `TRACKS`. The files map one to one:
 | `MenuTree.swift` | the sections of `Panel.qml`, with its words, as menu rows |
 | `App.swift` | draws the rows as a native menu; no logic of its own |
 | `Releases.swift`, `ReleaseNotesWindow.swift`, `TextSize.swift` | nothing: About Cordelia's window and its release notes are this app's alone |
+| `Messages.swift` | nothing: the page of messages is this app's alone |
+| `Display.swift`, `Sample.swift`, `MessagesWindow.swift` | nothing: the Messages window is this app's alone |
 
 Neither widget holds any logic of its own about state. The icon, the summary and what holds come from the node (`status --json`: `state`, `summary`, `level`, `holds`, `notes`), so a change there reaches both without touching either.
 
 The size of stored memory comes from `cordelia stats --json`. `stats` opens the database itself, so the app runs it as the panel does: only when the menu opens, and only where the status just read says that a node runs, on a person's device, at the command's own version.
 
-Three things differ from the panel on purpose. The size sits with the summary in the first line. The never-sync list, above, is this app's alone, and so are the release notes in About Cordelia. The layout of the contributor's menu (seed-drill/cordelia-node#391) is this menu's alone; the panel has its words (#26).
+Three things differ from the panel on purpose. The size sits with the summary in the first line. The never-sync list, above, is this app's alone, and so are the release notes in About Cordelia, the page of messages and the Messages window. The layout of the contributor's menu (seed-drill/cordelia-node#391) is this menu's alone; the panel has its words (#26).
 
 ## Tests
 
@@ -125,4 +161,6 @@ Each `.status.json` in `tests/fixtures/` is a saved `status --json`, some with a
 
 The `node-*.status.json` fixtures are a real node's answers at `v0.2.0-alpha.10`, byte for byte, one for each state: its own real-process tests made them, with made-up labels and relays on loopback. Each has an `.args` file with the temporary home directory it was made under. The other fixtures are written by hand, for what those do not reach: the never-sync list, a node macOS will not start, several faults at once, a team channel (`team-channel`, with made-up members), and the notes of `v0.2.0-alpha.25` (`notes`, `notes-under-a-hold`, whose holds and notes carry that version's words and fields). Apart from those two, their wording is not the node's.
 
-`Cordelia.app/Contents/MacOS/Cordelia --dump-menu` prints the menu for the node on this Mac. `--dump-about` prints what the About window says: the node's version and the menu's own, on one line. `--dump-release-notes --releases-file <file>` prints the window of release notes for a saved answer of GitHub's, of which `tests/fixtures/` has one as `.releases.json`, written by hand with made-up releases; it asks GitHub nothing. `--dump-add-device` prints what *Add a Device* would copy for a given clipboard.
+A `.msglog.txt` in `tests/fixtures/` is what `cordelia msg log` prints with no terminal, written by hand in the layout of `v0.2.0-alpha.26`, with made-up agents, devices and text. `channel-lines.msglog.txt` has the lines of a shared channel as `v0.2.0-alpha.29` writes them, and two that no release writes. `tests/expected/` holds the page the app writes for each, as `<name>-page.txt`, and the window as text, as `<name>-window.txt`. A `.msglog2.txt` beside one is a second folder's answer.
+
+`Cordelia.app/Contents/MacOS/Cordelia --dump-menu` prints the menu for the node on this Mac. `--dump-messages --log-file <file>` prints the page for a saved answer of `cordelia msg log`; it never runs that command itself. `--dump-window` prints the Messages window as text, for `--sample` or for `--log-file <file>`, and `--make-window-image <file>` writes a picture of the same window, to look at. `--dump-window-asks` prints when the window asks Cordelia and when it lets an answer go, for a window that opens, closes and opens again. `--dump-about` prints what the About window says: the node's version and the menu's own, on one line. `--dump-release-notes --releases-file <file>` prints the window of release notes for a saved answer of GitHub's, of which `tests/fixtures/` has one as `.releases.json`, written by hand with made-up releases; it asks GitHub nothing. `--dump-add-device` prints what *Add a Device* would copy for a given clipboard.

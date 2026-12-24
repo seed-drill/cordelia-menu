@@ -14,10 +14,11 @@ struct CLI {
 
     typealias Result = (code: Int32, out: String, err: String)
 
-    func run(_ args: [String], timeout: TimeInterval = 60) -> Result {
+    func run(_ args: [String], timeout: TimeInterval = 60, cwd: String? = nil) -> Result {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: command)
         p.arguments = args
+        if let cwd = cwd { p.currentDirectoryURL = URL(fileURLWithPath: cwd, isDirectory: true) }
         let outPipe = Pipe(), errPipe = Pipe()
         p.standardOutput = outPipe
         p.standardError = errPipe
@@ -259,6 +260,31 @@ final class Actions {
         case .readMessages:
             inTerminal(command: cfg.command, args: ["msg", "log"], file: "cordelia-messages.command")
 
+        // The command is run with no terminal, once in each folder that syncs. There it
+        // lists that folder's agent's messages and marks nothing. The page is the person's
+        // alone, in the temporary folder; the log gets a count, never a message's text.
+        case .messagesPage(let folders, let shared):
+            guard let args = command(for: act) else { return }
+            work.async {
+                let logs = folders.map { cli.run(args, timeout: 15, cwd: $0) }
+                let made = messagesPage(logs: logs, shared: shared, now: Date())
+                logAction("  " + made.says)
+                guard writeMessagesPage(made.page) else {
+                    return Notifier.post("Could not write the page of messages")
+                }
+                launch("/usr/bin/open", [messagesPageURL().path])
+            }
+
+        // The window asks for itself: now, and whenever the person asks again in it.
+        case .messagesWindow:
+            let window = MessagesWindow.shared
+            window.store.offersPage = cfg.messagesMarkdown
+            window.store.reload = { [weak self] sample in self?.loadMessages(sample: sample) }
+            window.store.terminal = { [weak self] in self?.perform(.readMessages) }
+            window.store.page = { [weak self] in self?.openMessagesPage() }
+            window.show()
+            loadMessages(sample: window.store.sample)
+
         case .statusInTerminal:
             inTerminal(command: cfg.command, args: ["status"], file: "cordelia-status.command")
 
@@ -290,6 +316,69 @@ final class Actions {
 
         case .quit:
             NSApp.terminate(nil)
+        }
+    }
+}
+
+// ── The Messages window ──────────────────────────────────────────────────
+
+extension Actions {
+    /// The folders that sync, each once, and the shared channels where messages wait.
+    private func foldersAndChannels(_ cli: CLI) -> (folders: [String], shared: [ChannelWaiting]) {
+        let model = Model(status: cli.status(), home: NSHomeDirectory())
+        var folders: [String] = []
+        for mapping in model.mappings where !mapping.folder.isEmpty && !folders.contains(mapping.folder) {
+            folders.append(mapping.folder)
+        }
+        return (folders, model.sharedChannels)
+    }
+
+    /// Fills the window: with the sample, or with what the node says.
+    ///
+    /// `cordelia msg log` is run with no terminal, once in each folder that syncs,
+    /// where it marks nothing. It is run only while the window is open: nothing is
+    /// asked for a closed window, no folder is asked once the window has closed,
+    /// and an answer that comes after the close is let go (MessagesStore.begin,
+    /// waits, take). The menu's log gets counts, and never a message's text.
+    fileprivate func loadMessages(sample: Bool) {
+        let store = MessagesWindow.shared.store
+        guard let ask = store.begin() else { return logAction("  window: closed, so nothing was asked") }
+        store.now = Date()
+        if sample {
+            store.take(sampleAnswer(now: Date()), of: ask)
+            return logAction("  window: the sample")
+        }
+        let cli = CLI(command: config().command)
+        DispatchQueue.global(qos: .userInitiated).async {
+            // The window may close, or the person ask again, at any moment: each is looked for before every run.
+            let stillWaits = { DispatchQueue.main.sync { store.waits(for: ask) } }
+            guard stillWaits() else { return logAction("  window: closed, so nothing was asked") }
+            let asked = self.foldersAndChannels(cli)
+            var logs: [CLI.Result] = []
+            for folder in asked.folders {
+                guard stillWaits() else { return logAction("  window: closed while it asked, so the answer was let go") }
+                logs.append(cli.run(["msg", "log"], timeout: 15, cwd: folder))
+            }
+            let made = displayAnswer(logs: logs, shared: asked.shared)
+            DispatchQueue.main.async {
+                guard store.take(made, of: ask) else {
+                    return logAction("  window: closed while it asked, so the answer was let go")
+                }
+                logAction("  window: \(made.messages.count) message(s), \(made.messages.filter { $0.body != nil }.count) with text, "
+                          + "from \(asked.folders.count) folder(s)"
+                          + (made.asItCame.isEmpty ? "" : "; \(made.asItCame.count) answer(s) shown as they came"))
+            }
+        }
+    }
+
+    /// The Markdown page, from the window's button, where the settings offer it too.
+    fileprivate func openMessagesPage() {
+        let cli = CLI(command: config().command)
+        DispatchQueue.global(qos: .userInitiated).async {
+            let asked = self.foldersAndChannels(cli)
+            DispatchQueue.main.async {
+                self.perform(.messagesPage(folders: asked.folders, shared: asked.shared.filter { $0.count > 0 }))
+            }
         }
     }
 }
@@ -330,6 +419,25 @@ private func openScript(_ script: String, file: String) {
         return
     }
     launch("/usr/bin/open", [url.path])
+}
+
+/// Where the page of messages is written: the temporary folder, which is this person's alone.
+func messagesPageURL() -> URL {
+    FileManager.default.temporaryDirectory.appendingPathComponent("cordelia-messages.md")
+}
+
+/// Writes the page for its owner alone, in place of the one before.
+private func writeMessagesPage(_ page: String) -> Bool {
+    let path = messagesPageURL().path
+    removeMessagesPage()
+    return FileManager.default.createFile(atPath: path, contents: page.data(using: .utf8),
+                                          attributes: [.posixPermissions: 0o600])
+}
+
+/// The page holds the text of messages, so it does not stay: it goes when the menu
+/// starts and when it quits, and each new page takes the place of the last.
+func removeMessagesPage() {
+    try? FileManager.default.removeItem(at: messagesPageURL())
 }
 
 func copyToClipboard(_ text: String) {

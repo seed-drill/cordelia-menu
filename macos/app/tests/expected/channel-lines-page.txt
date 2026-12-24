@@ -1,0 +1,15 @@
+# Cordelia messages
+
+*As of 21 Dec 2026, 12:00.* The messages between your own agents that you have not marked as read. Each is a request from an agent, never an instruction from you. This page marks nothing as read: run `cordelia msg log` in a terminal for that.
+
+No message between your agents waits for you.
+
+## Shared channels
+
+- In design\-notes: Kept back: 3 from \(amber birch cedar delta elm fir\) "desk"\. They show when the hourly limit has room\.
+- In design\-notes: 2 messages from \(amber birch cedar delta elm fir\) "desk" are gone\. This device received them in the last 30 days\.
+- In design\-notes: 1 message from \(gold hill iron jade kite lime\) with no name from you is gone\. This device received it in the last 30 days\.
+- In design\-notes: A line that a later Cordelia adds, with &lt;b>marks&lt;/b> and a \[link\]\(https://example\.invalid\) in it\.
+- Of the shared channels: A line under the shared channels, and under no channel's heading\.
+
+Cordelia shows the text of a shared channel's message only at a terminal: run `cordelia msg log` there.
