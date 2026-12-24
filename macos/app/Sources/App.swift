@@ -16,11 +16,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
     private let menu = NSMenu()
     private var timer: Timer?
     private var cliVersion = ""
-    /// What the mark shows, and while memory syncs, where its dot is.
-    private var shown = MarkState.synced
-    private var degrees: CGFloat?
-    private var turning: Timer?
-    private var bar: NSKeyValueObservation?
     private lazy var actions = Actions(home: home, config: { [unowned self] in self.config() })
 
     private var configPath: String { home + "/.config/cordelia/menubar.json" }
@@ -73,6 +68,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
             DispatchQueue.main.async { self.draw(tree) }
         }
     }
+
+    /// What the mark shows, and while memory syncs, where its dot is.
+    private var shown = MarkState.synced
+    private var degrees: CGFloat?
+    private var turning: Timer?
+    private var bar: NSKeyValueObservation?
 
     private func draw(_ tree: MenuTree) {
         guard let button = item.button else { return }
