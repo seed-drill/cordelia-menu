@@ -113,25 +113,25 @@ enum MarkState: String, CaseIterable {
     }
 }
 
-/// The mark as a menu bar image, for a bar of this appearance. A coloured
-/// image is not a template, so the bar does not tint it: the ring is given the
-/// colour that the bar's own text has. `degrees` is where the dot is while it
-/// goes round.
-func menuBarImage(_ state: MarkState, for appearance: NSAppearance, points: CGFloat = 18,
-                  degrees: CGFloat = REST + 130) -> NSImage {
-    let dark = appearance.bestMatch(from: [.aqua, .darkAqua, .vibrantLight, .vibrantDark])
-        .map { $0 == .darkAqua || $0 == .vibrantDark } ?? false
-    var ring = NSColor.black, dot = NSColor.black
-    appearance.performAsCurrentDrawingAppearance {
-        ring = NSColor.labelColor.usingColorSpace(.sRGB) ?? (dark ? .white : .black)
-        dot = state.colour(dark: dark).usingColorSpace(.sRGB) ?? .black
-    }
+/// The mark as a menu bar image. It takes its colours as it is drawn, from the
+/// bar it is drawn in: macOS draws the one image for each menu bar, and those
+/// can be light and dark at the same time. A coloured image is not a template,
+/// so the bar does not tint it: the ring is given the colour that the bar's own
+/// text has. `degrees` is where the dot is while it goes round.
+///
+/// Do not watch the button's `effectiveAppearance` to paint the mark again.
+/// macOS changes it for a moment while it draws the other bars, and a new image
+/// makes it draw them again: the two never stop, and take a processor core.
+func menuBarImage(_ state: MarkState, points: CGFloat = 18, degrees: CGFloat = REST + 130) -> NSImage {
     let image = NSImage(size: NSSize(width: points, height: points), flipped: false) { rect in
+        let dark = NSAppearance.currentDrawing().bestMatch(from: [.aqua, .darkAqua, .vibrantLight, .vibrantDark])
+            .map { $0 == .darkAqua || $0 == .vibrantDark } ?? false
         // Heavier than on the grid, to sit with the bar's other icons.
         drawCordeliaMark(in: rect.insetBy(dx: -points / 36, dy: -points / 36), at: state.dot(at: degrees),
-                         ring: ring, dot: dot, line: 3.2, radius: 3.9)
+                         ring: .labelColor, dot: state.colour(dark: dark), line: 3.2, radius: 3.9)
         return true
     }
+    image.cacheMode = .never
     image.isTemplate = false
     image.accessibilityDescription = state.says
     return image
@@ -146,10 +146,12 @@ func writeMenuBarImage(_ file: String, scale: Int = 8, state: MarkState = .synce
                                      bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
                                      colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
           let context = NSGraphicsContext(bitmapImageRep: rep) else { return false }
-    let image = menuBarImage(state, for: appearance, points: CGFloat(px))
+    let image = menuBarImage(state, points: CGFloat(px))
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = context
-    image.draw(in: NSRect(origin: .zero, size: image.size))
+    appearance.performAsCurrentDrawingAppearance {
+        image.draw(in: NSRect(origin: .zero, size: image.size))
+    }
     NSGraphicsContext.restoreGraphicsState()
     guard let png = rep.representation(using: .png, properties: [:]) else { return false }
     return FileManager.default.createFile(atPath: file, contents: png)

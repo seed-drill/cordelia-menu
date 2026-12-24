@@ -32,10 +32,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         menu.autoenablesItems = false
         item.menu = menu
         item.button?.imagePosition = .imageOnly
-        // The bar turns light or dark with the desktop behind it, and the ring with it.
-        bar = item.button?.observe(\.effectiveAppearance) { [weak self] _, _ in
-            DispatchQueue.main.async { self?.paint() }
-        }
         actions.changed = { [weak self] in self?.refresh() }
         Notifier.setUp(delegate: self)
         logAction("started: Cordelia menu \(APP_VERSION), panel \(TRACKS), pid \(ProcessInfo.processInfo.processIdentifier)")
@@ -73,7 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
     private var shown = MarkState.synced
     private var degrees: CGFloat?
     private var turning: Timer?
-    private var bar: NSKeyValueObservation?
+    private var painted: (state: MarkState, degrees: CGFloat?)?
 
     private func draw(_ tree: MenuTree) {
         guard let button = item.button else { return }
@@ -101,10 +97,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         paint()
     }
 
+    /// Gives the button a new image only when the mark changes. The image takes
+    /// the colours of the bar by itself.
     private func paint() {
         guard let button = item.button else { return }
-        button.image = degrees.map { menuBarImage(shown, for: button.effectiveAppearance, degrees: $0) }
-            ?? menuBarImage(shown, for: button.effectiveAppearance)
+        if let painted = painted, painted.state == shown, painted.degrees == degrees { return }
+        painted = (shown, degrees)
+        button.image = degrees.map { menuBarImage(shown, degrees: $0) } ?? menuBarImage(shown)
     }
 
     // The status call takes about 10 ms, so the menu is filled as it opens.
