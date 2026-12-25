@@ -1,0 +1,41 @@
+# Builds each menu as data for the saved statuses in macos/app/tests, and
+# compares it with the menu that is expected. The two share the fixtures, so a
+# change to the Mac menu shows here where the Ubuntu one has to follow.
+name: menus
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: menus-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: macos/app/build.sh
+      - run: macos/app/tests/run.sh
+
+  ubuntu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: The Ubuntu menu's tests, once it is here (#29)
+        run: |
+          [ -f gnome/tests/run.sh ] || { echo "No Ubuntu menu in this tree."; exit 0; }
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends gjs
+          gnome/tests/run.sh
