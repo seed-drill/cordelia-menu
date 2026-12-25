@@ -44,8 +44,8 @@ Hover over any row to see what it does. Each action shows a notification. Every 
 Needs Cordelia `v0.2.0-alpha.9` or later, macOS 13 or later, and the Xcode command line tools (`xcode-select --install`). There is nothing else to install.
 
 ```bash
-git clone https://github.com/seed-drill/omarchy-cordelia.git ~/omarchy-cordelia
-~/omarchy-cordelia/macos/app/install.sh
+git clone https://github.com/seed-drill/cordelia-menu.git ~/cordelia-menu
+~/cordelia-menu/macos/app/install.sh
 ```
 
 The script:

@@ -96,7 +96,7 @@ refreshes, Tab moves to the next panel, Esc closes.
 Needs Cordelia `v0.2.0-alpha.9` or later.
 
 ```bash
-omarchy plugin add https://github.com/seed-drill/omarchy-cordelia.git --enable
+omarchy plugin add https://github.com/seed-drill/cordelia-menu.git --enable
 ```
 
 The icon appears on the right of the bar. Move it with `omarchy bar move

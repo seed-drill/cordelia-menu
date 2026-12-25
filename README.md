@@ -33,8 +33,8 @@ terminal.
 Needs the Xcode command line tools (`xcode-select --install`).
 
 ```bash
-git clone https://github.com/seed-drill/omarchy-cordelia.git ~/omarchy-cordelia
-~/omarchy-cordelia/macos/app/install.sh
+git clone https://github.com/seed-drill/cordelia-menu.git ~/cordelia-menu
+~/cordelia-menu/macos/app/install.sh
 ```
 
 This builds the app on your Mac, puts it in `~/Applications` and opens it at
@@ -44,7 +44,7 @@ every login. To update, run `git pull` in the clone and `install.sh` again.
 ## On Omarchy
 
 ```bash
-omarchy plugin add https://github.com/seed-drill/omarchy-cordelia.git --enable
+omarchy plugin add https://github.com/seed-drill/cordelia-menu.git --enable
 ```
 
 The icon appears on the right of the bar.
