@@ -345,7 +345,7 @@ extension Actions {
         guard let ask = store.begin() else { return logAction("  window: closed, so nothing was asked") }
         store.now = Date()
         if sample {
-            store.take(sampleAnswer(now: Date()), of: ask)
+            store.take(sampleAnswer(), of: ask)
             return logAction("  window: the sample")
         }
         let cli = CLI(command: config().command)

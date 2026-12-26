@@ -32,7 +32,7 @@
 //   Cordelia --make-window-image FILE   write a picture of that window as a PNG, to look at; from the
 //                                       same places, [--page] with the page's button in it,
 //                                       [--text-scale N] with its text that many times its usual size, and
-//                                       [--box sent|read] with that list showing
+//                                       [--box sent] with that list showing
 //   Cordelia --dump-window-asks    print when the Messages window asks Cordelia and when it lets an answer go,
 //                                  for a window that opens, closes and opens again; no window is drawn
 //   Cordelia --show-sample-window  run the menu bar item, and open the Messages window with the sample
@@ -134,7 +134,7 @@ if arguments.contains("--dump-window") || option("--make-window-image") != nil {
     let now = option("--now").flatMap(parseTime) ?? Date()
     let answer: DisplayAnswer
     if arguments.contains("--sample") {
-        answer = sampleAnswer(now: now)
+        answer = sampleAnswer()
     } else {
         var logs: [(code: Int32, out: String, err: String)] = []
         for (i, flag) in arguments.enumerated() where flag == "--log-file" && i + 1 < arguments.count {

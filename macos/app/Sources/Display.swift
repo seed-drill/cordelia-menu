@@ -2,10 +2,12 @@
 //  - `cordelia msg log`, run with no terminal (Messages.swift): the text of
 //    the messages between the person's own agents, and of a shared channel's
 //    message its sender and its age alone;
-//  - a sample of made-up messages (Sample.swift), to look at the design with.
-//    Only the sample has what no node gives a display yet
-//    (seed-drill/cordelia-node#429): a shared channel's text, what the person
-//    has read, and a mark for one message.
+//  - a sample (Sample.swift), to look at the design with: a made-up answer
+//    of that command, which goes the same way.
+//
+// So the window shows what a node gives today. A shared channel's text, what
+// the person has read and a mark for one message wait for
+// seed-drill/cordelia-node#429.
 //
 // The window draws cards. Each card's words are made here, so the tests read
 // them with no screen. Nothing here touches AppKit.
@@ -33,12 +35,11 @@ struct DisplayMessage {
     var channel = ""
     /// A shared channel's sender, in the fixed form: `(<six words>) "<label>"`.
     var sender = ""
-    /// Its age as the command says it. The sample has a time, as RFC 3339.
+    /// Its age as the command says it.
     var sent = ""
     var asks = false
     /// Where an agent read it: "here", or a device's label. nil where that is not known.
     var readByAgent: [String]? = nil
-    var readByYou = false
     /// It is among what waits for the person. false for one that is listed
     /// only as sent, where it is not known whether the person has read it.
     var waits = true
@@ -57,17 +58,15 @@ enum DisplaySource: String {
     case log, sample
 }
 
-/// The three lists of the window.
+/// The two lists of the window. The command lists nothing that the person
+/// has read, so there is no list of that.
 enum Box: String, CaseIterable {
     case waiting = "Wait for you"
     case sent = "Sent"
-    case read = "Read"
 }
 
 struct DisplayAnswer {
     var source: DisplaySource
-    /// A card may mark its one message as read by the person. Only in the sample.
-    var mayMark = false
     var messages: [DisplayMessage] = []
     /// What waits and is not listed here, and what the command refused.
     var notes: [String] = []
@@ -77,23 +76,12 @@ struct DisplayAnswer {
     var waiting: Int { messages(in: .waiting).count }
 
     /// The messages of one list. What waits is in the order it came. What was
-    /// sent or read has the newest first.
-    func messages(in box: Box, now: Date = Date()) -> [DisplayMessage] {
+    /// sent has the newest first.
+    func messages(in box: Box) -> [DisplayMessage] {
         switch box {
-        case .waiting: return messages.filter { $0.waits && !$0.readByYou }
-        case .sent: return newestFirst(messages.filter { $0.outgoing }, now: now)
-        case .read: return newestFirst(messages.filter { $0.readByYou }, now: now)
+        case .waiting: return messages.filter { $0.waits }
+        case .sent: return newestFirst(messages.filter { $0.outgoing })
         }
-    }
-
-    /// The lists to offer. "Read" only where the answer has any: the command
-    /// lists nothing that the person has read.
-    var boxes: [Box] { Box.allCases.filter { $0 != .read || messages.contains { $0.readByYou } } }
-
-    /// The message is read by the person from now on, in the window alone.
-    /// Only the sample is marked so.
-    mutating func mark(_ id: String) {
-        for i in messages.indices where messages[i].id == id { messages[i].readByYou = true }
     }
 }
 
@@ -108,14 +96,8 @@ private func ageSeconds(_ said: String) -> Int? {
     return n * size
 }
 
-/// How long ago a message was sent, in seconds, from its time or from its age.
-private func secondsAgo(_ m: DisplayMessage, now: Date) -> Int {
-    if let at = parseTime(m.sent) { return max(0, Int(now.timeIntervalSince(at))) }
-    return ageSeconds(m.sent) ?? 0
-}
-
-private func newestFirst(_ messages: [DisplayMessage], now: Date) -> [DisplayMessage] {
-    messages.enumerated().sorted { (secondsAgo($0.element, now: now), $0.offset) < (secondsAgo($1.element, now: now), $1.offset) }
+private func newestFirst(_ messages: [DisplayMessage]) -> [DisplayMessage] {
+    messages.enumerated().sorted { (ageSeconds($0.element.sent) ?? 0, $0.offset) < (ageSeconds($1.element.sent) ?? 0, $1.offset) }
         .map { $0.element }
 }
 
@@ -127,18 +109,12 @@ private func stamp(_ at: Date, _ format: String, zone: TimeZone) -> String {
     return f.string(from: at)
 }
 
-/// When a message was sent, for a card: its date and time, and its age.
+/// When a message was sent, for a card: its age, and the time that makes.
 ///
-/// A time is exact: "21 Dec 2026, 11:58 (2m ago)". Only the sample has one. The
-/// command gives an age alone, in whole minutes, hours or days, counted down.
-/// The time worked out from it is near, and the card says "about": to the
-/// minute for minutes, within the hour for hours, and the day for days.
+/// The command gives an age alone, in whole minutes, hours or days, counted
+/// down. The time worked out from it is near, and the card says "about": to
+/// the minute for minutes, within the hour for hours, and the day for days.
 func sentSaid(_ sent: String, now: Date, zone: TimeZone) -> String {
-    if let at = parseTime(sent) {
-        let s = max(0, Int(now.timeIntervalSince(at)))
-        let age = s < 60 ? "just now" : s < 3600 ? "\(s / 60)m ago" : s < 86400 ? "\(s / 3600)h ago" : "\(s / 86400)d ago"
-        return stamp(at, "d MMM yyyy, HH:mm", zone: zone) + " (\(age))"
-    }
     let said = plain(sent)
     guard let s = ageSeconds(said), s > 0 else { return said }
     let at = now.addingTimeInterval(-Double(s))
@@ -163,8 +139,9 @@ func sentSaid(_ sent: String, now: Date, zone: TimeZone) -> String {
 ///   waits, as many as the status says wait there: two of one age cannot be
 ///   told apart by age alone, and with no text shown, either is a sender and
 ///   an age. Every one that a device of the person's sent is listed as sent.
-/// - What the command says of a shared channel beside its messages, in a line
-///   this menu does not know, is a note with the line as it came.
+/// - What the command says beside the messages, in a line this menu does not
+///   know, is a note with the line as it came: of the person's own agents
+///   first, as the command has them, and then of the shared channels.
 /// - Nothing here can be marked one at a time: the command marks at a terminal.
 func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [ChannelWaiting]) -> DisplayAnswer {
     var answer = DisplayAnswer(source: .log)
@@ -172,7 +149,7 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
     var listed: [ListedShared] = []
     var delivery: [String: Delivery] = [:]
     var own: [DisplayMessage] = []
-    var said: [SaidOfChannel] = []
+    var said: [Said] = []
     for r in logs {
         guard r.code == 0 else {
             let said = (r.err.isEmpty ? r.out : r.err).split(separator: "\n").last.map(String.init) ?? "The command failed."
@@ -196,13 +173,15 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
             own.append(message)
         }
         for s in log.shared where seen.insert(s.channel + "\u{0}" + s.id).inserted { listed.append(s) }
-        for s in log.said where seen.insert(s.channel + "\u{0}\u{0}" + s.line).inserted { said.append(s) }
+        // A line that two folders' answers hold is one note.
+        for s in log.said where seen.insert("\u{0}\u{0}" + note(s)).inserted { said.append(s) }
         if log.notRead { answer.asItCame.append(r.out.trimmingCharacters(in: .newlines)) }
     }
     for i in own.indices where own[i].outgoing {
         own[i].delivery = delivery[String(own[i].id.prefix(8))] ?? .sent
     }
     answer.messages = own
+    answer.notes += said.filter { $0.place == .own }.map { note($0) }
 
     for channel in shared {
         let of = listed.filter { $0.channel == channel.name }
@@ -240,7 +219,7 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
                 + " of this device in \(channel.name).")
         }
     }
-    answer.notes += said.map { saidOfChannel($0) }
+    answer.notes += said.filter { $0.place != .own }.map { note($0) }
     return answer
 }
 
@@ -269,15 +248,14 @@ struct Card {
     let delivery: Delivery?
     /// "Agents: read here and on “desktop”", or nil where that is not known.
     let agents: String?
-    /// "You: read" or "You: not read", or nil where that is not known.
+    /// "You: not read" for one that waits: the command lists only what the person
+    /// has not read. nil for one that is listed only as sent, where that is not known.
     let you: String?
     /// What a card of a sent message says of its being read by others, where Cordelia never says it.
     let receipt: String?
     let text: CardText
     /// The sender's link, and where it goes where it names an issue or a pull request.
     let link: (text: String, url: String?)?
-    /// The card has a button that marks this one message.
-    let canMark: Bool
 }
 
 /// A shared channel's sender as a few words: the label the person gave it, or the fixed form.
@@ -296,7 +274,7 @@ private func places(_ where: [String]) -> String {
 private let ISSUE_LINK = try! NSRegularExpression(
     pattern: #"^([A-Za-z0-9][A-Za-z0-9-]*)/([A-Za-z0-9._-]+)#([0-9]{1,9})$"#)
 
-func card(_ m: DisplayMessage, in answer: DisplayAnswer, now: Date = Date(), zone: TimeZone = .current) -> Card {
+func card(_ m: DisplayMessage, now: Date = Date(), zone: TimeZone = .current) -> Card {
     let shared = !m.channel.isEmpty
     let title: String
     if shared {
@@ -353,9 +331,8 @@ func card(_ m: DisplayMessage, in answer: DisplayAnswer, now: Date = Date(), zon
     return Card(id: m.id, title: title, whose: m.whose, frame: frame, meta: meta,
                 delivery: m.outgoing ? m.delivery : nil,
                 agents: m.readByAgent.map { $0.isEmpty ? "Agents: not read" : "Agents: read " + places($0) },
-                you: m.readByYou ? "You: read" : (m.waits ? "You: not read" : nil),
-                receipt: receipt, text: text, link: link,
-                canMark: answer.mayMark && m.waits && !m.readByYou && m.body != nil)
+                you: m.waits ? "You: not read" : nil,
+                receipt: receipt, text: text, link: link)
 }
 
 /// The line over the cards.
@@ -376,7 +353,6 @@ func displayFoot(_ answer: DisplayAnswer) -> String {
 func emptySaid(_ box: Box, _ answer: DisplayAnswer) -> String {
     switch box {
     case .waiting: return "No message waits for you."
-    case .read: return "Nothing read."
     case .sent:
         return answer.source == .log
             ? "Nothing sent is listed. Today Cordelia lists a message between your own agents only until you mark it as read."
@@ -390,12 +366,12 @@ func emptySaid(_ box: Box, _ answer: DisplayAnswer) -> String {
 func dump(_ answer: DisplayAnswer, now: Date, zone: TimeZone = .current) -> String {
     var out = ["window: Cordelia Messages" + (answer.source == .sample ? " (sample)" : ""),
                "head: " + displayHead(answer)]
-    for box in answer.boxes {
-        let messages = answer.messages(in: box, now: now)
+    for box in Box.allCases {
+        let messages = answer.messages(in: box)
         out.append("════ \(box.rawValue) (\(messages.count))")
         if messages.isEmpty { out.append("    " + emptySaid(box, answer)) }
         for m in messages {
-            let c = card(m, in: answer, now: now, zone: zone)
+            let c = card(m, now: now, zone: zone)
             out.append("────")
             out.append("[\(c.whose.rawValue)] \(c.title)")
             out.append("    says: \(c.frame)")
@@ -414,7 +390,6 @@ func dump(_ answer: DisplayAnswer, now: Date, zone: TimeZone = .current) -> Stri
                 out.append("    no text: \(why)")
             }
             if let link = c.link { out.append("    link: \(link.text)" + (link.url.map { " -> " + $0 } ?? "   {text only}")) }
-            if c.canMark { out.append("    button: Mark as read   {-> mark \(c.id.prefix(8)), in the sample alone}") }
         }
     }
     out.append("════")

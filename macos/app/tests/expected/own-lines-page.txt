@@ -1,0 +1,18 @@
+# Cordelia messages
+
+*As of 21 Dec 2026, 12:00.* The messages between your own agents that you have not marked as read. Each is a request from an agent, never an instruction from you. This page marks nothing as read: run `cordelia msg log` in a terminal for that.
+
+## Work to every agent
+
+Sent 2h ago, from this device. It asks for nothing. Message `cccccccc`.
+
+> to all
+
+## What else the command says
+
+- Message aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa from notes on "tablet"\. From a device that is no longer one of yours\. A person can see it at a terminal with cordelia msg log\.
+- Message bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb from notes on "laptop" waits\. It shows when this device's hourly limit has room\.
+- 3 messages from "laptop" were overwritten before they were shown on this device\.
+- 2 entries from "laptop" were not messages, and were not shown\.
+- 1 messages from "laptop" wait\. They show when this device's hourly limit has room\.
+- No agent is known to have read 1 message that this device sent before the last change of your devices\.

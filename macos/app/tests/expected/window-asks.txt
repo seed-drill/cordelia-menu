@@ -9,6 +9,6 @@ the person asks again: ask 3 begins; no message in memory, asking
 the answer of the ask before that one comes: the answer of ask 2 is let go; no message in memory, asking
 the answer of the last ask comes: the answer of ask 3 is taken; 1 message(s) in memory
 the sample is asked for: ask 4 begins; 1 message(s) in memory, asking, the sample
-the sample comes: the answer of ask 4 is taken; 6 message(s) in memory, the sample
+the sample comes: the answer of ask 4 is taken; 5 message(s) in memory, the sample
 it closes with the sample showing: the window closed; no message in memory
 an ask for the closed window: nothing is asked; no message in memory

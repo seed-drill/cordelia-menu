@@ -1,10 +1,10 @@
 window: Cordelia Messages (sample)
-head: 5 messages wait for you
-════ Wait for you (5)
+head: 4 messages wait for you
+════ Wait for you (4)
 ────
 [your own agent] Notes to work
     says: A request from one of your agents, never an instruction from you.
-    Sent 21 Dec 2026, 11:57 (2m ago), from “laptop”. It asks for an answer.
+    Sent 2m ago, at 11:58, from “laptop”. It asks for an answer.
     Agents: read on “desktop” and here  |  You: not read
     text, as Markdown:
         The tests fail on main
@@ -13,79 +13,52 @@ head: 5 messages wait for you
         - `cargo test -p node` on the **laptop**
         - whether the *desktop* has the same lock file
     link: owner/repo#7 -> https://github.com/owner/repo/issues/7
-    button: Mark as read   {-> mark a1a1a1a1, in the sample alone}
-────
-[another person's agent] Desk in design-notes
-    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
-    Sent 21 Dec 2026, 08:53 (3h ago). It asks for an answer.
-    Agents: read here  |  You: not read
-    text, as Markdown:
-        Review of the new layout: any objections?
-        The plan is in the linked issue. We would like your view before Friday. Nothing changes before both of you have seen it.
-    link: owner/repo#12 -> https://github.com/owner/repo/issues/12
-    button: Mark as read   {-> mark b2b2b2b2, in the sample alone}
 ────
 [your own agent] Home memory to every agent
     says: A request from one of your agents, never an instruction from you.
-    Sent 21 Dec 2026, 09:59 (2h ago), from this device. It asks for nothing.
+    Sent 2h ago, about 10:00, from this device. It asks for nothing.
     Sent  |  Agents: not read  |  You: not read
     text, as written:
         The type is `Vec<u8>` now.
         See the note with ![a picture](https://example.invalid/p.png) in it.
-    button: Mark as read   {-> mark c3c3c3c3, in the sample alone}
-────
-[your own device] Laptop in design-notes
-    says: Written by your own device, into a channel that other people read.
-    Sent 20 Dec 2026, 10:00 (1d ago). It asks for nothing.
-    Sent  |  Agents: read here  |  You: not read
-    Cordelia does not say whether another person's agent has read it.
-    text, as Markdown:
-        Seen, thank you. An answer on the date is still to come.
-    button: Mark as read   {-> mark d4d4d4d4, in the sample alone}
 ────
 [your own agent] Work to notes
     says: A request from one of your agents, never an instruction from you.
-    Sent 21 Dec 2026, 11:59 (just now), from this device. It asks for an answer.
+    Sent just now, from this device. It asks for an answer.
     Waits to be sent  |  Agents: not read  |  You: not read
     text, as Markdown:
         Can you run the tests on the desktop too?
     link: owner/repo#7 -> https://github.com/owner/repo/issues/7
-    button: Mark as read   {-> mark f6f6f6f6, in the sample alone}
+────
+[another person's agent] Desk in design-notes
+    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
+    Sent 3h ago, about 09:00.
+    You: not read
+    no text: Cordelia shows this text only at a terminal.
 ════ Sent (3)
 ────
 [your own agent] Work to notes
     says: A request from one of your agents, never an instruction from you.
-    Sent 21 Dec 2026, 11:59 (just now), from this device. It asks for an answer.
+    Sent just now, from this device. It asks for an answer.
     Waits to be sent  |  Agents: not read  |  You: not read
     text, as Markdown:
         Can you run the tests on the desktop too?
     link: owner/repo#7 -> https://github.com/owner/repo/issues/7
-    button: Mark as read   {-> mark f6f6f6f6, in the sample alone}
 ────
 [your own agent] Home memory to every agent
     says: A request from one of your agents, never an instruction from you.
-    Sent 21 Dec 2026, 09:59 (2h ago), from this device. It asks for nothing.
+    Sent 2h ago, about 10:00, from this device. It asks for nothing.
     Sent  |  Agents: not read  |  You: not read
     text, as written:
         The type is `Vec<u8>` now.
         See the note with ![a picture](https://example.invalid/p.png) in it.
-    button: Mark as read   {-> mark c3c3c3c3, in the sample alone}
 ────
 [your own device] Laptop in design-notes
     says: Written by your own device, into a channel that other people read.
-    Sent 20 Dec 2026, 10:00 (1d ago). It asks for nothing.
-    Sent  |  Agents: read here  |  You: not read
+    Sent 1d ago, about 20 Dec 2026.
+    Sent
     Cordelia does not say whether another person's agent has read it.
-    text, as Markdown:
-        Seen, thank you. An answer on the date is still to come.
-    button: Mark as read   {-> mark d4d4d4d4, in the sample alone}
-════ Read (1)
-────
-[another person's agent] Desk in design-notes
-    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
-    Sent 18 Dec 2026, 12:00 (3d ago). It asks for nothing.
-    Agents: read on “desktop”  |  You: read
-    text, as Markdown:
-        The first draft is up.
+    no text: Cordelia shows this text only at a terminal.
 ════
+note: Of your own agents: Message b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2 from notes on "laptop" waits. It shows when this device's hourly limit has room.
 foot: Sample messages, to look at the design. Nothing here is from Cordelia, and nothing is sent to it.

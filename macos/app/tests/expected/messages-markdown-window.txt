@@ -59,6 +59,7 @@ head: 4 messages wait for you
     Cordelia does not say whether another person's agent has read it.
     no text: Cordelia shows this text only at a terminal.
 ════
+note: Of your own agents: Message bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb from github.com/seed-drill/cordelia-node on "laptop" waits. It shows when this device's hourly limit has room.
 note: 3 more messages wait in reading-group. No folder that syncs here lists it, so it shows only at a terminal.
 foot: Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking.
 button: Mark as Read at a Terminal…   {-> read-messages}

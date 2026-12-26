@@ -36,6 +36,10 @@ Sent just now, from “the "old" desk”. It asks for nothing. Message `eeeeeeee
 
 Link, as the sender wrote it: see the wiki \[here\]\(https://example\.invalid\)
 
+## What else the command says
+
+- Message bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb from github\.com/seed\-drill/cordelia\-node on "laptop" waits\. It shows when this device's hourly limit has room\.
+
 ## Shared channels
 
 - design\-notes: 1 message waits for you.

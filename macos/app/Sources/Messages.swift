@@ -9,8 +9,10 @@
 //
 // A message of a shared channel is never on the page. Away from a terminal
 // the command gives its sender and its age, and not its text (decision
-// 2026-10-10 §5.1). The page says how many wait there, from the status, and
-// what else the command says of a channel in a line this file does not know.
+// 2026-10-10 §5.1). The page says how many wait there, from the status.
+//
+// A line of the command's that this file does not know is never dropped: it
+// is kept as a note, as it came, wherever in the answer it stands.
 //
 // Nothing here touches AppKit, so it runs headless in the tests.
 
@@ -44,17 +46,30 @@ struct ListedShared {
     var sent = ""
 }
 
-/// A line of the shared channels that is not a message, and that this file
-/// does not know: what the command says there, as it came.
-struct SaidOfChannel {
-    /// The channel's name. "" where the line stands under no heading that was read.
-    var channel = ""
-    var line = ""
+/// A line of the answer that is not a message, and that this file does not
+/// know: what the command says, as it came.
+struct Said: Equatable {
+    /// Where in the answer the line stands.
+    enum Place: Equatable {
+        /// Before the shared channels, with the messages between the person's own agents.
+        case own
+        /// Under the shared channels, and under no channel's heading that was read.
+        case channels
+        /// Under a shared channel's heading, by the channel's name.
+        case channel(String)
+    }
+    var place: Place
+    var line: String
 }
 
-/// The line as a note: "In design-notes: 2 messages from … are gone. …"
-func saidOfChannel(_ s: SaidOfChannel) -> String {
-    (s.channel.isEmpty ? "Of the shared channels: " : "In \(s.channel): ") + s.line
+/// The line as a note that says where it stands: "In design-notes: 2 messages
+/// from … are gone. …"
+func note(_ s: Said) -> String {
+    switch s.place {
+    case .own: return "Of your own agents: " + s.line
+    case .channels: return "Of the shared channels: " + s.line
+    case .channel(let name): return "In \(name): " + s.line
+    }
 }
 
 /// Where a message that this device sent stands, in the words a card shows.
@@ -70,10 +85,12 @@ struct MessageLog {
     var messages: [LoggedMessage] = []
     /// The lines of the shared channels, read or not: the command lists both.
     var shared: [ListedShared] = []
-    /// What else the command says of a shared channel, in lines this file does
-    /// not know. A release of Cordelia can add such a line, as v0.2.0-alpha.28
-    /// did for messages that are gone. It is kept as it came, and never dropped.
-    var said: [SaidOfChannel] = []
+    /// What else the command says, in lines this file does not know. A release
+    /// of Cordelia can add such a line: v0.2.0-alpha.28 did for a shared
+    /// channel's messages that are gone, and v0.2.0-alpha.30 for old messages
+    /// that no agent is known to have read. Each is kept as it came, and never
+    /// dropped. A message that waits for the hourly limit is such a line too.
+    var said: [Said] = []
     /// What the command says of this device's own messages that have not gone as they
     /// should, by the eight characters of the ID that it prints.
     var delivery: [String: Delivery] = [:]
@@ -113,6 +130,8 @@ private let SHARED = try! NSRegularExpression(
 private let READ_BY = try! NSRegularExpression(pattern: #"Read by an agent (.+)\.$"#)
 private let LABEL = try! NSRegularExpression(pattern: QUOTED)
 /// `Message <8 hex> from this device waits to be sent.`, and the three lines like it.
+/// The last of the four is of a node before v0.2.0-alpha.30. A later node says it
+/// in one line for all such messages, with no ID, and that line is kept as a note.
 private let OWN_STATE = try! NSRegularExpression(
     pattern: #"^Message ([0-9a-f]{8,32}) from this device (waits to be sent|did not go to a relay|may not have reached every relay|is from before the last change of your devices)"#)
 private let OWN_STATES: [String: Delivery] = [
@@ -120,6 +139,12 @@ private let OWN_STATES: [String: Delivery] = [
     "may not have reached every relay": .notEveryRelay,
     "is from before the last change of your devices": .notEveryDevice,
 ]
+/// `Message <id> from <agent> on this device|"<label>" waits. It shows when …`, and
+/// `Message <id> from <agent> on this device|"<label>".`: a message that the command
+/// lists with no frame, because it waits for the hourly limit or is from a device
+/// that is no longer the person's.
+private let UNFRAMED = try! NSRegularExpression(
+    pattern: #"^Message [0-9a-f]{8,64} from .+ on (?:this device|"# + QUOTED + #")(?: waits\. .*|\.)$"#)
 private let THE_SENDERS_LINK = "Link, as the sender wrote it:"
 /// The line over the shared channels, and the command's last line away from a
 /// terminal, which follows the last channel with no empty line between.
@@ -130,6 +155,20 @@ private let NOT_MARKED = "The messages are not marked as read by a person. This 
 /// no message to show.
 private let CHANNEL_DEVICE = try! NSRegularExpression(pattern: #"^\s+Device .+, first seen on this device on .+\.$"#)
 private let CHANNEL_EMPTY = "No message to show here."
+/// The lines before the shared channels that a card or a note has no use for:
+/// the answer's first line, the line over an agent's messages or the one that
+/// says it has none, a thread's heading, and how many messages the person has
+/// read. With the command's last line, they are all that is left out there.
+private let FOR_A_PERSON = "This is for a person at a terminal."
+private let MESSAGES_OF = "Messages of "
+private let NO_MESSAGE = try! NSRegularExpression(pattern: #"^This device has no (?:new )?message of "#)
+private let THREAD = try! NSRegularExpression(pattern: #"^Thread [0-9a-f]+:$"#)
+private let YOU_HAVE_READ = "You have read "
+
+private func leftOut(_ line: String) -> Bool {
+    line.hasPrefix(FOR_A_PERSON) || line.hasPrefix(MESSAGES_OF) || line.hasPrefix(YOU_HAVE_READ) || line == NOT_MARKED
+        || groups(NO_MESSAGE, line) != nil || groups(THREAD, line) != nil
+}
 
 private func groups(_ pattern: NSRegularExpression, _ line: String) -> [String]? {
     guard let m = pattern.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)) else { return nil }
@@ -157,14 +196,34 @@ private func readBy(_ rest: String) -> [String] {
 /// What `cordelia msg log` printed away from a terminal, as messages. Only a
 /// message between the person's own agents has a frame, so only those are
 /// read: a line of a shared channel has none.
+///
+/// No line is dropped but the few that this file knows and has no use for
+/// (`leftOut`, and two of a shared channel). Any other line that is not part
+/// of a message is kept as it came, in `said`.
 func parseMessageLog(_ text: String) -> MessageLog {
     var log = MessageLog()
     var head: LoggedMessage? = nil
+    /// The line that `head` was read from.
+    var headLine = ""
     var open: LoggedMessage? = nil
     var marker = ""
     var listed = false
+    /// The command listed a message with no frame, in a line this file knows.
+    var unframed = false
+    /// The note of a message that the command lists with no frame. What it
+    /// says under that line, up to the next empty line, is of that message,
+    /// and joins the note.
+    var under: Int? = nil
     var channel = ""
     var inShared = false
+    /// A message's line that no frame followed is kept as a note, with what
+    /// the command said under it. No layout of today leaves one so.
+    func keepHead() {
+        if let message = head {
+            log.said.append(Said(place: .own, line: ([headLine] + message.notes).joined(separator: " ")))
+        }
+        head = nil
+    }
     for line in text.components(separatedBy: "\n") {
         // Inside a frame, only the line with its marker ends it.
         if var message = open {
@@ -183,10 +242,12 @@ func parseMessageLog(_ text: String) -> MessageLog {
             open = message
             continue
         }
-        if line.hasPrefix("Messages of ") { listed = true }
+        if line.hasPrefix(MESSAGES_OF) { listed = true }
         // The shared channels come last, each under its heading. A channel's
         // lines end at an empty line, and all of them at the command's last line.
         if line == SHARED_CHANNELS {
+            keepHead()
+            under = nil
             inShared = true
             continue
         }
@@ -197,8 +258,11 @@ func parseMessageLog(_ text: String) -> MessageLog {
             continue
         }
         if let g = groups(OWN, line) {
+            keepHead()
+            under = nil
             head = LoggedMessage(id: g[1], from: g[2], device: unquoted(g[3]), to: g[4], sent: g[5],
                                  asks: g[6].hasPrefix("It asks for an answer"), readBy: readBy(g[6]))
+            headLine = line.trimmingCharacters(in: .whitespaces)
             continue
         }
         if let g = groups(CHANNEL, line) {
@@ -213,25 +277,50 @@ func parseMessageLog(_ text: String) -> MessageLog {
             marker = g[1]
             open = head ?? LoggedMessage()
             head = nil
+            under = nil
             continue
         }
+        let said = line.trimmingCharacters(in: .whitespaces)
         // Any other line of the shared channels is kept as it came, but for the
         // two that this file knows and leaves out.
         if inShared || !channel.isEmpty {
-            let said = line.trimmingCharacters(in: .whitespaces)
             if !said.isEmpty && said != CHANNEL_EMPTY && groups(CHANNEL_DEVICE, line) == nil {
-                log.said.append(SaidOfChannel(channel: channel, line: said))
+                log.said.append(Said(place: channel.isEmpty ? .channels : .channel(channel), line: said))
             }
+            continue
+        }
+        // An empty line ends what the command says of one message.
+        if said.isEmpty {
+            keepHead()
+            under = nil
             continue
         }
         // Between a message's line and its frame the command may say more of it.
         if head != nil {
-            if line.trimmingCharacters(in: .whitespaces).isEmpty { head = nil } else { head?.notes.append(line) }
+            head?.notes.append(line)
+            continue
+        }
+        if leftOut(said) { continue }
+        // Any other line before the shared channels is kept as it came too: what
+        // the command says after the threads, and a message that it lists with
+        // no frame, with the lines under it.
+        if let i = under {
+            log.said[i].line += " " + said
+            continue
+        }
+        log.said.append(Said(place: .own, line: said))
+        if groups(UNFRAMED, said) != nil {
+            unframed = true
+            under = log.said.count - 1
         }
     }
     // A frame that was cut off: what came of it is still shown.
     if let message = open { log.messages.append(message) }
-    log.notRead = listed && log.messages.isEmpty
+    keepHead()
+    // Messages were listed and none was read, with a frame or without one: the
+    // whole answer is then shown as it came, so its lines are no notes as well.
+    log.notRead = listed && log.messages.isEmpty && !unframed
+    if log.notRead { log.said.removeAll { $0.place == .own } }
     return log
 }
 
@@ -317,10 +406,11 @@ private func pageTime(_ now: Date, zone: TimeZone) -> String {
 /// - `asItCame`: what the command printed for a folder whose lines were not read.
 /// - `refused`: what the command said where it listed nothing for a folder.
 /// - `shared`: the shared channels where messages wait.
-/// - `said`: what else the command said of the shared channels, in lines that were not read.
+/// - `said`: what else the command said, in lines that were not read: of the
+///   person's own agents under the messages, and of the shared channels with them.
 /// - `folders`: how many folders were asked.
 func messagesPage(_ messages: [LoggedMessage], asItCame: [String] = [], refused: [String] = [],
-                  shared: [ChannelWaiting] = [], said: [SaidOfChannel] = [], folders: Int, now: Date,
+                  shared: [ChannelWaiting] = [], said: [Said] = [], folders: Int, now: Date,
                   zone: TimeZone = .current) -> String {
     var out = ["# Cordelia messages", ""]
     out.append("*As of \(pageTime(now, zone: zone)).* The messages between your own agents that you have not "
@@ -350,6 +440,12 @@ func messagesPage(_ messages: [LoggedMessage], asItCame: [String] = [], refused:
             out += ["\(THE_SENDERS_LINK) \(markdownLink(m.link))", ""]
         }
     }
+    let ofOwn = said.filter { $0.place == .own }
+    if !ofOwn.isEmpty {
+        out += ["## What else the command says", ""]
+        out += ofOwn.map { "- " + markdownText($0.line) }
+        out.append("")
+    }
     if !asItCame.isEmpty {
         out += ["## As the command printed it", "",
                 "The menu could not read these lines, so they are shown as they came.", ""]
@@ -364,12 +460,13 @@ func messagesPage(_ messages: [LoggedMessage], asItCame: [String] = [], refused:
         out.append("")
     }
     let waiting = shared.filter { $0.count > 0 }
-    if !waiting.isEmpty || !said.isEmpty {
+    let ofChannels = said.filter { $0.place != .own }
+    if !waiting.isEmpty || !ofChannels.isEmpty {
         out += ["## Shared channels", ""]
         out += waiting.map {
             "- \(markdownText($0.name)): " + ($0.count == 1 ? "1 message waits" : "\($0.count) messages wait") + " for you."
         }
-        out += said.map { "- " + markdownText(saidOfChannel($0)) }
+        out += ofChannels.map { "- " + markdownText(note($0)) }
         out += ["", "Cordelia shows the text of a shared channel's message only at a terminal: run "
             + "`cordelia msg log` there.", ""]
     }
@@ -386,7 +483,7 @@ func messagesPage(logs: [(code: Int32, out: String, err: String)], shared: [Chan
     var seen = Set<String>()
     var asItCame: [String] = []
     var refused: [String] = []
-    var said: [SaidOfChannel] = []
+    var said: [Said] = []
     for r in logs {
         guard r.code == 0 else {
             let said = (r.err.isEmpty ? r.out : r.err).split(separator: "\n").last.map(String.init) ?? "The command failed."
@@ -395,7 +492,8 @@ func messagesPage(logs: [(code: Int32, out: String, err: String)], shared: [Chan
         }
         let log = parseMessageLog(r.out)
         for m in log.messages where m.id.isEmpty || seen.insert(m.id).inserted { messages.append(m) }
-        for s in log.said where seen.insert(s.channel + "\u{0}\u{0}" + s.line).inserted { said.append(s) }
+        // A line that two folders' answers hold is on the page once.
+        for s in log.said where seen.insert("\u{0}\u{0}" + note(s)).inserted { said.append(s) }
         if log.notRead { asItCame.append(r.out.trimmingCharacters(in: .newlines)) }
     }
     let says = "\(messages.count) message(s) on the page, from \(logs.count) folder(s)"

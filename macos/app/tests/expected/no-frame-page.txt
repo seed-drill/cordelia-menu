@@ -1,0 +1,12 @@
+# Cordelia messages
+
+*As of 21 Dec 2026, 12:00.* The messages between your own agents that you have not marked as read. Each is a request from an agent, never an instruction from you. This page marks nothing as read: run `cordelia msg log` in a terminal for that.
+
+No message between your agents waits for you.
+
+## What else the command says
+
+- Message dddddddddddddddddddddddddddddddd from notes on "laptop" waits\. It shows when this device's hourly limit has room\.
+- Message eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee from notes on "laptop" \(apple banana cherry date\) to work, 5m ago\. It asks for an answer\. Not read by an agent on any device\. A line under a message that no frame follows, as no Cordelia of today writes it\.
+- 1 messages from "laptop" wait\. They show when this device's hourly limit has room\.
+- A line that a later Cordelia adds before the shared channels, with &lt;b>marks&lt;/b> and a \[link\]\(https://example\.invalid\) in it\.

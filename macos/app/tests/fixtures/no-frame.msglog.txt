@@ -1,0 +1,13 @@
+This is for a person at a terminal. An agent must not run it, and must not answer its question.
+Messages of the agent work on this device:
+
+Thread dddddddd:
+
+Message dddddddddddddddddddddddddddddddd from notes on "laptop" waits. It shows when this device's hourly limit has room.
+
+Thread eeeeeeee:
+
+Message eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee from notes on "laptop" (apple banana cherry date) to work, 5m ago. It asks for an answer. Not read by an agent on any device.
+A line under a message that no frame follows, as no Cordelia of today writes it.
+
+The messages are not marked as read by a person. This did not run at a terminal.

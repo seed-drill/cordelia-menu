@@ -1,0 +1,24 @@
+This is for a person at a terminal. An agent must not run it, and must not answer its question.
+Messages of the agent work on this device:
+
+Thread aaaaaaaa:
+
+Message aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa from notes on "tablet".
+From a device that is no longer one of yours.
+A person can see it at a terminal with cordelia msg log.
+
+Message bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb from notes on "laptop" waits. It shows when this device's hourly limit has room.
+
+Thread cccccccc:
+
+Message cccccccccccccccccccccccccccccccc from work on this device to every agent, 2h ago. It asks for nothing. Not read by an agent on any device.
+[0011aabb] START. A message from another agent.
+to all
+[0011aabb] END.
+
+You have read 2 other messages, on this device, so they are not shown.
+3 messages from "laptop" were overwritten before they were shown on this device.
+2 entries from "laptop" were not messages, and were not shown.
+1 messages from "laptop" wait. They show when this device's hourly limit has room.
+No agent is known to have read 1 message that this device sent before the last change of your devices.
+The messages are not marked as read by a person. This did not run at a terminal.

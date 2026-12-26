@@ -1,6 +1,6 @@
 // The Messages window: a person's messages as cards, each with whose it is,
-// both read states and its text. It draws what Display.swift made, and holds
-// no logic of its own about messages.
+// where it was read and its text. It draws what Display.swift made, and holds
+// no logic of its own about messages. No card marks a message.
 //
 // The text is in memory while the window is open, and nowhere else: closing
 // the window lets it go, and nothing is written to a file. Cordelia is asked
@@ -19,7 +19,7 @@ final class MessagesStore: ObservableObject {
     @Published var now = Date()
     /// The settings also offer the Markdown page.
     @Published var offersPage = false
-    /// The list that shows: what waits, what was sent, or what was read.
+    /// The list that shows: what waits, or what was sent.
     @Published var box: Box = .waiting
     /// The time zone of the cards' dates. The person's own, but for a picture made for a test.
     var zone: TimeZone = .current
@@ -82,13 +82,6 @@ final class MessagesStore: ObservableObject {
         loading = false
         return true
     }
-
-    /// Marks one message as read by the person, in the sample alone. No node
-    /// has a mark for one message (seed-drill/cordelia-node#429), so no card
-    /// of a person's own messages has the button.
-    func mark(_ message: DisplayMessage) {
-        if answer.source == .sample { answer.mark(message.id) }
-    }
 }
 
 // ── Drawing ──────────────────────────────────────────────────────────────
@@ -127,7 +120,6 @@ private struct Pill: View {
 private struct CardView: View {
     let card: Card
     let scale: Double
-    let mark: () -> Void
 
     private var tint: Color { card.whose == .anotherPerson ? .orange : (card.whose == .ownDevice ? .purple : .blue) }
 
@@ -152,7 +144,7 @@ private struct CardView: View {
                     Pill(text: delivery.rawValue, done: delivery == .sent, scale: scale, symbol: "paperplane")
                 }
                 if let agents = card.agents { Pill(text: agents, done: agents != "Agents: not read", scale: scale) }
-                if let you = card.you { Pill(text: you, done: you == "You: read", scale: scale) }
+                if let you = card.you { Pill(text: you, done: false, scale: scale) }
             }
             if let receipt = card.receipt {
                 Text(receipt).font(sized(10, scale)).foregroundColor(.secondary)
@@ -181,13 +173,6 @@ private struct CardView: View {
                     }
                 }
             }
-            if card.canMark {
-                HStack {
-                    Spacer()
-                    Button("Mark as read", action: mark)
-                        .help("Marks this one message as read by you, and no other.")
-                }
-            }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -201,25 +186,20 @@ struct MessagesView: View {
     /// false for a picture of the whole window, which has no scrolling.
     var scrolls = true
 
-    /// The list that shows: the person's choice, where the answer still has that list.
-    private var box: Box { store.answer.boxes.contains(store.box) ? store.box : .waiting }
-
     private var cards: some View {
-        let listed = store.answer.messages(in: box, now: store.now)
+        let listed = store.answer.messages(in: store.box)
         return VStack(alignment: .leading, spacing: 12) {
             Picker("", selection: $store.box) {
-                ForEach(store.answer.boxes, id: \.self) { box in
-                    Text("\(box.rawValue) (\(store.answer.messages(in: box, now: store.now).count))").tag(box)
+                ForEach(Box.allCases, id: \.self) { box in
+                    Text("\(box.rawValue) (\(store.answer.messages(in: box).count))").tag(box)
                 }
             }
             .pickerStyle(.segmented).labelsHidden()
             ForEach(Array(listed.enumerated()), id: \.offset) { _, message in
-                CardView(card: card(message, in: store.answer, now: store.now, zone: store.zone), scale: store.scale) {
-                    store.mark(message)
-                }
+                CardView(card: card(message, now: store.now, zone: store.zone), scale: store.scale)
             }
             if listed.isEmpty && !store.loading {
-                Text(emptySaid(box, store.answer)).font(sized(12, store.scale)).foregroundColor(.secondary)
+                Text(emptySaid(store.box, store.answer)).font(sized(12, store.scale)).foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .center).padding(.vertical, 28)
             }
@@ -380,7 +360,7 @@ func dumpWindowAsks() -> String {
     store.sample = true
     let sample = ask()
     say("the sample is asked for", sample.said)
-    say("the sample comes", answer(sample.number, sampleAnswer(now: Date(timeIntervalSince1970: 0))))
+    say("the sample comes", answer(sample.number, sampleAnswer()))
     store.closed()
     say("it closes with the sample showing", "the window closed")
     say("an ask for the closed window", ask().said)

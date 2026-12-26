@@ -1,0 +1,13 @@
+window: Cordelia Messages
+head: No message waits for you
+════ Wait for you (0)
+    No message waits for you.
+════ Sent (0)
+    Nothing sent is listed. Today Cordelia lists a message between your own agents only until you mark it as read.
+════
+note: Of your own agents: Message dddddddddddddddddddddddddddddddd from notes on "laptop" waits. It shows when this device's hourly limit has room.
+note: Of your own agents: Message eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee from notes on "laptop" (apple banana cherry date) to work, 5m ago. It asks for an answer. Not read by an agent on any device. A line under a message that no frame follows, as no Cordelia of today writes it.
+note: Of your own agents: 1 messages from "laptop" wait. They show when this device's hourly limit has room.
+note: Of your own agents: A line that a later Cordelia adds before the shared channels, with <b>marks</b> and a [link](https://example.invalid) in it.
+foot: Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking.
+button: Mark as Read at a Terminal…   {-> read-messages}
