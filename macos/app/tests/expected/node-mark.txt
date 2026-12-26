@@ -1,0 +1,6 @@
+marked: 1
+marked: 1
+not known: Nothing was marked: the message's ID is not whole.
+it was asked:
+POST /api/v1/shared/log HTTP/1.1 {"folder":null,"mark":[["e73f2c84b78d2934a6c45f85cd3698cd4ce21e52c4157ff8df6c6cacc6fc7db8","33333333333333333333333333333333"]],"terminal":true}
+POST /api/v1/messages/log HTTP/1.1 {"folder":null,"mark":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"since":null}

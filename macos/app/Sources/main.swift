@@ -40,7 +40,11 @@
 //   Cordelia --dump-node-request   print what the trial asks a node for the shared channels; no node is asked
 //   Cordelia --dump-node-shared    ask a node's socket that, and print what came with no message's text; with
 //       --socket FILE              the socket, which is always named, and
-//       [--folder D]               as the command asks away from a terminal, where a node gives no text
+//       [--folder D]               as the command asks away from a terminal, where a node gives no text.
+//                                  Without it the socket is a stand-in's: this Mac's node is refused
+//   Cordelia --dump-node-mark      send the mark for one message to a stand-in's socket, and print what it
+//       --socket FILE --id ID      answered; with [--channel-id ID] for a shared channel's message.
+//                                  This Mac's node is refused: only a card's button marks there
 //   Cordelia --show-sample-window  run the menu bar item, and open the Messages window with the sample
 //   Cordelia --login-item on|off|status   open this app at login, or not
 //   Cordelia --make-iconset DIR    write the app icon's PNGs (used by build.sh)
@@ -191,7 +195,28 @@ if arguments.contains("--dump-node-shared") {
         FileHandle.standardError.write("--dump-node-shared needs --socket FILE\n".data(using: .utf8)!)
         exit(2)
     }
+    // Only the window asks this Mac's node as at a terminal. With no --folder, this is for a stand-in.
+    if option("--folder") == nil && isThisMacsNode(socket) {
+        FileHandle.standardError.write("--dump-node-shared asks this Mac's node only with --folder\n".data(using: .utf8)!)
+        exit(2)
+    }
     print(dumpNodeShared(askShared(socket: socket, folder: option("--folder"))), terminator: "")
+    exit(0)
+}
+
+// The trial: sends the mark for one message to the socket that is named, which
+// is a stand-in's: this never asks this Mac's node. Only a card's button does.
+if arguments.contains("--dump-node-mark") {
+    guard let socket = option("--socket"), let id = option("--id") else {
+        FileHandle.standardError.write("--dump-node-mark needs --socket FILE and --id ID\n".data(using: .utf8)!)
+        exit(2)
+    }
+    if isThisMacsNode(socket) {
+        FileHandle.standardError.write("--dump-node-mark never asks this Mac's node\n".data(using: .utf8)!)
+        exit(2)
+    }
+    let done = markAtNode(socket: socket, option("--channel-id").map { .shared(channel: $0, id: id) } ?? .own(id: id))
+    print(done.marked.map { "marked: \($0)" } ?? "not known: " + (done.said ?? ""))
     exit(0)
 }
 

@@ -283,6 +283,7 @@ final class Actions {
             window.store.terminal = { [weak self] in self?.perform(.readMessages) }
             window.store.page = { [weak self] in self?.openMessagesPage() }
             window.store.toggleText = { [weak self] in self?.toggleText() }
+            window.store.mark = { [weak self] message in self?.markFromWindow(message) }
             window.store.textOn = TextFromNode.on
             window.show()
             loadMessages(sample: window.store.sample)
@@ -400,6 +401,37 @@ extension Actions {
         store.textOn = TextFromNode.on
         logAction("  window: the trial, the text of shared channels from the node, is \(TextFromNode.on ? "on" : "off")")
         loadMessages(sample: store.sample)
+    }
+
+    /// THE TRIAL (NodeText.swift): a card's button. It marks that one message
+    /// as read by the person, as the command's yes does at a terminal, and
+    /// then the window asks again. The first time, it asks the person whether
+    /// to mark from the window at all. Only while the trial is on, and only a
+    /// message that the window shows with its text.
+    fileprivate func markFromWindow(_ message: DisplayMessage) {
+        let store = MessagesWindow.shared.store
+        guard TextFromNode.on, store.answer.nodeText, store.answer.source == .log,
+              let mark = card(message, marks: true).mark else { return }
+        if !MarkFromWindow.on {
+            guard confirm(MarkFromWindow.question, detail: MarkFromWindow.detail, ok: "Mark from Here") else { return }
+            MarkFromWindow.set(true)
+        }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let done = markAtNode(socket: nodeSocket(home: NSHomeDirectory()), mark)
+            DispatchQueue.main.async {
+                switch done.marked {
+                case .some(1): logAction("  window: the trial: marked 1 message as read by the person")
+                case .some(let n):
+                    logAction("  window: the trial: the node marked \(n) message(s)")
+                    if n == 0 { Notifier.post("Nothing was marked: Cordelia no longer lists that message.") }
+                case nil:
+                    logAction("  window: the trial: " + (done.said ?? "no mark"))
+                    Notifier.post(done.said ?? "Nothing was marked.")
+                }
+                self.changed()
+                self.loadMessages(sample: false)
+            }
+        }
     }
 
     /// The Markdown page, from the window's button, where the settings offer it too.

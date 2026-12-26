@@ -1,2 +1,6 @@
 as at a terminal, for the window: {"folder":null,"mark":[],"terminal":true}
 as away from a terminal, for a folder: {"folder":"/Users/alex/notes","mark":[],"terminal":false}
+a mark for one message of a shared channel: POST /api/v1/shared/log {"folder":null,"mark":[["cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","33333333333333333333333333333333"]],"terminal":true}
+a mark for one message between the person's own agents: POST /api/v1/messages/log {"folder":null,"mark":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"since":null}
+a mark for an ID that is not whole: nothing is asked
+a mark for a channel's ID that is not whole: nothing is asked

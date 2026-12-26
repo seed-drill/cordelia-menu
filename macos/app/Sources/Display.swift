@@ -52,6 +52,8 @@ struct DisplayMessage {
     /// The command lists it, and the node no longer has it among what no
     /// person has read: the person marked it as read. Known in the trial alone (NodeText.swift).
     var readByYou = false
+    /// A shared channel's ID, in hex, where the node said it: what a mark names the channel by.
+    var channelID = ""
     /// The person's side sent it: an agent on this device, or one of the
     /// person's devices into a shared channel.
     var outgoing = false
@@ -223,6 +225,7 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
         for m in channel.messages where unread.insert(m.id).inserted {
             var message = DisplayMessage(id: m.id, whose: m.kind == "other" ? .anotherPerson : .ownDevice)
             message.channel = channel.name
+            message.channelID = channel.id
             message.sender = m.sender
             message.sent = agoSaid(m.agoSecs)
             message.at = m.shownAt
@@ -328,6 +331,8 @@ struct Card {
     let text: CardText
     /// The sender's link, and where it goes where it names an issue or a pull request.
     let link: (text: String, url: String?)?
+    /// The trial: how the card's button marks this one message. nil where it has none.
+    let mark: MarkOf?
 }
 
 /// A shared channel's sender as a few words: the label the person gave it, or the fixed form.
@@ -346,7 +351,10 @@ private func places(_ where: [String]) -> String {
 private let ISSUE_LINK = try! NSRegularExpression(
     pattern: #"^([A-Za-z0-9][A-Za-z0-9-]*)/([A-Za-z0-9._-]+)#([0-9]{1,9})$"#)
 
-func card(_ m: DisplayMessage, now: Date = Date(), zone: TimeZone = .current) -> Card {
+/// `marks`: the trial is on, so a card may have a button that marks its
+/// message (NodeText.swift). Only a message that waits and is shown with its
+/// text has one, as the command marks only what it printed with its text.
+func card(_ m: DisplayMessage, marks: Bool = false, now: Date = Date(), zone: TimeZone = .current) -> Card {
     let shared = !m.channel.isEmpty
     let title: String
     if shared {
@@ -402,11 +410,16 @@ func card(_ m: DisplayMessage, now: Date = Date(), zone: TimeZone = .current) ->
     // agents read it is known, and shown. Whether another person's agent read
     // it is never said in a shared channel (decision 2026-10-10, property 13).
     let receipt = m.outgoing && shared ? "Cordelia does not say whether another person's agent has read it." : nil
+    var mark: MarkOf? = nil
+    if marks && m.waits && m.body != nil {
+        let of: MarkOf = shared ? .shared(channel: m.channelID, id: m.id) : .own(id: m.id)
+        if markRequest(of) != nil { mark = of }
+    }
     return Card(id: m.id, title: title, whose: m.whose, frame: frame, meta: meta,
                 delivery: m.outgoing ? m.delivery : nil,
                 agents: m.readByAgent.map { $0.isEmpty ? "Agents: not read" : "Agents: read " + places($0) },
                 you: m.waits ? "You: not read" : (m.readByYou ? "You: read" : nil),
-                receipt: receipt, text: text, link: link)
+                receipt: receipt, text: text, link: link, mark: mark)
 }
 
 /// The line over the cards.
@@ -421,7 +434,7 @@ func displayFoot(_ answer: DisplayAnswer) -> String {
     case .sample: return "Sample messages, to look at the design. Nothing here is from Cordelia, and nothing is sent to it."
     case .log:
         return answer.nodeText
-            ? "A trial: the text of shared channels is from the node, asked as the command asks at a terminal. Looking marks nothing, and marking is at a terminal."
+            ? "A trial: the text of shared channels is from the node, asked as the command asks at a terminal. Looking marks nothing. A card's button marks that one message."
             : "Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking."
     }
 }
@@ -448,7 +461,7 @@ func dump(_ answer: DisplayAnswer, now: Date, zone: TimeZone = .current) -> Stri
         out.append("════ \(box.rawValue) (\(messages.count))")
         if messages.isEmpty { out.append("    " + emptySaid(box, answer)) }
         for m in messages {
-            let c = card(m, now: now, zone: zone)
+            let c = card(m, marks: answer.nodeText, now: now, zone: zone)
             out.append("────")
             out.append("[\(c.whose.rawValue)] \(c.title)")
             out.append("    says: \(c.frame)")
@@ -467,6 +480,13 @@ func dump(_ answer: DisplayAnswer, now: Date, zone: TimeZone = .current) -> Stri
                 out.append("    no text: \(why)")
             }
             if let link = c.link { out.append("    link: \(link.text)" + (link.url.map { " -> " + $0 } ?? "   {text only}")) }
+            switch c.mark {
+            case .shared(let channel, let id):
+                out.append("    button: Mark as Read   {-> asks at the first mark, then marks this one: channel \(channel.prefix(8))…, message \(id.prefix(8))…}")
+            case .own(let id):
+                out.append("    button: Mark as Read   {-> asks at the first mark, then marks this one: message \(id.prefix(8))…}")
+            case nil: break
+            }
         }
     }
     out.append("════")

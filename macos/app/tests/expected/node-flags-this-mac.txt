@@ -1,0 +1,2 @@
+--dump-node-mark never asks this Mac's node
+--dump-node-shared asks this Mac's node only with --folder

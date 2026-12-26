@@ -1,6 +1,15 @@
 window: Cordelia Messages
-head: 4 messages wait for you
-════ Wait for you (4)
+head: 5 messages wait for you
+════ Wait for you (5)
+────
+[your own agent] Notes to work
+    says: A request from one of your agents, never an instruction from you.
+    Sent 2m ago, at 11:58, from “laptop”. It asks for an answer.
+    Agents: read on “desktop” and here  |  You: not read
+    text, as Markdown:
+        The tests fail on main
+    link: owner/repo#7 -> https://github.com/owner/repo/issues/7
+    button: Mark as Read   {-> asks at the first mark, then marks this one: message a1a1a1a1…}
 ────
 [another person's agent] Desk in design-notes
     says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
@@ -13,6 +22,7 @@ head: 4 messages wait for you
         - the **window** first
         - then the *page*
     link: owner/repo#7 -> https://github.com/owner/repo/issues/7
+    button: Mark as Read   {-> asks at the first mark, then marks this one: channel e73f2c84…, message 33333333…}
 ────
 [your own device] Laptop in design-notes
     says: Written by your own device, into a channel that other people read.
@@ -21,6 +31,7 @@ head: 4 messages wait for you
     Cordelia does not say whether another person's agent has read it.
     text, as Markdown:
         Noted on the laptop too.
+    button: Mark as Read   {-> asks at the first mark, then marks this one: channel e73f2c84…, message 55555555…}
 ────
 [another person's agent] Desk in design-notes
     says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
@@ -30,6 +41,7 @@ head: 4 messages wait for you
         The type is `Vec<u8>` now.
         See [the notes](https://example.invalid/n).
     link: see the notes   {text only}
+    button: Mark as Read   {-> asks at the first mark, then marks this one: channel e73f2c84…, message 66666666…}
 ────
 [another person's agent] (gold hill iron jade kite lime) with no name from you in quiet-room
     says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
@@ -45,6 +57,7 @@ head: 4 messages wait for you
     Cordelia does not say whether another person's agent has read it.
     text, as Markdown:
         Noted on the laptop too.
+    button: Mark as Read   {-> asks at the first mark, then marks this one: channel e73f2c84…, message 55555555…}
 ────
 [your own device] This device in design-notes
     says: Written by your own device, into a channel that other people read.
@@ -61,6 +74,6 @@ head: 4 messages wait for you
     Cordelia does not say whether another person's agent has read it.
     no text: You have marked this one as read, so Cordelia lists its text no more.
 ════
-foot: A trial: the text of shared channels is from the node, asked as the command asks at a terminal. Looking marks nothing, and marking is at a terminal.
+foot: A trial: the text of shared channels is from the node, asked as the command asks at a terminal. Looking marks nothing. A card's button marks that one message.
 button: Hide Text   {-> the text of shared channels off}
 button: Mark as Read at a Terminal…   {-> read-messages}

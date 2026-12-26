@@ -2,7 +2,13 @@
 
 *As of 21 Dec 2026, 12:00.* The messages between your own agents that you have not marked as read. Each is a request from an agent, never an instruction from you. This page marks nothing as read: run `cordelia msg log` in a terminal for that.
 
-No message between your agents waits for you.
+## Notes to work
+
+Sent 2m ago, from “laptop”. It asks for an answer. Message `a1a1a1a1`.
+
+> The tests fail on main
+
+Link, as the sender wrote it: [owner/repo\#7](https://github.com/owner/repo/issues/7)
 
 ## Shared channels
 

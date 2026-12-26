@@ -1,6 +1,7 @@
 // The Messages window: a person's messages as cards, each with whose it is,
 // where it was read and its text. It draws what Display.swift made, and holds
-// no logic of its own about messages. No card marks a message.
+// no logic of its own about messages. No card marks a message, but in the
+// trial that the person turned on (NodeText.swift).
 //
 // The text is in memory while the window is open, and nowhere else: closing
 // the window lets it go, and nothing is written to a file. Cordelia is asked
@@ -39,6 +40,8 @@ final class MessagesStore: ObservableObject {
     @Published var textOn = TextFromNode.on
     /// Turn it on, after asking, or off.
     var toggleText: () -> Void = {}
+    /// The trial: mark this one message as read by the person.
+    var mark: (DisplayMessage) -> Void = { _ in }
     var page: () -> Void = {}
 
     // ── Asking only while the window is open ─────────────────────────────
@@ -124,6 +127,8 @@ private struct Pill: View {
 private struct CardView: View {
     let card: Card
     let scale: Double
+    /// The trial: what the card's button does, where the card has one.
+    var onMark: (() -> Void)? = nil
 
     private var tint: Color { card.whose == .anotherPerson ? .orange : (card.whose == .ownDevice ? .purple : .blue) }
 
@@ -177,6 +182,14 @@ private struct CardView: View {
                     }
                 }
             }
+            if card.mark != nil, let onMark = onMark {
+                HStack(spacing: 8) {
+                    Spacer(minLength: 0)
+                    Button("Mark as Read", action: onMark)
+                        .help("A trial. Marks this one message as read by you, and no other. The first time, it asks.")
+                }
+                .controlSize(.small)
+            }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -200,7 +213,8 @@ struct MessagesView: View {
             }
             .pickerStyle(.segmented).labelsHidden()
             ForEach(Array(listed.enumerated()), id: \.offset) { _, message in
-                CardView(card: card(message, now: store.now, zone: store.zone), scale: store.scale)
+                CardView(card: card(message, marks: store.answer.nodeText, now: store.now, zone: store.zone),
+                         scale: store.scale, onMark: { store.mark(message) })
             }
             if listed.isEmpty && !store.loading {
                 Text(emptySaid(store.box, store.answer)).font(sized(12, store.scale)).foregroundColor(.secondary)

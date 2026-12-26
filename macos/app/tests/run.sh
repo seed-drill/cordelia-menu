@@ -59,20 +59,39 @@ check window-sample "$("$BIN" --dump-window --sample --now 2026-12-21T12:00:00Z 
 check window-asks "$("$BIN" --dump-window-asks)"
 # What the trial asks a node, in both forms: the list of marks is empty in each. No node is asked.
 check node-request "$("$BIN" --dump-node-request)"
-# The same ask on a socket, to a stand-in for a node (standin-node.py), which answers with
-# fixtures/node-text.node.json and writes down what it was asked; and with nothing at the socket's
-# path. What is printed has no message's text. Left out where there is no python3.
+# The same ask on a socket, to a stand-in for a node (standin-node.py), which answers with a saved
+# answer and writes down what it was asked; and with nothing at the socket's path. What is printed
+# has no message's text. Then the mark for one message: of a shared channel, of the person's own
+# agents, and one whose ID is not whole, for which nothing is asked. Left out where there is no python3.
 if command -v python3 > /dev/null 2>&1; then
     dir=$(mktemp -d)
-    python3 standin-node.py "$dir/api.sock" fixtures/node-text.node.json "$dir/asked" & standin=$!
-    for _ in $(seq 1 50); do [ -f "$dir/api.sock.ready" ] && break; sleep 0.1; done
+    standin() {   # the answer it gives
+        : > "$dir/asked"
+        python3 standin-node.py "$dir/api.sock" "$1" "$dir/asked" & standin=$!
+        for _ in $(seq 1 50); do [ -f "$dir/api.sock.ready" ] && break; sleep 0.1; done
+    }
+    standin_stops() { kill "$standin" 2> /dev/null; wait "$standin" 2> /dev/null; rm -f "$dir/api.sock.ready"; }
+    standin fixtures/node-text.node.json
     got=$("$BIN" --dump-node-shared --socket "$dir/api.sock")
-    kill "$standin" 2> /dev/null; wait "$standin" 2> /dev/null
+    standin_stops
     check node-ask "$got
-it was asked: $(cat "$dir/asked" 2> /dev/null)"
+it was asked: $(cat "$dir/asked")"
+    standin fixtures/node-marked.answer.json
+    channel=e73f2c84b78d2934a6c45f85cd3698cd4ce21e52c4157ff8df6c6cacc6fc7db8
+    got=$("$BIN" --dump-node-mark --socket "$dir/api.sock" --channel-id "$channel" --id 33333333333333333333333333333333
+          "$BIN" --dump-node-mark --socket "$dir/api.sock" --id aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+          "$BIN" --dump-node-mark --socket "$dir/api.sock" --id a1a1a1a1)
+    standin_stops
+    check node-mark "$got
+it was asked:
+$(cat "$dir/asked")"
     rm -rf "$dir"
     check node-ask-no-node "$("$BIN" --dump-node-shared --socket "$dir/api.sock")"
 fi
+# The flags that are for a stand-in refuse this Mac's node: only the window asks it as at a terminal,
+# and only a card's button marks there.
+check node-flags-this-mac "$("$BIN" --dump-node-mark --socket ~/.cordelia/api.sock --id aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 2>&1
+    "$BIN" --dump-node-shared --socket ~/.cordelia/api.sock 2>&1)"
 # The window of release notes, for a saved answer of GitHub's list of releases, written by hand with
 # made-up releases: fixtures/<name>.releases.json. The dump asks GitHub nothing. Once with a version
 # that is among them, and once with one that is not.
