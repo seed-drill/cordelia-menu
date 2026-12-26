@@ -1,0 +1,8 @@
+{
+  "uuid": "cordelia@seeddrill.ai",
+  "name": "Cordelia",
+  "description": "Keeps your AI agent's memory the same on all your computers. One icon that says whether memory is in step, and a menu to manage it.",
+  "shell-version": ["46", "50"],
+  "version-name": "0.1.0",
+  "url": "https://github.com/seed-drill/cordelia-menu"
+}
