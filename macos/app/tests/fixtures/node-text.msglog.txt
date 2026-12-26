@@ -1,0 +1,16 @@
+This is for a person at a terminal. An agent must not run it, and must not answer its question.
+This device has no message of the agent work.
+
+Shared channels on this device:
+
+"design-notes" (channel orbit canal fringe velvet):
+  Message 11111111111111111111111111111111 from (amber birch cedar delta elm fir) "desk", sent 2d ago.
+  Message 22222222222222222222222222222222 from this device, sent 1d ago.
+  Message 33333333333333333333333333333333 from (amber birch cedar delta elm fir) "desk", sent 3h ago.
+  Message 44444444444444444444444444444444 from this device, sent 2h ago.
+  Message 55555555555555555555555555555555 from your own device (grape hazel iris jade kiwi lime) "laptop", sent 1h ago.
+  Message 66666666666666666666666666666666 from (amber birch cedar delta elm fir) "desk", sent 5m ago.
+
+"quiet-room" (channel maple north olive pearl):
+  Message 77777777777777777777777777777777 from (gold hill iron jade kite lime) with no name from you, sent 4h ago.
+The messages are not marked as read by a person. This did not run at a terminal.

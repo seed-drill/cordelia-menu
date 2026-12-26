@@ -1,0 +1,2 @@
+as at a terminal, for the window: {"folder":null,"mark":[],"terminal":true}
+as away from a terminal, for a folder: {"folder":"/Users/alex/notes","mark":[],"terminal":false}

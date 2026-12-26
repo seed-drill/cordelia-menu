@@ -1,0 +1,68 @@
+{
+ "channels": [
+  {
+   "id": "e73f2c84b78d2934a6c45f85cd3698cd4ce21e52c4157ff8df6c6cacc6fc7db8",
+   "name": "design-notes",
+   "words": "orbit canal fringe velvet",
+   "relays": [],
+   "keys": [],
+   "refused": [],
+   "held_back": [],
+   "not_messages": [],
+   "gone": [],
+   "held": [],
+   "anew": [],
+   "messages": [
+    {
+     "id": "33333333333333333333333333333333",
+     "sender": "(amber birch cedar delta elm fir) \"desk\"",
+     "ago_secs": 10920,
+     "shown_at": 1797843480,
+     "kind": "other",
+     "asks": true,
+     "link": "owner/repo#7",
+     "body": "Any objections to the plan?\n\nTwo points:\n- the **window** first\n- then the *page*",
+     "answers": null,
+     "thread": "33333333333333333333333333333333"
+    },
+    {
+     "id": "44444444444444444444444444444444",
+     "sender": "this device",
+     "ago_secs": 7230,
+     "shown_at": 1797847170,
+     "kind": "this",
+     "asks": false,
+     "link": null,
+     "body": "None from here.",
+     "answers": null,
+     "thread": "44444444444444444444444444444444"
+    },
+    {
+     "id": "55555555555555555555555555555555",
+     "sender": "your own device (grape hazel iris jade kiwi lime) \"laptop\"",
+     "ago_secs": 3605,
+     "shown_at": 1797850795,
+     "kind": "own",
+     "asks": false,
+     "link": null,
+     "body": "Noted on the laptop too.",
+     "answers": null,
+     "thread": "55555555555555555555555555555555"
+    },
+    {
+     "id": "66666666666666666666666666666666",
+     "sender": "(amber birch cedar delta elm fir) \"desk\"",
+     "ago_secs": 310,
+     "shown_at": 1797854090,
+     "kind": "other",
+     "asks": false,
+     "link": "see the notes",
+     "body": "The type is `Vec<u8>` now.\nSee [the notes](https://example.invalid/n).",
+     "answers": null,
+     "thread": "66666666666666666666666666666666"
+    }
+   ]
+  }
+ ],
+ "marked": 0
+}

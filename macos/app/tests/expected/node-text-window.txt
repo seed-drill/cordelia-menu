@@ -1,0 +1,55 @@
+window: Cordelia Messages
+head: 4 messages wait for you
+════ Wait for you (4)
+────
+[another person's agent] Desk in design-notes
+    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
+    Sent 5m ago, at 11:55.
+    You: not read
+    no text: Cordelia shows this text only at a terminal.
+────
+[your own device] Laptop in design-notes
+    says: Written by your own device, into a channel that other people read.
+    Sent 1h ago, about 11:00.
+    Sent  |  You: not read
+    Cordelia does not say whether another person's agent has read it.
+    no text: Cordelia shows this text only at a terminal.
+────
+[your own device] This device in design-notes
+    says: Written by your own device, into a channel that other people read.
+    Sent 2h ago, about 10:00.
+    Sent  |  You: not read
+    Cordelia does not say whether another person's agent has read it.
+    no text: Cordelia shows this text only at a terminal.
+────
+[another person's agent] (gold hill iron jade kite lime) with no name from you in quiet-room
+    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
+    Sent 4h ago, about 08:00.
+    You: not read
+    no text: Cordelia shows this text only at a terminal.
+════ Sent (3)
+────
+[your own device] Laptop in design-notes
+    says: Written by your own device, into a channel that other people read.
+    Sent 1h ago, about 11:00.
+    Sent  |  You: not read
+    Cordelia does not say whether another person's agent has read it.
+    no text: Cordelia shows this text only at a terminal.
+────
+[your own device] This device in design-notes
+    says: Written by your own device, into a channel that other people read.
+    Sent 2h ago, about 10:00.
+    Sent  |  You: not read
+    Cordelia does not say whether another person's agent has read it.
+    no text: Cordelia shows this text only at a terminal.
+────
+[your own device] This device in design-notes
+    says: Written by your own device, into a channel that other people read.
+    Sent 1d ago, about 20 Dec 2026.
+    Sent
+    Cordelia does not say whether another person's agent has read it.
+    no text: Cordelia shows this text only at a terminal.
+════
+foot: Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking.
+button: Show Text…   {-> asks, then the text of shared channels from the node}
+button: Mark as Read at a Terminal…   {-> read-messages}

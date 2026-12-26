@@ -1,0 +1,1 @@
+not answered: The node did not give the text of the shared channels: no node answers on this Mac.

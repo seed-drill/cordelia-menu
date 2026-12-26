@@ -28,6 +28,8 @@
 //       --log-file F               what `cordelia msg log` printed with no terminal, saved; once for each
 //                                  folder; with [--status-file F] for the shared channels where messages
 //                                  wait. The dump never runs `msg log` itself
+//       [--node-file F]            with a saved answer of the node for the shared channels, for the
+//                                  trial of their text (NodeText.swift). The dump asks no node
 //       [--now TIME] [--zone ID]   that time, instead of the clock, and that time zone, such as UTC
 //   Cordelia --make-window-image FILE   write a picture of that window as a PNG, to look at; from the
 //                                       same places, [--page] with the page's button in it,
@@ -35,6 +37,10 @@
 //                                       [--box sent] with that list showing
 //   Cordelia --dump-window-asks    print when the Messages window asks Cordelia and when it lets an answer go,
 //                                  for a window that opens, closes and opens again; no window is drawn
+//   Cordelia --dump-node-request   print what the trial asks a node for the shared channels; no node is asked
+//   Cordelia --dump-node-shared    ask a node's socket that, and print what came with no message's text; with
+//       --socket FILE              the socket, which is always named, and
+//       [--folder D]               as the command asks away from a terminal, where a node gives no text
 //   Cordelia --show-sample-window  run the menu bar item, and open the Messages window with the sample
 //   Cordelia --login-item on|off|status   open this app at login, or not
 //   Cordelia --make-iconset DIR    write the app icon's PNGs (used by build.sh)
@@ -149,7 +155,16 @@ if arguments.contains("--dump-window") || option("--make-window-image") != nil {
             let status = (try? JSONSerialization.jsonObject(with: data)) as? JSON ?? [:]
             shared = Model(status: status, home: option("--home") ?? NSHomeDirectory()).sharedChannels
         }
-        answer = displayAnswer(logs: logs, shared: shared)
+        // The trial (NodeText.swift): a saved answer of the node for the shared channels, made up by hand.
+        var node: NodeShared? = nil
+        if let file = option("--node-file") {
+            guard let data = FileManager.default.contents(atPath: file), let read = parseNodeShared(data) else {
+                FileHandle.standardError.write("cannot read \(file)\n".data(using: .utf8)!)
+                exit(2)
+            }
+            node = read
+        }
+        answer = displayAnswer(logs: logs, shared: shared, node: node)
     }
     let zone = option("--zone").flatMap(TimeZone.init(identifier:)) ?? .current
     if let file = option("--make-window-image") {
@@ -159,6 +174,24 @@ if arguments.contains("--dump-window") || option("--make-window-image") != nil {
                                       box: box ?? .waiting, zone: zone) ? 0 : 1)
     }
     print(dump(answer, now: now, zone: zone), terminator: "")
+    exit(0)
+}
+
+// The trial (NodeText.swift): what it would ask a node, and no node is asked.
+if arguments.contains("--dump-node-request") {
+    print(dumpNodeRequests(), terminator: "")
+    exit(0)
+}
+
+// The trial: asks the socket that is named for the shared channels, and prints
+// what came with no text of any message. With --folder it asks as the command
+// asks away from a terminal, where a node gives no text.
+if arguments.contains("--dump-node-shared") {
+    guard let socket = option("--socket") else {
+        FileHandle.standardError.write("--dump-node-shared needs --socket FILE\n".data(using: .utf8)!)
+        exit(2)
+    }
+    print(dumpNodeShared(askShared(socket: socket, folder: option("--folder"))), terminator: "")
     exit(0)
 }
 
