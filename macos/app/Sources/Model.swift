@@ -299,7 +299,8 @@ struct Model {
         let channels = records(record(st["shared"])?["channels"]).map {
             ChannelWaiting(name: plain($0["name"]), count: max(0, integer($0["unread_by_a_person"]) ?? 0),
                            sending: max(0, integer($0["waiting"]) ?? 0),
-                           refused: max(0, integer($0["refused_at_a_relay"]) ?? 0))
+                           refused: max(0, integer($0["refused_at_a_relay"]) ?? 0),
+                           subscribed: ($0["subscribed"] as? [Any] ?? []).compactMap { $0 as? String })
         }
         sharedChannels = channels
         channelsWaiting = channels.filter { $0.count > 0 }

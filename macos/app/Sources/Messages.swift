@@ -107,6 +107,8 @@ struct ChannelWaiting {
     /// How many of this device's messages wait to be sent there, and how many a relay refused.
     var sending = 0
     var refused = 0
+    /// The names of the folders on this device whose agents subscribe to it: those that may write there.
+    var subscribed: [String] = []
 }
 
 // ── Reading the command's lines ──────────────────────────────────────────

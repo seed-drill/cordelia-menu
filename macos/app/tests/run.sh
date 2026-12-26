@@ -92,6 +92,22 @@ fi
 # and only a card's button marks there.
 check node-flags-this-mac "$("$BIN" --dump-node-mark --socket ~/.cordelia/api.sock --id aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 2>&1
     "$BIN" --dump-node-shared --socket ~/.cordelia/api.sock 2>&1)"
+# A reply from a card: where it goes, which folders' agents may send it, and what the command is given.
+check reply "$("$BIN" --dump-reply)"
+# The same, run against stand-ins for the command: one that prints what it was given and what it
+# read, one that refuses, and one that ends before it has read anything.
+dir=$(mktemp -d)
+printf '%s\n' '#!/bin/bash' 'printf "given:"; printf " [%s]" "$@"; printf "\nread: %s\n" "$(cat)"' > "$dir/prints"
+printf '%s\n' '#!/bin/bash' 'cat > /dev/null' 'echo "work: this agent writes no more here until a person reads its messages." >&2' 'exit 1' > "$dir/refuses"
+printf '%s\n' '#!/bin/bash' 'exit 3' > "$dir/ends"
+chmod +x "$dir/prints" "$dir/refuses" "$dir/ends"
+reply=(--folder /Users/alex/work --channel design-notes --id 33333333333333333333333333333333 --answers --ask
+       --re owner/repo#7 --text "No objections.
+The window first is right.")
+check reply-run "$("$BIN" --dump-reply-run --command "$dir/prints" "${reply[@]}")
+$("$BIN" --dump-reply-run --command "$dir/refuses" "${reply[@]}")
+$("$BIN" --dump-reply-run --command "$dir/ends" "${reply[@]}")"
+rm -rf "$dir"
 # The window of release notes, for a saved answer of GitHub's list of releases, written by hand with
 # made-up releases: fixtures/<name>.releases.json. The dump asks GitHub nothing. Once with a version
 # that is among them, and once with one that is not.
