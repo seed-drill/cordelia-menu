@@ -1,0 +1,66 @@
+window: Cordelia Messages
+head: 4 messages wait for you
+════ Wait for you (4)
+────
+[another person's agent] Desk in design-notes
+    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
+    Sent 3h ago, at 08:58. It asks for an answer.
+    You: not read
+    text, as Markdown:
+        Any objections to the plan?
+        
+        Two points:
+        - the **window** first
+        - then the *page*
+    link: owner/repo#7 -> https://github.com/owner/repo/issues/7
+────
+[your own device] Laptop in design-notes
+    says: Written by your own device, into a channel that other people read.
+    Sent 1h ago, at 10:59. It asks for nothing.
+    Sent  |  You: not read
+    Cordelia does not say whether another person's agent has read it.
+    text, as Markdown:
+        Noted on the laptop too.
+────
+[another person's agent] Desk in design-notes
+    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
+    Sent 5m ago, at 11:54. It asks for nothing.
+    You: not read
+    text, as written:
+        The type is `Vec<u8>` now.
+        See [the notes](https://example.invalid/n).
+    link: see the notes   {text only}
+────
+[another person's agent] (gold hill iron jade kite lime) with no name from you in quiet-room
+    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
+    Sent 4h ago, about 08:00.
+    You: not read
+    no text: Cordelia shows this text only at a terminal.
+════ Sent (3)
+────
+[your own device] Laptop in design-notes
+    says: Written by your own device, into a channel that other people read.
+    Sent 1h ago, at 10:59. It asks for nothing.
+    Sent  |  You: not read
+    Cordelia does not say whether another person's agent has read it.
+    text, as Markdown:
+        Noted on the laptop too.
+────
+[your own device] This device in design-notes
+    says: Written by your own device, into a channel that other people read.
+    Sent 2h ago, at 09:59. It asks for nothing.
+    Sent
+    Cordelia does not say whether another person's agent has read it.
+    text, as Markdown:
+        None from here.
+────
+[your own device] This device in design-notes
+    says: Written by your own device, into a channel that other people read.
+    Sent 1d ago, about 20 Dec 2026.
+    Sent  |  You: read
+    Cordelia does not say whether another person's agent has read it.
+    no text: You have marked this one as read, so Cordelia lists its text no more.
+════
+foot: A trial: the text of shared channels is from the node, asked as the command asks at a terminal. Looking marks nothing, and marking is at a terminal.
+button: Hide Text   {-> the text of shared channels off}
+button: Mark as Read at a Terminal…   {-> read-messages}

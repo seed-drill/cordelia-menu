@@ -17,4 +17,5 @@ as it came:
     >>> 0a0a0a0a0a0a
     The messages are not marked as read by a person. This did not run at a terminal.
 foot: Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking.
+button: Show Text…   {-> asks, then the text of shared channels from the node}
 button: Mark as Read at a Terminal…   {-> read-messages}

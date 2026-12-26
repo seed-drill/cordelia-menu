@@ -1,0 +1,7 @@
+channels: 1
+channel design-notes: 4 message(s)
+    33333333 other, 3h ago, asks, text of 81 character(s), a link
+    44444444 this, 2h ago, asks nothing, text of 15 character(s)
+    55555555 own, 1h ago, asks nothing, text of 24 character(s)
+    66666666 other, 5m ago, asks nothing, text of 70 character(s), a link
+it was asked: POST /api/v1/shared/log HTTP/1.1 {"folder":null,"mark":[],"terminal":true}

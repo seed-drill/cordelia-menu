@@ -35,6 +35,10 @@ final class MessagesStore: ObservableObject {
     var reload: (_ sample: Bool) -> Void = { _ in }
     /// Open a terminal that runs `cordelia msg log`.
     var terminal: () -> Void = {}
+    /// The trial: the person turned the text of shared channels on (NodeText.swift).
+    @Published var textOn = TextFromNode.on
+    /// Turn it on, after asking, or off.
+    var toggleText: () -> Void = {}
     var page: () -> Void = {}
 
     // ── Asking only while the window is open ─────────────────────────────
@@ -144,7 +148,7 @@ private struct CardView: View {
                     Pill(text: delivery.rawValue, done: delivery == .sent, scale: scale, symbol: "paperplane")
                 }
                 if let agents = card.agents { Pill(text: agents, done: agents != "Agents: not read", scale: scale) }
-                if let you = card.you { Pill(text: you, done: false, scale: scale) }
+                if let you = card.you { Pill(text: you, done: you == "You: read", scale: scale) }
             }
             if let receipt = card.receipt {
                 Text(receipt).font(sized(10, scale)).foregroundColor(.secondary)
@@ -232,18 +236,23 @@ struct MessagesView: View {
             Divider()
             if scrolls { ScrollView { cards } } else { cards }
             Divider()
-            HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text(displayFoot(store.answer)).font(.caption).foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 12)
-                if store.answer.source == .log {
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if store.answer.source == .log { HStack(spacing: 10) {
+                    Spacer(minLength: 0)
                     if store.offersPage {
                         Button("Open as Markdown", action: store.page)
                             .help("Opens the messages between your agents as a page, in the app that opens Markdown.")
                     }
+                    Button(store.textOn ? "Hide Text" : "Show Text…", action: store.toggleText)
+                        .help(store.textOn
+                              ? "A trial. Stops asking the node for the text of shared channels."
+                              : "A trial. Asks first, then shows the text of shared channels here. It marks nothing.")
                     Button("Mark as Read at a Terminal…", action: store.terminal)
                         .help("Opens a terminal that runs cordelia msg log. There you mark what it lists as read.")
-                }
+                } }
             }
             .padding(.horizontal, 16).padding(.vertical, 10)
         }
@@ -296,6 +305,7 @@ func writeMessagesWindowImage(_ file: String, answer: DisplayAnswer, now: Date, 
     store.sample = answer.source == .sample
     store.now = now
     store.offersPage = offersPage
+    store.textOn = answer.nodeText
     let host = NSHostingView(rootView: MessagesView(store: store, scrolls: false).frame(width: 600)
         .background(Color(nsColor: .windowBackgroundColor)))
     let size = host.fittingSize

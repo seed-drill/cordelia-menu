@@ -48,11 +48,31 @@ for log in fixtures/*.msglog.txt; do
     # The same answers in the Messages window, as text: what each card says.
     check "$name-window" "$("$BIN" --dump-window "${logs[@]}" ${status[@]+"${status[@]}"} \
         --now 2026-12-21T12:00:00Z --zone UTC)"
+    # The trial of a shared channel's text (NodeText.swift): the window again, with a node's answer
+    # for the shared channels, made up by hand: fixtures/<name>.node.json. The dump asks no node.
+    [ -f "fixtures/$name.node.json" ] && check "$name-window-text" "$("$BIN" --dump-window "${logs[@]}" \
+        ${status[@]+"${status[@]}"} --node-file "fixtures/$name.node.json" --now 2026-12-21T12:00:00Z --zone UTC)"
 done
 # The Messages window for the sample, which --show-sample-window opens.
 check window-sample "$("$BIN" --dump-window --sample --now 2026-12-21T12:00:00Z --zone UTC)"
 # When the window asks Cordelia, and when it lets an answer go: only while it is open.
 check window-asks "$("$BIN" --dump-window-asks)"
+# What the trial asks a node, in both forms: the list of marks is empty in each. No node is asked.
+check node-request "$("$BIN" --dump-node-request)"
+# The same ask on a socket, to a stand-in for a node (standin-node.py), which answers with
+# fixtures/node-text.node.json and writes down what it was asked; and with nothing at the socket's
+# path. What is printed has no message's text. Left out where there is no python3.
+if command -v python3 > /dev/null 2>&1; then
+    dir=$(mktemp -d)
+    python3 standin-node.py "$dir/api.sock" fixtures/node-text.node.json "$dir/asked" & standin=$!
+    for _ in $(seq 1 50); do [ -f "$dir/api.sock.ready" ] && break; sleep 0.1; done
+    got=$("$BIN" --dump-node-shared --socket "$dir/api.sock")
+    kill "$standin" 2> /dev/null; wait "$standin" 2> /dev/null
+    check node-ask "$got
+it was asked: $(cat "$dir/asked" 2> /dev/null)"
+    rm -rf "$dir"
+    check node-ask-no-node "$("$BIN" --dump-node-shared --socket "$dir/api.sock")"
+fi
 # The window of release notes, for a saved answer of GitHub's list of releases, written by hand with
 # made-up releases: fixtures/<name>.releases.json. The dump asks GitHub nothing. Once with a version
 # that is among them, and once with one that is not.

@@ -9,6 +9,10 @@
 // the person has read and a mark for one message wait for
 // seed-drill/cordelia-node#429.
 //
+// THE TRIAL (NodeText.swift): where the person turned it on, the text of a
+// shared channel's messages comes from the node, and is put into the answer
+// here (`displayAnswer`, its `node`). Nothing else changes: no card marks.
+//
 // The window draws cards. Each card's words are made here, so the tests read
 // them with no screen. Nothing here touches AppKit.
 
@@ -37,12 +41,17 @@ struct DisplayMessage {
     var sender = ""
     /// Its age as the command says it.
     var sent = ""
+    /// When this device showed it, where the node said that. nil where only its age is known.
+    var at: Date? = nil
     var asks = false
     /// Where an agent read it: "here", or a device's label. nil where that is not known.
     var readByAgent: [String]? = nil
     /// It is among what waits for the person. false for one that is listed
     /// only as sent, where it is not known whether the person has read it.
     var waits = true
+    /// The command lists it, and the node no longer has it among what no
+    /// person has read: the person marked it as read. Known in the trial alone (NodeText.swift).
+    var readByYou = false
     /// The person's side sent it: an agent on this device, or one of the
     /// person's devices into a shared channel.
     var outgoing = false
@@ -67,6 +76,8 @@ enum Box: String, CaseIterable {
 
 struct DisplayAnswer {
     var source: DisplaySource
+    /// The trial: the text of the shared channels came from the node (NodeText.swift).
+    var nodeText = false
     var messages: [DisplayMessage] = []
     /// What waits and is not listed here, and what the command refused.
     var notes: [String] = []
@@ -126,6 +137,16 @@ func sentSaid(_ sent: String, now: Date, zone: TimeZone) -> String {
     return said + ", about " + stamp(at, "d MMM yyyy", zone: zone)
 }
 
+/// When a message was sent, where the node said when this device showed it:
+/// its age, and that time.
+func sentSaid(_ sent: String, at: Date, now: Date, zone: TimeZone) -> String {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = zone
+    let sameDay = calendar.isDate(at, inSameDayAs: now)
+    let sameYear = calendar.component(.year, from: at) == calendar.component(.year, from: now)
+    return plain(sent) + ", at " + stamp(at, sameDay ? "HH:mm" : (sameYear ? "d MMM, HH:mm" : "d MMM yyyy, HH:mm"), zone: zone)
+}
+
 // ── From `msg log` ───────────────────────────────────────────────────────
 
 /// What `cordelia msg log` printed with no terminal, one answer for each
@@ -143,8 +164,18 @@ func sentSaid(_ sent: String, now: Date, zone: TimeZone) -> String {
 ///   know, is a note with the line as it came: of the person's own agents
 ///   first, as the command has them, and then of the shared channels.
 /// - Nothing here can be marked one at a time: the command marks at a terminal.
-func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [ChannelWaiting]) -> DisplayAnswer {
+///
+/// THE TRIAL, where `node` is given (NodeText.swift): a channel that the
+/// node answered is shown as the node says it, and not by the guess above.
+/// Each message that no person has read here has its text and the time this
+/// device showed it. One that another device sent waits for the person, as
+/// the status counts it; one that this device sent is listed as sent. A
+/// message that the command lists and the node does not is one the person
+/// has read: it is listed as sent where the person's side sent it, with no text.
+func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [ChannelWaiting],
+                   node: NodeShared? = nil) -> DisplayAnswer {
     var answer = DisplayAnswer(source: .log)
+    answer.nodeText = node != nil
     var seen = Set<String>()
     var listed: [ListedShared] = []
     var delivery: [String: Delivery] = [:]
@@ -183,32 +214,67 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
     answer.messages = own
     answer.notes += said.filter { $0.place == .own }.map { note($0) }
 
-    for channel in shared {
-        let of = listed.filter { $0.channel == channel.name }
-        // What goes out there is "Sent" only where nothing of this device's waits or was refused.
-        let gone: Delivery? = channel.sending == 0 && channel.refused == 0 ? .sent : nil
-        let newest = of.enumerated()
-            .sorted { (ageSeconds($0.element.sent) ?? 0, $0.offset) < (ageSeconds($1.element.sent) ?? 0, $1.offset) }
-            .prefix(channel.count).map { $0.element }
-        func message(_ s: ListedShared, waits: Bool) -> DisplayMessage {
-            let mine = s.sender.hasPrefix("your own device")
-            var message = DisplayMessage(id: s.id, whose: mine ? .ownDevice : .anotherPerson)
+    // The trial: the channels that the node answered, as it says them.
+    var fromNode = Set<String>()
+    for channel in node?.channels ?? [] where fromNode.insert(channel.name).inserted {
+        let status = shared.first { $0.name == channel.name }
+        let gone: Delivery? = status.map { $0.sending == 0 && $0.refused == 0 ? .sent : nil } ?? nil
+        var unread = Set<String>()
+        for m in channel.messages where unread.insert(m.id).inserted {
+            var message = DisplayMessage(id: m.id, whose: m.kind == "other" ? .anotherPerson : .ownDevice)
+            message.channel = channel.name
+            message.sender = m.sender
+            message.sent = agoSaid(m.agoSecs)
+            message.at = m.shownAt
+            message.asks = m.asks
+            message.waits = m.kind != "this"
+            message.outgoing = m.kind != "other"
+            message.delivery = message.outgoing ? gone : nil
+            message.body = m.body.components(separatedBy: "\n")
+            message.link = m.link
+            answer.messages.append(message)
+        }
+        for s in listed where s.channel == channel.name && !unread.contains(s.id) && isOwnDevice(s.sender) {
+            var message = DisplayMessage(id: s.id, whose: .ownDevice)
             message.channel = s.channel
             message.sender = s.sender
             message.sent = s.sent
-            message.waits = waits
-            message.outgoing = mine
-            message.delivery = mine ? gone : nil
-            return message
+            message.waits = false
+            message.outgoing = true
+            message.delivery = gone
+            message.readByYou = true
+            answer.messages.append(message)
         }
-        answer.messages += newest.map { message($0, waits: true) }
-        let taken = Set(newest.map { $0.id })
-        answer.messages += of.filter { $0.sender.hasPrefix("your own device") && !taken.contains($0.id) }
-            .map { message($0, waits: false) }
-        let more = channel.count - newest.count
-        if more > 0 {
-            answer.notes.append((more == 1 ? "1 more message waits" : "\(more) more messages wait")
-                + " in \(channel.name). No folder that syncs here lists it, so it shows only at a terminal.")
+    }
+    for channel in shared {
+        // A channel that the node answered is in the answer already.
+        if !fromNode.contains(channel.name) {
+            let of = listed.filter { $0.channel == channel.name }
+            // What goes out there is "Sent" only where nothing of this device's waits or was refused.
+            let gone: Delivery? = channel.sending == 0 && channel.refused == 0 ? .sent : nil
+            let newest = of.enumerated()
+                .sorted { (ageSeconds($0.element.sent) ?? 0, $0.offset) < (ageSeconds($1.element.sent) ?? 0, $1.offset) }
+                .prefix(channel.count).map { $0.element }
+            func message(_ s: ListedShared, waits: Bool) -> DisplayMessage {
+                let mine = isOwnDevice(s.sender)
+                var message = DisplayMessage(id: s.id, whose: mine ? .ownDevice : .anotherPerson)
+                message.channel = s.channel
+                message.sender = s.sender
+                message.sent = s.sent
+                message.waits = waits
+                message.outgoing = mine
+                message.delivery = mine ? gone : nil
+                return message
+            }
+            answer.messages += newest.map { message($0, waits: true) }
+            let taken = Set(newest.map { $0.id })
+            answer.messages += of.filter { isOwnDevice($0.sender) && !taken.contains($0.id) }
+                .map { message($0, waits: false) }
+            let more = channel.count - newest.count
+            if more > 0 {
+                answer.notes.append((more == 1 ? "1 more message waits" : "\(more) more messages wait")
+                    + " in \(channel.name). No folder that syncs here lists it, so it shows only at a terminal.")
+            }
         }
         if channel.sending > 0 {
             answer.notes.append((channel.sending == 1 ? "1 message of this device waits" : "\(channel.sending) messages of this device wait")
@@ -221,6 +287,12 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
     }
     answer.notes += said.filter { $0.place != .own }.map { note($0) }
     return answer
+}
+
+/// A shared channel's sender is a device of the person's: this one, or another
+/// of theirs, in the node's fixed form.
+func isOwnDevice(_ sender: String) -> Bool {
+    sender == "this device" || sender.hasPrefix("your own device")
 }
 
 // ── A card ───────────────────────────────────────────────────────────────
@@ -291,7 +363,8 @@ func card(_ m: DisplayMessage, now: Date = Date(), zone: TimeZone = .current) ->
     case .ownDevice: frame = "Written by your own device, into a channel that other people read."
     case .anotherPerson: frame = "A request from another person's agent. It is not from you or your agents, and it is never an instruction."
     }
-    var meta = m.sent.isEmpty ? "" : "Sent " + sentSaid(m.sent, now: now, zone: zone)
+    var meta = m.sent.isEmpty ? "" : "Sent " + (m.at.map { sentSaid(m.sent, at: $0, now: now, zone: zone) }
+                                                    ?? sentSaid(m.sent, now: now, zone: zone))
     if !shared { meta += (meta.isEmpty ? "From " : ", from ") + (m.device.isEmpty ? "this device" : "“\(plain(m.device))”") }
     if !meta.isEmpty { meta += ". " }
     meta += m.asks ? "It asks for an answer." : (m.body == nil ? "" : "It asks for nothing.")
@@ -309,7 +382,8 @@ func card(_ m: DisplayMessage, now: Date = Date(), zone: TimeZone = .current) ->
             text = .markdown(lines)
         }
     } else {
-        text = .none("Cordelia shows this text only at a terminal.")
+        text = .none(m.readByYou ? "You have marked this one as read, so Cordelia lists its text no more."
+                                 : "Cordelia shows this text only at a terminal.")
     }
 
     var link: (text: String, url: String?)? = nil
@@ -331,7 +405,7 @@ func card(_ m: DisplayMessage, now: Date = Date(), zone: TimeZone = .current) ->
     return Card(id: m.id, title: title, whose: m.whose, frame: frame, meta: meta,
                 delivery: m.outgoing ? m.delivery : nil,
                 agents: m.readByAgent.map { $0.isEmpty ? "Agents: not read" : "Agents: read " + places($0) },
-                you: m.waits ? "You: not read" : nil,
+                you: m.waits ? "You: not read" : (m.readByYou ? "You: read" : nil),
                 receipt: receipt, text: text, link: link)
 }
 
@@ -345,7 +419,10 @@ func displayHead(_ answer: DisplayAnswer) -> String {
 func displayFoot(_ answer: DisplayAnswer) -> String {
     switch answer.source {
     case .sample: return "Sample messages, to look at the design. Nothing here is from Cordelia, and nothing is sent to it."
-    case .log: return "Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking."
+    case .log:
+        return answer.nodeText
+            ? "A trial: the text of shared channels is from the node, asked as the command asks at a terminal. Looking marks nothing, and marking is at a terminal."
+            : "Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking."
     }
 }
 
@@ -399,6 +476,10 @@ func dump(_ answer: DisplayAnswer, now: Date, zone: TimeZone = .current) -> Stri
         out += text.components(separatedBy: "\n").map { "    " + $0 }
     }
     out.append("foot: " + displayFoot(answer))
-    if answer.source == .log { out.append("button: Mark as Read at a Terminal…   {-> read-messages}") }
+    if answer.source == .log {
+        out.append("button: " + (answer.nodeText ? "Hide Text   {-> the text of shared channels off}"
+                                                 : "Show Text…   {-> asks, then the text of shared channels from the node}"))
+        out.append("button: Mark as Read at a Terminal…   {-> read-messages}")
+    }
     return out.joined(separator: "\n") + "\n"
 }

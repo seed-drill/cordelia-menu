@@ -11,4 +11,5 @@ note: In design-notes: 1 message from (gold hill iron jade kite lime) with no na
 note: In design-notes: A line that a later Cordelia adds, with <b>marks</b> and a [link](https://example.invalid) in it.
 note: Of the shared channels: A line under the shared channels, and under no channel's heading.
 foot: Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking.
+button: Show Text…   {-> asks, then the text of shared channels from the node}
 button: Mark as Read at a Terminal…   {-> read-messages}

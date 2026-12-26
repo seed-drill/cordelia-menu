@@ -282,6 +282,8 @@ final class Actions {
             window.store.reload = { [weak self] sample in self?.loadMessages(sample: sample) }
             window.store.terminal = { [weak self] in self?.perform(.readMessages) }
             window.store.page = { [weak self] in self?.openMessagesPage() }
+            window.store.toggleText = { [weak self] in self?.toggleText() }
+            window.store.textOn = TextFromNode.on
             window.show()
             loadMessages(sample: window.store.sample)
 
@@ -340,10 +342,15 @@ extension Actions {
     /// asked for a closed window, no folder is asked once the window has closed,
     /// and an answer that comes after the close is let go (MessagesStore.begin,
     /// waits, take). The menu's log gets counts, and never a message's text.
+    ///
+    /// THE TRIAL (NodeText.swift): where the person turned it on in the window,
+    /// the node is then asked for the shared channels as `msg log` asks at a
+    /// terminal, with an empty list of marks. That too only while the window is open.
     fileprivate func loadMessages(sample: Bool) {
         let store = MessagesWindow.shared.store
         guard let ask = store.begin() else { return logAction("  window: closed, so nothing was asked") }
         store.now = Date()
+        let text = TextFromNode.on
         if sample {
             store.take(sampleAnswer(), of: ask)
             return logAction("  window: the sample")
@@ -359,16 +366,40 @@ extension Actions {
                 guard stillWaits() else { return logAction("  window: closed while it asked, so the answer was let go") }
                 logs.append(cli.run(["msg", "log"], timeout: 15, cwd: folder))
             }
-            let made = displayAnswer(logs: logs, shared: asked.shared)
+            var node: (shared: NodeShared?, said: String?) = (nil, nil)
+            if text {
+                guard stillWaits() else { return logAction("  window: closed while it asked, so the answer was let go") }
+                node = askShared(socket: nodeSocket(home: NSHomeDirectory()))
+            }
+            var made = displayAnswer(logs: logs, shared: asked.shared, node: node.shared)
+            if let said = node.said { made.notes.insert(said, at: 0) }
+            let fromNode = node.shared.map { $0.channels.reduce(0) { $0 + $1.messages.count } }
             DispatchQueue.main.async {
                 guard store.take(made, of: ask) else {
                     return logAction("  window: closed while it asked, so the answer was let go")
                 }
                 logAction("  window: \(made.messages.count) message(s), \(made.messages.filter { $0.body != nil }.count) with text, "
                           + "from \(asked.folders.count) folder(s)"
+                          + (text ? "; the trial: " + (fromNode.map { "\($0) of shared channels from the node" } ?? "the node gave no text") : "")
                           + (made.asItCame.isEmpty ? "" : "; \(made.asItCame.count) answer(s) shown as they came"))
             }
         }
+    }
+
+    /// THE TRIAL (NodeText.swift): the window's button. Turning it on asks the
+    /// person first, and says what it does; turning it off asks nothing. Then
+    /// the window asks again.
+    fileprivate func toggleText() {
+        let store = MessagesWindow.shared.store
+        if TextFromNode.on {
+            TextFromNode.set(false)
+        } else {
+            guard confirm(TextFromNode.question, detail: TextFromNode.detail, ok: "Show the Text") else { return }
+            TextFromNode.set(true)
+        }
+        store.textOn = TextFromNode.on
+        logAction("  window: the trial, the text of shared channels from the node, is \(TextFromNode.on ? "on" : "off")")
+        loadMessages(sample: store.sample)
     }
 
     /// The Markdown page, from the window's button, where the settings offer it too.

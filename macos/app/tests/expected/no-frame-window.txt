@@ -10,4 +10,5 @@ note: Of your own agents: Message eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee from notes on
 note: Of your own agents: 1 messages from "laptop" wait. They show when this device's hourly limit has room.
 note: Of your own agents: A line that a later Cordelia adds before the shared channels, with <b>marks</b> and a [link](https://example.invalid) in it.
 foot: Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking.
+button: Show Text…   {-> asks, then the text of shared channels from the node}
 button: Mark as Read at a Terminal…   {-> read-messages}
