@@ -5,9 +5,19 @@
 //  - a sample (Sample.swift), to look at the design with: a made-up answer
 //    of that command, which goes the same way.
 //
-// So the window shows what a node gives today. A shared channel's text, what
-// the person has read and a mark for one message wait for
-// seed-drill/cordelia-node#429.
+// So the window shows what a node gives today. A shared channel's text and a
+// mark for one message wait for seed-drill/cordelia-node#429.
+//
+// WHAT THE PERSON HAS READ is a list of its own, from what a node gives today:
+//  - a shared channel's message is listed for as long as this device holds
+//    it, read or not, with its sender and its age. One that does not wait is
+//    one the person has read. Its text is given no more;
+//  - a message between the person's own agents is listed only until the
+//    person marks it as read. The command then says how many were read, and
+//    the list says that as it came;
+//  - the window puts a text back that it showed itself, since it opened,
+//    before the message was marked (`withRemembered`). That text goes when
+//    the window closes, as every text does.
 //
 // THE TRIAL (NodeText.swift): where the person turned it on, the text of a
 // shared channel's messages comes from the node, and is put into the answer
@@ -49,8 +59,10 @@ struct DisplayMessage {
     /// It is among what waits for the person. false for one that is listed
     /// only as sent, where it is not known whether the person has read it.
     var waits = true
-    /// The command lists it, and the node no longer has it among what no
-    /// person has read: the person marked it as read. Known in the trial alone (NodeText.swift).
+    /// The person has read it. In the trial (NodeText.swift) that is known: the
+    /// command lists it, and the node no longer has it among what no person has
+    /// read. Without the trial a shared channel's message is taken as read where
+    /// it is older than those that the status counts as waiting.
     var readByYou = false
     /// A shared channel's ID, in hex, where the node said it: what a mark names the channel by.
     var channelID = ""
@@ -69,11 +81,12 @@ enum DisplaySource: String {
     case log, sample
 }
 
-/// The two lists of the window. The command lists nothing that the person
-/// has read, so there is no list of that.
+/// The three lists of the window: what waits for the person, what the
+/// person's side sent, and what came in and the person has read.
 enum Box: String, CaseIterable {
     case waiting = "Wait for you"
     case sent = "Sent"
+    case read = "Read"
 }
 
 struct DisplayAnswer {
@@ -85,15 +98,20 @@ struct DisplayAnswer {
     var notes: [String] = []
     /// What the command printed where its lines were not read.
     var asItCame: [String] = []
+    /// What the command says of the messages between the person's own agents
+    /// that the person has read, as it came. The list of what was read shows it.
+    var readSaid: [String] = []
 
     var waiting: Int { messages(in: .waiting).count }
 
     /// The messages of one list. What waits is in the order it came. What was
-    /// sent has the newest first.
+    /// sent or read has the newest first. What the person's side sent is in
+    /// the list of what was sent, read or not, and not among what was read.
     func messages(in box: Box) -> [DisplayMessage] {
         switch box {
         case .waiting: return messages.filter { $0.waits }
         case .sent: return newestFirst(messages.filter { $0.outgoing })
+        case .read: return newestFirst(messages.filter { $0.readByYou && !$0.outgoing })
         }
     }
 }
@@ -162,6 +180,7 @@ func sentSaid(_ sent: String, at: Date, now: Date, zone: TimeZone) -> String {
 ///   waits, as many as the status says wait there: two of one age cannot be
 ///   told apart by age alone, and with no text shown, either is a sender and
 ///   an age. Every one that a device of the person's sent is listed as sent.
+///   Any other that does not wait is taken as read by the person.
 /// - What the command says beside the messages, in a line this menu does not
 ///   know, is a note with the line as it came: of the person's own agents
 ///   first, as the command has them, and then of the shared channels.
@@ -173,7 +192,8 @@ func sentSaid(_ sent: String, at: Date, now: Date, zone: TimeZone) -> String {
 /// device showed it. One that another device sent waits for the person, as
 /// the status counts it; one that this device sent is listed as sent. A
 /// message that the command lists and the node does not is one the person
-/// has read: it is listed as sent where the person's side sent it, with no text.
+/// has read, with no text: it is listed as sent where the person's side sent
+/// it, and as read where it came in.
 func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [ChannelWaiting],
                    node: NodeShared? = nil) -> DisplayAnswer {
     var answer = DisplayAnswer(source: .log)
@@ -208,6 +228,7 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
         for s in log.shared where seen.insert(s.channel + "\u{0}" + s.id).inserted { listed.append(s) }
         // A line that two folders' answers hold is one note.
         for s in log.said where seen.insert("\u{0}\u{0}" + note(s)).inserted { said.append(s) }
+        for line in log.readSaid where seen.insert("\u{0}\u{0}\u{0}" + line).inserted { answer.readSaid.append(line) }
         if log.notRead { answer.asItCame.append(r.out.trimmingCharacters(in: .newlines)) }
     }
     for i in own.indices where own[i].outgoing {
@@ -237,14 +258,16 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
             message.link = m.link
             answer.messages.append(message)
         }
-        for s in listed where s.channel == channel.name && !unread.contains(s.id) && isOwnDevice(s.sender) {
-            var message = DisplayMessage(id: s.id, whose: .ownDevice)
+        for s in listed where s.channel == channel.name && !unread.contains(s.id) {
+            let mine = isOwnDevice(s.sender)
+            var message = DisplayMessage(id: s.id, whose: mine ? .ownDevice : .anotherPerson)
             message.channel = s.channel
+            message.channelID = channel.id
             message.sender = s.sender
             message.sent = s.sent
             message.waits = false
-            message.outgoing = true
-            message.delivery = gone
+            message.outgoing = mine
+            message.delivery = mine ? gone : nil
             message.readByYou = true
             answer.messages.append(message)
         }
@@ -271,8 +294,13 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
             }
             answer.messages += newest.map { message($0, waits: true) }
             let taken = Set(newest.map { $0.id })
-            answer.messages += of.filter { isOwnDevice($0.sender) && !taken.contains($0.id) }
-                .map { message($0, waits: false) }
+            // What the person's own side sent and does not wait is listed as sent. Any other
+            // that does not wait is older than what the status counts, and is taken as read.
+            answer.messages += of.filter { !taken.contains($0.id) }.map { s -> DisplayMessage in
+                var read = message(s, waits: false)
+                read.readByYou = !read.outgoing
+                return read
+            }
             let more = channel.count - newest.count
             if more > 0 {
                 answer.notes.append((more == 1 ? "1 more message waits" : "\(more) more messages wait")
@@ -488,7 +516,7 @@ func card(_ m: DisplayMessage, marks: Bool = false, replies: Bool = false, now: 
             text = .markdown(lines)
         }
     } else {
-        text = .none(m.readByYou ? "You have marked this one as read, so Cordelia lists its text no more."
+        text = .none(m.readByYou ? "You have read this one, and Cordelia gives the text of a read message no more."
                                  : "Cordelia shows this text only at a terminal.")
     }
 
@@ -550,7 +578,65 @@ func emptySaid(_ box: Box, _ answer: DisplayAnswer) -> String {
         return answer.source == .log
             ? "Nothing sent is listed. Today Cordelia lists a message between your own agents only until you mark it as read."
             : "Nothing sent."
+    case .read:
+        return "Nothing that you have read is listed. Cordelia lists a shared channel's message for as long as this "
+            + "device holds it, and a message between your own agents only until you mark it as read."
     }
+}
+
+/// What the list of read messages says beside its cards: what the command says
+/// of the messages between the person's own agents that the person has read,
+/// as it came, and that it lists none of them. An empty list says the last
+/// already (`emptySaid`).
+func readSaid(_ answer: DisplayAnswer) -> [String] {
+    guard !answer.readSaid.isEmpty else { return [] }
+    return answer.readSaid + (answer.messages(in: .read).isEmpty
+        ? [] : ["Cordelia lists a message between your own agents only until you mark it as read."])
+}
+
+// ── What the window showed before ────────────────────────────────────────
+
+/// A message that the window showed with its text, and when it showed it.
+struct Shown {
+    var message: DisplayMessage
+    var at: Date
+}
+
+/// A new answer, with the text put back that the window itself showed since
+/// it opened, for a message that the person has read since.
+///
+/// - A read message that the answer lists with no text gets the text that
+///   the window showed before the mark. That is a shared channel's message:
+///   Cordelia lists it on, and gives its text no more.
+/// - A message that the person marked from this window, and that the answer
+///   lists no more, is put back as read. That is a message between the
+///   person's own agents: the command lists one only until it is marked.
+///
+/// Nothing else is put back: a message that is gone for another reason stays
+/// gone. What is put back was in the window's memory already, and goes with
+/// it when the window closes.
+func withRemembered(_ answer: DisplayAnswer, shown: [String: Shown], marked: Set<String>, now: Date) -> DisplayAnswer {
+    var made = answer
+    var listed = Set<String>()
+    for i in made.messages.indices {
+        let m = made.messages[i]
+        listed.insert(m.id)
+        guard m.readByYou, m.body == nil, let before = shown[m.id]?.message, let body = before.body else { continue }
+        made.messages[i].body = body
+        made.messages[i].link = before.link
+        made.messages[i].asks = before.asks
+        if m.at == nil { made.messages[i].at = before.at }
+    }
+    for id in marked.sorted() where !listed.contains(id) {
+        guard let before = shown[id] else { continue }
+        var m = before.message
+        m.waits = false
+        m.readByYou = true
+        // Its age was said when the window showed it, and it is older now.
+        if let secs = ageSeconds(m.sent) { m.sent = agoSaid(secs + max(0, Int(now.timeIntervalSince(before.at)))) }
+        made.messages.append(m)
+    }
+    return made
 }
 
 // ── The dump ─────────────────────────────────────────────────────────────
@@ -595,6 +681,7 @@ func dump(_ answer: DisplayAnswer, now: Date, zone: TimeZone = .current) -> Stri
             case nil: break
             }
         }
+        if box == .read { out += readSaid(answer).map { "said under the list: " + plain($0) } }
     }
     out.append("════")
     for note in answer.notes { out.append("note: " + plain(note)) }

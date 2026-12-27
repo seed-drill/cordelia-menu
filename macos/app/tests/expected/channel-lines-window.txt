@@ -4,6 +4,8 @@ head: No message waits for you
     No message waits for you.
 ════ Sent (0)
     Nothing sent is listed. Today Cordelia lists a message between your own agents only until you mark it as read.
+════ Read (0)
+    Nothing that you have read is listed. Cordelia lists a shared channel's message for as long as this device holds it, and a message between your own agents only until you mark it as read.
 ════
 note: In design-notes: Kept back: 3 from (amber birch cedar delta elm fir) "desk". They show when the hourly limit has room.
 note: In design-notes: 2 messages from (amber birch cedar delta elm fir) "desk" are gone. This device received them in the last 30 days.

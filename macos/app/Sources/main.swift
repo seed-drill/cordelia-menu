@@ -34,7 +34,7 @@
 //   Cordelia --make-window-image FILE   write a picture of that window as a PNG, to look at; from the
 //                                       same places, [--page] with the page's button in it,
 //                                       [--text-scale N] with its text that many times its usual size, and
-//                                       [--box sent] with that list showing
+//                                       [--box sent|read] with that list showing
 //   Cordelia --dump-reply          print, for made-up messages, where a reply goes, which folders' agents may
 //                                  send it, and what `cordelia msg send` is given
 //   Cordelia --dump-reply-run      give a command a reply's arguments and its text, as Send does; with
@@ -42,6 +42,8 @@
 //       [--ask], [--re LINK]
 //   Cordelia --make-reply-image FILE   write a picture of the sheet for a reply, with a made-up one in it;
 //                                      [--refused] with what the command said where it did not send
+//   Cordelia --dump-window-remembers   print what the list Read shows of a message that the person marks,
+//                                  while the window stays open and after a close; no window is drawn
 //   Cordelia --dump-window-asks    print when the Messages window asks Cordelia and when it lets an answer go,
 //                                  for a window that opens, closes and opens again; no window is drawn
 //   Cordelia --dump-node-request   print what the trial asks a node for the shared channels; no node is asked
@@ -251,6 +253,11 @@ if arguments.contains("--dump-reply-run") {
 
 if let file = option("--make-reply-image") {
     exit(writeReplySheetImage(file, refused: arguments.contains("--refused")) ? 0 : 1)
+}
+
+if arguments.contains("--dump-window-remembers") {
+    print(dumpWindowRemembers(), terminator: "")
+    exit(0)
 }
 
 if arguments.contains("--dump-window-asks") {

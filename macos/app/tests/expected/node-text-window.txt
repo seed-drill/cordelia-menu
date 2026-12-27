@@ -58,6 +58,19 @@ head: 5 messages wait for you
     Sent
     Cordelia does not say whether another person's agent has read it.
     no text: Cordelia shows this text only at a terminal.
+════ Read (2)
+────
+[another person's agent] Desk in design-notes
+    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
+    Sent 3h ago, about 09:00.
+    You: read
+    no text: You have read this one, and Cordelia gives the text of a read message no more.
+────
+[another person's agent] Desk in design-notes
+    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
+    Sent 2d ago, about 19 Dec 2026.
+    You: read
+    no text: You have read this one, and Cordelia gives the text of a read message no more.
 ════
 foot: Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking.
 button: Show Text…   {-> asks, then the text of shared channels from the node}

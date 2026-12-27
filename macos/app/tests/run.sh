@@ -57,6 +57,9 @@ done
 check window-sample "$("$BIN" --dump-window --sample --now 2026-12-21T12:00:00Z --zone UTC)"
 # When the window asks Cordelia, and when it lets an answer go: only while it is open.
 check window-asks "$("$BIN" --dump-window-asks)"
+# What the list Read shows of a message that the person marks: its text while the window that showed it
+# stays open, and none after a close.
+check window-remembers "$("$BIN" --dump-window-remembers)"
 # What the trial asks a node, in both forms: the list of marks is empty in each. No node is asked.
 check node-request "$("$BIN" --dump-node-request)"
 # The same ask on a socket, to a stand-in for a node (standin-node.py), which answers with a saved

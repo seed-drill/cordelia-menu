@@ -98,6 +98,11 @@ struct MessageLog {
     /// are not laid out as this file expects. The page then shows them as
     /// they came.
     var notRead = false
+    /// What the command says of the messages between the person's own agents
+    /// that the person has read: how many there are, and where they were read.
+    /// It lists none of them. Each line is as it came, and one that does not
+    /// name its agent begins with whose messages the answer has.
+    var readSaid: [String] = []
 }
 
 /// A shared channel with messages that wait for the person, from the status.
@@ -166,6 +171,7 @@ private let MESSAGES_OF = "Messages of "
 private let NO_MESSAGE = try! NSRegularExpression(pattern: #"^This device has no (?:new )?message of "#)
 private let THREAD = try! NSRegularExpression(pattern: #"^Thread [0-9a-f]+:$"#)
 private let YOU_HAVE_READ = "You have read "
+private let ON_THIS_DEVICE = " on this device:"
 
 private func leftOut(_ line: String) -> Bool {
     line.hasPrefix(FOR_A_PERSON) || line.hasPrefix(MESSAGES_OF) || line.hasPrefix(YOU_HAVE_READ) || line == NOT_MARKED
@@ -218,6 +224,8 @@ func parseMessageLog(_ text: String) -> MessageLog {
     var under: Int? = nil
     var channel = ""
     var inShared = false
+    /// Whose messages the answer has, as its first line says it: "the agent work".
+    var whose = ""
     /// A message's line that no frame followed is kept as a note, with what
     /// the command said under it. No layout of today leaves one so.
     func keepHead() {
@@ -244,7 +252,12 @@ func parseMessageLog(_ text: String) -> MessageLog {
             open = message
             continue
         }
-        if line.hasPrefix(MESSAGES_OF) { listed = true }
+        if line.hasPrefix(MESSAGES_OF) {
+            listed = true
+            // "Messages of the agent work on this device:" names whose the answer is.
+            let rest = line.dropFirst(MESSAGES_OF.count)
+            whose = String(rest.hasSuffix(ON_THIS_DEVICE) ? rest.dropLast(ON_THIS_DEVICE.count) : rest)
+        }
         // The shared channels come last, each under its heading. A channel's
         // lines end at an empty line, and all of them at the command's last line.
         if line == SHARED_CHANNELS {
@@ -300,6 +313,16 @@ func parseMessageLog(_ text: String) -> MessageLog {
         // Between a message's line and its frame the command may say more of it.
         if head != nil {
             head?.notes.append(line)
+            continue
+        }
+        // How many messages the person has read is no note under the cards. The
+        // list of what was read says it (Display.swift).
+        if said.hasPrefix(YOU_HAVE_READ) {
+            log.readSaid.append("Of \(whose.isEmpty ? "your own agents" : whose): " + said)
+            continue
+        }
+        if groups(NO_MESSAGE, said) != nil && said.contains(" " + YOU_HAVE_READ) {
+            log.readSaid.append(said)
             continue
         }
         if leftOut(said) { continue }

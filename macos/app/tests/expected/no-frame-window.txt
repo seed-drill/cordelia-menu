@@ -4,6 +4,9 @@ head: No message waits for you
     No message waits for you.
 ════ Sent (0)
     Nothing sent is listed. Today Cordelia lists a message between your own agents only until you mark it as read.
+════ Read (0)
+    Nothing that you have read is listed. Cordelia lists a shared channel's message for as long as this device holds it, and a message between your own agents only until you mark it as read.
+said under the list: This device has no new message of the agent notes. You have read the other one, on this device.
 ════
 note: Of your own agents: Message dddddddddddddddddddddddddddddddd from notes on "laptop" waits. It shows when this device's hourly limit has room.
 note: Of your own agents: Message eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee from notes on "laptop" (apple banana cherry date) to work, 5m ago. It asks for an answer. Not read by an agent on any device. A line under a message that no frame follows, as no Cordelia of today writes it.

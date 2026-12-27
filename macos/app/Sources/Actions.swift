@@ -405,6 +405,7 @@ extension Actions {
         let store = MessagesWindow.shared.store
         if TextFromNode.on {
             TextFromNode.set(false)
+            store.forgetSharedText()
         } else {
             guard confirm(TextFromNode.question, detail: TextFromNode.detail, ok: "Show the Text") else { return }
             TextFromNode.set(true)
@@ -431,7 +432,9 @@ extension Actions {
             let done = markAtNode(socket: nodeSocket(home: NSHomeDirectory()), mark)
             DispatchQueue.main.async {
                 switch done.marked {
-                case .some(1): logAction("  window: the trial: marked 1 message as read by the person")
+                case .some(1):
+                    logAction("  window: the trial: marked 1 message as read by the person")
+                    store.marked(message.id)
                 case .some(let n):
                     logAction("  window: the trial: the node marked \(n) message(s)")
                     if n == 0 { Notifier.post("Nothing was marked: Cordelia no longer lists that message.") }

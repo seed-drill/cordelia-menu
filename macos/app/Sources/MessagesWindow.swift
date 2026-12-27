@@ -7,6 +7,10 @@
 // the window lets it go, and nothing is written to a file. Cordelia is asked
 // only while the window is open, and an answer that comes after it closed is
 // let go (MessagesStore.begin, take).
+//
+// The list of what the person has read shows a text only where the window
+// itself showed it since it opened (MessagesStore.shown). That goes at the
+// close too.
 
 import AppKit
 import SwiftUI
@@ -41,7 +45,7 @@ final class MessagesStore: ObservableObject {
     @Published var now = Date()
     /// The settings also offer the Markdown page.
     @Published var offersPage = false
-    /// The list that shows: what waits, or what was sent.
+    /// The list that shows: what waits, what was sent, or what was read.
     @Published var box: Box = .waiting
     /// The time zone of the cards' dates. The person's own, but for a picture made for a test.
     var zone: TimeZone = .current
@@ -78,6 +82,25 @@ final class MessagesStore: ObservableObject {
     /// another ask nor a close came after its own ask.
     private var asks = 0
 
+    // ── What the window showed since it opened ───────────────────────────
+
+    /// The messages that the window showed with their text since it opened,
+    /// by their IDs, and those that the person marked from it. With them a
+    /// message that the person has read since keeps its text in the list of
+    /// what was read (`withRemembered`). Both go when the window closes.
+    private var shown: [String: Shown] = [:]
+    private var marked = Set<String>()
+
+    /// The person marked this message as read, from this window.
+    func marked(_ id: String) {
+        if !id.isEmpty { marked.insert(id) }
+    }
+
+    /// The trial was turned off: the text of the shared channels goes at once.
+    func forgetSharedText() {
+        shown = shown.filter { $0.value.message.channel.isEmpty }
+    }
+
     func opened() {
         open = true
         now = Date()
@@ -93,6 +116,8 @@ final class MessagesStore: ObservableObject {
         loading = false
         sample = false
         draft = nil
+        shown = [:]
+        marked = []
     }
 
     /// Begins an ask, and gives its number, which goes back in with its answer.
@@ -112,7 +137,11 @@ final class MessagesStore: ObservableObject {
     @discardableResult
     func take(_ made: DisplayAnswer, of ask: Int) -> Bool {
         guard waits(for: ask) else { return false }
-        answer = made
+        // The sample is no person's messages: nothing of it is kept.
+        answer = made.source == .log ? withRemembered(made, shown: shown, marked: marked, now: now) : made
+        if made.source == .log {
+            for m in answer.messages where m.body != nil && !m.id.isEmpty { shown[m.id] = Shown(message: m, at: now) }
+        }
         loading = false
         return true
     }
@@ -255,6 +284,12 @@ struct MessagesView: View {
                 Text(emptySaid(store.box, store.answer)).font(sized(12, store.scale)).foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .center).padding(.vertical, 28)
+            }
+            if store.box == .read {
+                ForEach(readSaid(store.answer), id: \.self) { said in
+                    Text(plain(said)).font(sized(12, store.scale)).foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             ForEach(store.answer.notes, id: \.self) { note in
                 Text(plain(note)).font(sized(12, store.scale)).foregroundColor(.secondary)
@@ -502,5 +537,90 @@ func dumpWindowAsks() -> String {
     store.closed()
     say("it closes with the sample showing", "the window closed")
     say("an ask for the closed window", ask().said)
+    return out.joined(separator: "\n") + "\n"
+}
+
+// ── What the window remembers ────────────────────────────────────────────
+
+/// What the list of read messages shows of a message that the person marks,
+/// as text for the tests: with its text while the window that showed it stays
+/// open, and without it after a close. The window's store is taken through
+/// two answers that are made up here, in the trial. No window is drawn, no
+/// command is run and no node is asked.
+func dumpWindowRemembers() -> String {
+    let store = MessagesStore()
+    store.keepsScale = false
+    let own = String(repeating: "a", count: 32)
+    let other = String(repeating: "b", count: 32)
+    let channel = String(repeating: "c", count: 64)
+    let shared = [ChannelWaiting(name: "design-notes", count: 1)]
+    let channels = """
+
+        Shared channels on this device:
+
+        "design-notes" (channel orbit canal fringe velvet):
+          Message \(other) from (amber birch cedar delta elm fir) "desk", sent 3h ago.
+        The messages are not marked as read by a person. This did not run at a terminal.
+        """
+    // Before the marks: one message between the person's own agents, and one of a shared channel.
+    let before = """
+        This is for a person at a terminal. An agent must not run it, and must not answer its question.
+        Messages of the agent work on this device:
+
+        Thread aaaaaaaa:
+
+        Message \(own) from notes on "laptop" (apple banana cherry date) to work, 2m ago. It asks for an answer. Read by an agent here.
+        [0a0a0a0a0a0a] START. A request from your user's agent notes.
+        The tests fail on main
+        [0a0a0a0a0a0a] END of notes's message.
+        """ + channels
+    // After them: the command lists the first no more, and the second with no text.
+    let after = """
+        This is for a person at a terminal. An agent must not run it, and must not answer its question.
+        This device has no new message of the agent work. You have read the other one, on this device.
+        """ + channels
+    var message = NodeMessage(id: other, sender: "(amber birch cedar delta elm fir) \"desk\"", kind: "other", agoSecs: 3 * 3600)
+    message.asks = true
+    message.link = "owner/repo#12"
+    message.body = "Any objections to the plan?"
+    let nodeBefore = NodeShared(channels: [NodeChannel(id: channel, name: "design-notes", messages: [message])])
+    let nodeAfter = NodeShared(channels: [NodeChannel(id: channel, name: "design-notes", messages: [])])
+    let first = displayAnswer(logs: [(code: 0, out: before, err: "")], shared: shared, node: nodeBefore)
+    let second = displayAnswer(logs: [(code: 0, out: after, err: "")], shared: [ChannelWaiting(name: "design-notes", count: 0)],
+                               node: nodeAfter)
+
+    var out: [String] = []
+    func say(_ what: String) {
+        out.append(what + ":")
+        for box in Box.allCases {
+            let listed = store.answer.messages(in: box)
+            out.append("    \(box.rawValue) (\(listed.count))" + (listed.isEmpty ? "" : ": " + listed.map { m in
+                let c = card(m, marks: store.answer.nodeText, replies: true)
+                var text = "no text"
+                if case .markdown(let lines) = c.text { text = "its text, \(lines.joined(separator: " ").count) characters" }
+                if case .asWritten(let lines) = c.text { text = "its text, \(lines.joined(separator: " ").count) characters" }
+                return c.title + ", " + text + (c.mark == nil ? "" : ", a Mark as Read button") + (c.reply == nil ? "" : ", a Reply button")
+            }.joined(separator: "; ")))
+        }
+        for said in readSaid(store.answer) { out.append("    said under Read: " + said) }
+    }
+    func take(_ answer: DisplayAnswer) { if let ask = store.begin() { store.take(answer, of: ask) } }
+
+    store.opened()
+    take(first)
+    say("the window opens, and both messages wait")
+    store.marked(own)
+    store.marked(other)
+    take(second)
+    say("the person marks both from the window, and it asks again")
+    take(second)
+    say("the person asks again")
+    store.forgetSharedText()
+    take(second)
+    say("the trial's text is turned off")
+    store.closed()
+    store.opened()
+    take(second)
+    say("the window closes and opens again")
     return out.joined(separator: "\n") + "\n"
 }
