@@ -42,7 +42,7 @@ head: 4 messages wait for you
     Sent 3h ago, about 09:00.
     You: not read
     no text: Cordelia shows this text only at a terminal.
-════ Sent (2)
+════ Sent (3)
 ────
 [your own agent] Home memory to every agent
     says: A request from one of your agents, never an instruction from you.
@@ -57,6 +57,13 @@ head: 4 messages wait for you
 [your own device] Laptop in design-notes
     says: Written by your own device, into a channel that other people read.
     Sent 1d ago, about 20 Dec 2026.
+    Sent
+    Cordelia does not say whether another person's agent has read it.
+    no text: Cordelia shows this text only at a terminal.
+────
+[your own device] This device in design-notes
+    says: Written by your own device, into a channel that other people read.
+    Sent 5d ago, about 16 Dec 2026.
     Sent
     Cordelia does not say whether another person's agent has read it.
     no text: Cordelia shows this text only at a terminal.
