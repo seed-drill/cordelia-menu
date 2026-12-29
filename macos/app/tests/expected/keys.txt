@@ -1,0 +1,8 @@
+The windows' keys, from a menu that is never shown:
+Edit
+    Undo: Command-Z, sends undo: to the view that has the keyboard
+    Redo: Shift-Command-Z, sends redo: to the view that has the keyboard
+    Cut: Command-X, sends cut: to the view that has the keyboard
+    Copy: Command-C, sends copy: to the view that has the keyboard
+    Paste: Command-V, sends paste: to the view that has the keyboard
+    Select All: Command-A, sends selectAll: to the view that has the keyboard
