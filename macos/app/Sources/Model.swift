@@ -296,11 +296,16 @@ struct Model {
         let mine = integer(record(st["messages"])?["unread_by_a_person"])
         let inChannels = records(record(st["shared"])?["channels"]).map { integer($0["unread_by_a_person"]) }
         unreadForYou = ([mine] + inChannels).compactMap { $0 }.filter { $0 > 0 }.reduce(0, +)
-        let channels = records(record(st["shared"])?["channels"]).map {
-            ChannelWaiting(name: plain($0["name"]), count: max(0, integer($0["unread_by_a_person"]) ?? 0),
-                           sending: max(0, integer($0["waiting"]) ?? 0),
-                           refused: max(0, integer($0["refused_at_a_relay"]) ?? 0),
-                           subscribed: ($0["subscribed"] as? [Any] ?? []).compactMap { $0 as? String })
+        let lists = records(record(st["shared"])?["repositories"])
+        let channels = records(record(st["shared"])?["channels"]).map { c -> ChannelWaiting in
+            // Only the list of the channel's own repository names its senders.
+            let name = c["name"] as? String ?? ""
+            let own = name.isEmpty ? nil : lists.first { $0["name"] as? String == name }
+            return ChannelWaiting(name: plain(c["name"]), count: max(0, integer(c["unread_by_a_person"]) ?? 0),
+                                  sending: max(0, integer(c["waiting"]) ?? 0),
+                                  refused: max(0, integer(c["refused_at_a_relay"]) ?? 0),
+                                  subscribed: (c["subscribed"] as? [Any] ?? []).compactMap { $0 as? String },
+                                  listed: namesByWords(records(own?["members"])))
         }
         sharedChannels = channels
         channelsWaiting = channels.filter { $0.count > 0 }
@@ -320,6 +325,19 @@ struct Model {
         otherChannels = records(record(st["shared"])?["channels"]).compactMap { $0["name"] as? String }
             .filter { !named.contains($0) }.map { plain($0) }.filter { !$0.isEmpty }
     }
+}
+
+/// The names in a repository's list, by each device's six words. Words that two of its devices
+/// have name neither.
+private func namesByWords(_ members: [[String: Any]]) -> [String: String] {
+    var names: [String: String] = [:]
+    var twice: Set<String> = []
+    for m in members {
+        let words = plain(m["words"]), label = plain(m["label"])
+        guard !words.isEmpty, !label.isEmpty else { continue }
+        if names.updateValue(label, forKey: words) != nil { twice.insert(words) }
+    }
+    return names.filter { !twice.contains($0.key) }
 }
 
 /// A device that a shared channel's repository lists as a member.

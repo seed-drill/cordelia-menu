@@ -46,9 +46,9 @@ head: 5 messages wait for you
     button: Reply…   {-> a text, then: cordelia msg send --folder <a folder that may write there> --channel design-notes}
     button: Mark as Read   {-> asks at the first mark, then marks this one: channel e73f2c84…, message 66666666…}
 ────
-[another person's agent] (gold hill iron jade kite lime) with no name from you in quiet-room
+[another person's agent] A device you have not named in quiet-room
     says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
-    Sent 4h ago, about 08:00.
+    Sent 4h ago, about 08:00. Its six words are: gold hill iron jade kite lime.
     You: not read
     no text: Cordelia shows this text only at a terminal.
 ════ Sent (3)

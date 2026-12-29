@@ -1,7 +1,7 @@
 window: Cordelia Messages
-head: No message waits for you
+head: No new messages
 ════ Wait for you (0)
-    No message waits for you.
+    No new messages.
 ════ Sent (0)
     Nothing sent is listed. Today Cordelia lists a message between your own agents only until you mark it as read.
 ════ Read (0)

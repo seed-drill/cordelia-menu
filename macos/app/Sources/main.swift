@@ -46,6 +46,8 @@
 //                                  while the window stays open and after a close; no window is drawn
 //   Cordelia --dump-window-asks    print when the Messages window asks Cordelia and when it lets an answer go,
 //                                  for a window that opens, closes and opens again; no window is drawn
+//   Cordelia --dump-terminal       print the script of the terminal that marks messages as read, as the menu
+//                                  opens it and as the Messages window does; nothing is run
 //   Cordelia --dump-keys           print the keys that the windows take, such as Command-W for Close; no key
 //                                  is pressed
 //   Cordelia --dump-node-request   print what the trial asks a node for the shared channels; no node is asked
@@ -264,6 +266,16 @@ if arguments.contains("--dump-window-remembers") {
 
 if arguments.contains("--dump-window-asks") {
     print(dumpWindowAsks(), terminator: "")
+    exit(0)
+}
+
+// The script of the terminal where messages are marked (Actions.swift), for a made-up app and process.
+if arguments.contains("--dump-terminal") {
+    let log = ["msg", "log"]
+    print("From the menu:\n" + terminalScript(command: "/Users/alex/.cordelia/bin/cordelia", args: log))
+    print("From the Messages window:\n" + terminalScript(command: "/Users/alex/.cordelia/bin/cordelia", args: log,
+                                                         back: (app: "/Users/alex/Alex's Apps/Cordelia.app", pid: 4242)),
+          terminator: "")
     exit(0)
 }
 

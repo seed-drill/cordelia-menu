@@ -49,6 +49,9 @@ struct DisplayMessage {
     var channel = ""
     /// A shared channel's sender, in the fixed form: `(<six words>) "<label>"`.
     var sender = ""
+    /// The name that the repository's list has for the sender, where the person gave it none. ""
+    /// where the list has none either.
+    var listedAs = ""
     /// Its age as the command says it.
     var sent = ""
     /// When this device showed it, where the node said that. nil where only its age is known.
@@ -248,6 +251,7 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
             message.channel = channel.name
             message.channelID = channel.id
             message.sender = m.sender
+            message.listedAs = listedName(m.sender, in: status)
             message.sent = agoSaid(m.agoSecs)
             message.at = m.shownAt
             message.asks = m.asks
@@ -264,6 +268,7 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
             message.channel = s.channel
             message.channelID = channel.id
             message.sender = s.sender
+            message.listedAs = listedName(s.sender, in: status)
             message.sent = s.sent
             message.waits = false
             message.outgoing = mine
@@ -278,7 +283,9 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
             let of = listed.filter { $0.channel == channel.name }
             // What goes out there is "Sent" only where nothing of this device's waits or was refused.
             let gone: Delivery? = channel.sending == 0 && channel.refused == 0 ? .sent : nil
-            let newest = of.enumerated()
+            // The status never counts what this device sent as waiting for its own person, so none of
+            // that takes a place among those that wait. Another device of the person's is counted.
+            let newest = of.filter { $0.sender != "this device" }.enumerated()
                 .sorted { (ageSeconds($0.element.sent) ?? 0, $0.offset) < (ageSeconds($1.element.sent) ?? 0, $1.offset) }
                 .prefix(channel.count).map { $0.element }
             func message(_ s: ListedShared, waits: Bool) -> DisplayMessage {
@@ -286,6 +293,7 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
                 var message = DisplayMessage(id: s.id, whose: mine ? .ownDevice : .anotherPerson)
                 message.channel = s.channel
                 message.sender = s.sender
+                message.listedAs = listedName(s.sender, in: channel)
                 message.sent = s.sent
                 message.waits = waits
                 message.outgoing = mine
@@ -324,6 +332,27 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
 /// of theirs, in the node's fixed form.
 func isOwnDevice(_ sender: String) -> Bool {
     sender == "this device" || sender.hasPrefix("your own device")
+}
+
+private let UNNAMED = try! NSRegularExpression(
+    pattern: #"^\(([a-z ]+)\) with no name from you(?:, "((?:[^"\\]|\\.)*)" in the repository's list)?$"#)
+
+/// The sender's six words, where the person gave that device no name, and the name that the
+/// form itself has from the repository's list: today only a reset says one
+/// (seed-drill/cordelia-node#461). nil for any other sender.
+func unnamedSender(_ form: String) -> (words: String, listed: String)? {
+    guard let g = UNNAMED.firstMatch(in: form, range: NSRange(form.startIndex..., in: form)),
+          let words = Range(g.range(at: 1), in: form) else { return nil }
+    let listed = Range(g.range(at: 2), in: form).map { String(form[$0]) } ?? ""
+    return (String(form[words]), plain(listed))
+}
+
+/// The name that the channel's own repository lists for a sender that the person gave no name:
+/// the one in the sender's form where it has one, or else the list's. "" for any other sender,
+/// and where the list has none.
+func listedName(_ sender: String, in channel: ChannelWaiting?) -> String {
+    guard let unnamed = unnamedSender(sender) else { return "" }
+    return unnamed.listed.isEmpty ? channel?.listed[unnamed.words] ?? "" : unnamed.listed
 }
 
 // ── A card ───────────────────────────────────────────────────────────────
@@ -483,7 +512,13 @@ func card(_ m: DisplayMessage, marks: Bool = false, replies: Bool = false, now: 
           zone: TimeZone = .current) -> Card {
     let shared = !m.channel.isEmpty
     let title: String
-    if shared {
+    // What the card says of a sender that the person gave no name.
+    var unnamed: String? = nil
+    if shared, let sender = unnamedSender(m.sender) {
+        title = (m.listedAs.isEmpty ? "A device you have not named" : "“\(plain(m.listedAs))”") + " in " + plain(m.channel)
+        unnamed = (m.listedAs.isEmpty ? "Its six words" : "The name is from the repository's list, and not from you. Its six words")
+            + " are: " + sender.words + "."
+    } else if shared {
         let name = senderName(m.sender)
         title = (name.isEmpty ? (m.whose == .ownDevice ? "Your own device" : "Another person's agent") : sentence(name))
             + " in " + plain(m.channel)
@@ -502,7 +537,7 @@ func card(_ m: DisplayMessage, marks: Bool = false, replies: Bool = false, now: 
     if !shared { meta += (meta.isEmpty ? "From " : ", from ") + (m.device.isEmpty ? "this device" : "“\(plain(m.device))”") }
     if !meta.isEmpty { meta += ". " }
     meta += m.asks ? "It asks for an answer." : (m.body == nil ? "" : "It asks for nothing.")
-    meta = joined([meta.trimmingCharacters(in: .whitespaces)] + m.notes.map { plain($0) }, " ")
+    meta = joined([meta.trimmingCharacters(in: .whitespaces)] + [unnamed].compactMap { $0 } + m.notes.map { plain($0) }, " ")
 
     let text: CardText
     if var lines = m.body {
@@ -556,7 +591,7 @@ func card(_ m: DisplayMessage, marks: Bool = false, replies: Bool = false, now: 
 /// The line over the cards.
 func displayHead(_ answer: DisplayAnswer) -> String {
     let n = answer.waiting
-    return n == 0 ? "No message waits for you" : forYou(n)
+    return n == 0 ? "No new messages" : forYou(n)
 }
 
 /// The line under the cards: where the answer is from, and what that means.
@@ -573,7 +608,7 @@ func displayFoot(_ answer: DisplayAnswer) -> String {
 /// What a list says where it has no message.
 func emptySaid(_ box: Box, _ answer: DisplayAnswer) -> String {
     switch box {
-    case .waiting: return "No message waits for you."
+    case .waiting: return "No new messages."
     case .sent:
         return answer.source == .log
             ? "Nothing sent is listed. Today Cordelia lists a message between your own agents only until you mark it as read."

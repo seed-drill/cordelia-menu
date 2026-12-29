@@ -335,7 +335,7 @@ struct MessagesView: View {
                               ? "A trial. Stops asking the node for the text of shared channels."
                               : "A trial. Asks first, then shows the text of shared channels here. Looking marks nothing. A card then has a Mark as Read button.")
                     Button("Mark as Read at a Terminal…", action: store.terminal)
-                        .help("Opens a terminal that runs cordelia msg log. There you mark what it lists as read.")
+                        .help("Opens a terminal that runs cordelia msg log. There you mark what it lists as read, and when it ends you come back here.")
                 } }
             }
             .padding(.horizontal, 16).padding(.vertical, 10)

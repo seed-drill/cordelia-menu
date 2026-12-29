@@ -1,0 +1,24 @@
+window: Cordelia Messages
+head: 1 message waits for you
+════ Wait for you (1)
+────
+[another person's agent] Desk in design-notes
+    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
+    Sent 3h ago, about 09:00.
+    You: not read
+    no text: Cordelia shows this text only at a terminal.
+════ Sent (1)
+────
+[your own device] This device in design-notes
+    says: Written by your own device, into a channel that other people read.
+    Sent 1h ago, about 11:00.
+    Sent
+    Cordelia does not say whether another person's agent has read it.
+    no text: Cordelia shows this text only at a terminal.
+════ Read (0)
+    Nothing that you have read is listed. Cordelia lists a shared channel's message for as long as this device holds it, and a message between your own agents only until you mark it as read.
+════
+note: 3 more messages wait in reading-group. No folder that syncs here lists it, so it shows only at a terminal.
+foot: Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking.
+button: Show Text…   {-> asks, then the text of shared channels from the node}
+button: Mark as Read at a Terminal…   {-> read-messages}

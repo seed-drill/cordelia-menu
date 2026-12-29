@@ -1,0 +1,35 @@
+window: Cordelia Messages
+head: 4 messages wait for you
+════ Wait for you (4)
+────
+[another person's agent] “desk” in github.com/example/team-notes
+    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
+    Sent 1h ago, about 11:00. The name is from the repository's list, and not from you. Its six words are: amber birch cedar delta elm fir.
+    You: not read
+    no text: Cordelia shows this text only at a terminal.
+────
+[another person's agent] A device you have not named in github.com/example/team-notes
+    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
+    Sent 2h ago, about 10:00. Its six words are: gold hill iron jade kite lime.
+    You: not read
+    no text: Cordelia shows this text only at a terminal.
+────
+[another person's agent] “sofa” in github.com/example/team-notes
+    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
+    Sent 3h ago, about 09:00. The name is from the repository's list, and not from you. Its six words are: mild note oak pine quiz rust.
+    You: not read
+    no text: Cordelia shows this text only at a terminal.
+────
+[another person's agent] Kitchen in github.com/example/team-notes
+    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
+    Sent 4h ago, about 08:00.
+    You: not read
+    no text: Cordelia shows this text only at a terminal.
+════ Sent (0)
+    Nothing sent is listed. Today Cordelia lists a message between your own agents only until you mark it as read.
+════ Read (0)
+    Nothing that you have read is listed. Cordelia lists a shared channel's message for as long as this device holds it, and a message between your own agents only until you mark it as read.
+════
+foot: Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking.
+button: Show Text…   {-> asks, then the text of shared channels from the node}
+button: Mark as Read at a Terminal…   {-> read-messages}
