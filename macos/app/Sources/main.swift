@@ -46,6 +46,8 @@
 //                                  while the window stays open and after a close; no window is drawn
 //   Cordelia --dump-window-asks    print when the Messages window asks Cordelia and when it lets an answer go,
 //                                  for a window that opens, closes and opens again; no window is drawn
+//   Cordelia --dump-keys           print the keys that the windows take, such as Command-W for Close; no key
+//                                  is pressed
 //   Cordelia --dump-node-request   print what the trial asks a node for the shared channels; no node is asked
 //   Cordelia --dump-node-shared    ask a node's socket that, and print what came with no message's text; with
 //       --socket FILE              the socket, which is always named, and
@@ -265,6 +267,12 @@ if arguments.contains("--dump-window-asks") {
     exit(0)
 }
 
+// The keys of the windows (Keys.swift): the menus that the app is given, read back.
+if arguments.contains("--dump-keys") {
+    print(dumpWindowKeys(), terminator: "")
+    exit(0)
+}
+
 if arguments.contains("--dump-menu") {
     let home = option("--home") ?? NSHomeDirectory()
     let config = Config.load(path: option("--config") ?? home + "/.config/cordelia/menubar.json", home: home)
@@ -316,6 +324,8 @@ let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate
 app.setActivationPolicy(.accessory)
+// Close, Copy and their like by their keys, in every window (Keys.swift). The menus are never shown.
+app.mainMenu = windowKeysMenu()
 if arguments.contains("--show-sample-window") {
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { delegate.showSampleWindow() }
 }

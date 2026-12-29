@@ -111,6 +111,9 @@ check reply-run "$("$BIN" --dump-reply-run --command "$dir/prints" "${reply[@]}"
 $("$BIN" --dump-reply-run --command "$dir/refuses" "${reply[@]}")
 $("$BIN" --dump-reply-run --command "$dir/ends" "${reply[@]}")"
 rm -rf "$dir"
+# The keys that the windows take, such as Command-W for Close: the menus that the app is given,
+# read back. No key is pressed.
+check keys "$("$BIN" --dump-keys)"
 # The window of release notes, for a saved answer of GitHub's list of releases, written by hand with
 # made-up releases: fixtures/<name>.releases.json. The dump asks GitHub nothing. Once with a version
 # that is among them, and once with one that is not.
