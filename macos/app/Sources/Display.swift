@@ -107,6 +107,9 @@ struct DisplayAnswer {
     /// What the command says of the messages between the person's own agents
     /// that the person has read, as it came. The list of what was read shows it.
     var readSaid: [String] = []
+    /// What the command says of what this device sent, as it came: how many of its messages no
+    /// agent is known to have read. The list of what was sent shows it.
+    var sentSaid: [String] = []
 
     var waiting: Int { messages(in: .waiting).count }
 
@@ -241,7 +244,8 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
         own[i].delivery = delivery[String(own[i].id.prefix(8))] ?? .sent
     }
     answer.messages = own
-    answer.notes += said.filter { $0.place == .own }.map { note($0) }
+    answer.notes += said.filter { $0.place == .own && !$0.ofSent }.map { note($0) }
+    answer.sentSaid = said.filter { $0.place == .own && $0.ofSent }.map { note($0) }
 
     // The trial: the channels that the node answered, as it says them.
     var fromNode = Set<String>()
@@ -719,6 +723,7 @@ func dump(_ answer: DisplayAnswer, now: Date, zone: TimeZone = .current) -> Stri
             case nil: break
             }
         }
+        if box == .sent { out += answer.sentSaid.map { "said under the list: " + plain($0) } }
         if box == .read { out += readSaid(answer).map { "said under the list: " + plain($0) } }
     }
     out.append("════")
