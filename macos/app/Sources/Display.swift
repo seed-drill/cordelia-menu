@@ -191,7 +191,7 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
             .sorted { (ageSeconds($0.element.sent) ?? 0, $0.offset) < (ageSeconds($1.element.sent) ?? 0, $1.offset) }
             .prefix(channel.count).map { $0.element }
         func message(_ s: ListedShared, waits: Bool) -> DisplayMessage {
-            let mine = s.sender.hasPrefix("your own device")
+            let mine = isOwnDevice(s.sender)
             var message = DisplayMessage(id: s.id, whose: mine ? .ownDevice : .anotherPerson)
             message.channel = s.channel
             message.sender = s.sender
@@ -203,7 +203,7 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
         }
         answer.messages += newest.map { message($0, waits: true) }
         let taken = Set(newest.map { $0.id })
-        answer.messages += of.filter { $0.sender.hasPrefix("your own device") && !taken.contains($0.id) }
+        answer.messages += of.filter { isOwnDevice($0.sender) && !taken.contains($0.id) }
             .map { message($0, waits: false) }
         let more = channel.count - newest.count
         if more > 0 {
@@ -221,6 +221,12 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
     }
     answer.notes += said.filter { $0.place != .own }.map { note($0) }
     return answer
+}
+
+/// A shared channel's sender is a device of the person's: this one, or another
+/// of theirs, in the node's fixed form.
+func isOwnDevice(_ sender: String) -> Bool {
+    sender == "this device" || sender.hasPrefix("your own device")
 }
 
 // ── A card ───────────────────────────────────────────────────────────────
