@@ -19,7 +19,7 @@ final class MessagesStore: ObservableObject {
     @Published var now = Date()
     /// The settings also offer the Markdown page.
     @Published var offersPage = false
-    /// The list that shows: what waits, or what was sent.
+    /// The list that shows: what waits, what was sent, or what was read.
     @Published var box: Box = .waiting
     /// The time zone of the cards' dates. The person's own, but for a picture made for a test.
     var zone: TimeZone = .current
@@ -144,7 +144,7 @@ private struct CardView: View {
                     Pill(text: delivery.rawValue, done: delivery == .sent, scale: scale, symbol: "paperplane")
                 }
                 if let agents = card.agents { Pill(text: agents, done: agents != "Agents: not read", scale: scale) }
-                if let you = card.you { Pill(text: you, done: false, scale: scale) }
+                if let you = card.you { Pill(text: you, done: you == "You: read", scale: scale) }
             }
             if let receipt = card.receipt {
                 Text(receipt).font(sized(10, scale)).foregroundColor(.secondary)
@@ -202,6 +202,12 @@ struct MessagesView: View {
                 Text(emptySaid(store.box, store.answer)).font(sized(12, store.scale)).foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .center).padding(.vertical, 28)
+            }
+            if store.box == .read {
+                ForEach(readSaid(store.answer), id: \.self) { said in
+                    Text(plain(said)).font(sized(12, store.scale)).foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             ForEach(store.answer.notes, id: \.self) { note in
                 Text(plain(note)).font(sized(12, store.scale)).foregroundColor(.secondary)

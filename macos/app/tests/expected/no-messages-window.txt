@@ -4,6 +4,8 @@ head: No message waits for you
     No message waits for you.
 ════ Sent (0)
     Nothing sent is listed. Today Cordelia lists a message between your own agents only until you mark it as read.
+════ Read (0)
+    Nothing that you have read is listed. Cordelia lists a shared channel's message for as long as this device holds it, and a message between your own agents only until you mark it as read.
 ════
 foot: Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking.
 button: Mark as Read at a Terminal…   {-> read-messages}

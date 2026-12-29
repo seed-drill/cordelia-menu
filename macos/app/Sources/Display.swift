@@ -5,9 +5,16 @@
 //  - a sample (Sample.swift), to look at the design with: a made-up answer
 //    of that command, which goes the same way.
 //
-// So the window shows what a node gives today. A shared channel's text, what
-// the person has read and a mark for one message wait for
-// seed-drill/cordelia-node#429.
+// So the window shows what a node gives today. A shared channel's text and a
+// mark for one message wait for seed-drill/cordelia-node#429.
+//
+// WHAT THE PERSON HAS READ is a list of its own, from what a node gives today:
+//  - a shared channel's message is listed for as long as this device holds
+//    it, read or not, with its sender and its age. One that does not wait is
+//    taken as one the person has read. Its text is not given;
+//  - a message between the person's own agents is listed only until the
+//    person marks it as read. The command then says how many were read, and
+//    the list says that as it came.
 //
 // The window draws cards. Each card's words are made here, so the tests read
 // them with no screen. Nothing here touches AppKit.
@@ -43,6 +50,11 @@ struct DisplayMessage {
     /// It is among what waits for the person. false for one that is listed
     /// only as sent, where it is not known whether the person has read it.
     var waits = true
+    /// The person has read it. A shared channel's message is taken as read where
+    /// it is older than those that the status counts as waiting. A message
+    /// between the person's own agents is never listed as read: the command
+    /// lists one only until it is marked.
+    var readByYou = false
     /// The person's side sent it: an agent on this device, or one of the
     /// person's devices into a shared channel.
     var outgoing = false
@@ -58,11 +70,12 @@ enum DisplaySource: String {
     case log, sample
 }
 
-/// The two lists of the window. The command lists nothing that the person
-/// has read, so there is no list of that.
+/// The three lists of the window: what waits for the person, what the
+/// person's side sent, and what came in and the person has read.
 enum Box: String, CaseIterable {
     case waiting = "Wait for you"
     case sent = "Sent"
+    case read = "Read"
 }
 
 struct DisplayAnswer {
@@ -72,15 +85,20 @@ struct DisplayAnswer {
     var notes: [String] = []
     /// What the command printed where its lines were not read.
     var asItCame: [String] = []
+    /// What the command says of the messages between the person's own agents
+    /// that the person has read, as it came. The list of what was read shows it.
+    var readSaid: [String] = []
 
     var waiting: Int { messages(in: .waiting).count }
 
     /// The messages of one list. What waits is in the order it came. What was
-    /// sent has the newest first.
+    /// sent or read has the newest first. What the person's side sent is in
+    /// the list of what was sent, read or not, and not among what was read.
     func messages(in box: Box) -> [DisplayMessage] {
         switch box {
         case .waiting: return messages.filter { $0.waits }
         case .sent: return newestFirst(messages.filter { $0.outgoing })
+        case .read: return newestFirst(messages.filter { $0.readByYou && !$0.outgoing })
         }
     }
 }
@@ -139,6 +157,7 @@ func sentSaid(_ sent: String, now: Date, zone: TimeZone) -> String {
 ///   waits, as many as the status says wait there: two of one age cannot be
 ///   told apart by age alone, and with no text shown, either is a sender and
 ///   an age. Every one that a device of the person's sent is listed as sent.
+///   Any other that does not wait is taken as read by the person.
 /// - What the command says beside the messages, in a line this menu does not
 ///   know, is a note with the line as it came: of the person's own agents
 ///   first, as the command has them, and then of the shared channels.
@@ -175,6 +194,7 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
         for s in log.shared where seen.insert(s.channel + "\u{0}" + s.id).inserted { listed.append(s) }
         // A line that two folders' answers hold is one note.
         for s in log.said where seen.insert("\u{0}\u{0}" + note(s)).inserted { said.append(s) }
+        for line in log.readSaid where seen.insert("\u{0}\u{0}\u{0}" + line).inserted { answer.readSaid.append(line) }
         if log.notRead { answer.asItCame.append(r.out.trimmingCharacters(in: .newlines)) }
     }
     for i in own.indices where own[i].outgoing {
@@ -203,8 +223,13 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
         }
         answer.messages += newest.map { message($0, waits: true) }
         let taken = Set(newest.map { $0.id })
-        answer.messages += of.filter { isOwnDevice($0.sender) && !taken.contains($0.id) }
-            .map { message($0, waits: false) }
+        // What the person's own side sent and does not wait is listed as sent. Any other
+        // that does not wait is older than what the status counts, and is taken as read.
+        answer.messages += of.filter { !taken.contains($0.id) }.map { s -> DisplayMessage in
+            var read = message(s, waits: false)
+            read.readByYou = !read.outgoing
+            return read
+        }
         let more = channel.count - newest.count
         if more > 0 {
             answer.notes.append((more == 1 ? "1 more message waits" : "\(more) more messages wait")
@@ -315,7 +340,8 @@ func card(_ m: DisplayMessage, now: Date = Date(), zone: TimeZone = .current) ->
             text = .markdown(lines)
         }
     } else {
-        text = .none("Cordelia shows this text only at a terminal.")
+        text = .none(m.readByYou ? "You have read this one, and Cordelia gives the text of a read message no more."
+                                 : "Cordelia shows this text only at a terminal.")
     }
 
     var link: (text: String, url: String?)? = nil
@@ -337,7 +363,7 @@ func card(_ m: DisplayMessage, now: Date = Date(), zone: TimeZone = .current) ->
     return Card(id: m.id, title: title, whose: m.whose, frame: frame, meta: meta,
                 delivery: m.outgoing ? m.delivery : nil,
                 agents: m.readByAgent.map { $0.isEmpty ? "Agents: not read" : "Agents: read " + places($0) },
-                you: m.waits ? "You: not read" : nil,
+                you: m.waits ? "You: not read" : (m.readByYou ? "You: read" : nil),
                 receipt: receipt, text: text, link: link)
 }
 
@@ -363,7 +389,20 @@ func emptySaid(_ box: Box, _ answer: DisplayAnswer) -> String {
         return answer.source == .log
             ? "Nothing sent is listed. Today Cordelia lists a message between your own agents only until you mark it as read."
             : "Nothing sent."
+    case .read:
+        return "Nothing that you have read is listed. Cordelia lists a shared channel's message for as long as this "
+            + "device holds it, and a message between your own agents only until you mark it as read."
     }
+}
+
+/// What the list of read messages says beside its cards: what the command says
+/// of the messages between the person's own agents that the person has read,
+/// as it came, and that it lists none of them. An empty list says the last
+/// already (`emptySaid`).
+func readSaid(_ answer: DisplayAnswer) -> [String] {
+    guard !answer.readSaid.isEmpty else { return [] }
+    return answer.readSaid + (answer.messages(in: .read).isEmpty
+        ? [] : ["Cordelia lists a message between your own agents only until you mark it as read."])
 }
 
 // ── The dump ─────────────────────────────────────────────────────────────
@@ -397,6 +436,7 @@ func dump(_ answer: DisplayAnswer, now: Date, zone: TimeZone = .current) -> Stri
             }
             if let link = c.link { out.append("    link: \(link.text)" + (link.url.map { " -> " + $0 } ?? "   {text only}")) }
         }
+        if box == .read { out += readSaid(answer).map { "said under the list: " + plain($0) } }
     }
     out.append("════")
     for note in answer.notes { out.append("note: " + plain(note)) }

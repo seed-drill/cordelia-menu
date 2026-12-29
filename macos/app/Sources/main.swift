@@ -32,7 +32,7 @@
 //   Cordelia --make-window-image FILE   write a picture of that window as a PNG, to look at; from the
 //                                       same places, [--page] with the page's button in it,
 //                                       [--text-scale N] with its text that many times its usual size, and
-//                                       [--box sent] with that list showing
+//                                       [--box sent|read] with that list showing
 //   Cordelia --dump-window-asks    print when the Messages window asks Cordelia and when it lets an answer go,
 //                                  for a window that opens, closes and opens again; no window is drawn
 //   Cordelia --dump-keys           print the keys that the windows take, such as Command-W for Close; no key

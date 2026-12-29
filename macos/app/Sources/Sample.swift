@@ -56,6 +56,7 @@ Shared channels on this device:
 "design-notes" (channel orbit canal fringe velvet):
   Message b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7 from (amber birch cedar delta elm fir) "desk", sent 3h ago.
   Message d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4 from your own device (grape hazel iris jade kiwi lime) "laptop", sent 1d ago.
+  Message e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5 from (amber birch cedar delta elm fir) "desk", sent 3d ago.
 The messages are not marked as read by a person. This did not run at a terminal.
 """#
 

@@ -16,6 +16,9 @@ head: 1 message waits for you
     Sent  |  Agents: not read  |  You: not read
     text, as Markdown:
         to all
+════ Read (0)
+    Nothing that you have read is listed. Cordelia lists a shared channel's message for as long as this device holds it, and a message between your own agents only until you mark it as read.
+said under the list: Of the agent work: You have read 2 other messages, on this device, so they are not shown.
 ════
 note: Of your own agents: Message aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa from notes on "tablet". From a device that is no longer one of yours. A person can see it at a terminal with cordelia msg log.
 note: Of your own agents: Message bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb from notes on "laptop" waits. It shows when this device's hourly limit has room.

@@ -65,6 +65,15 @@ head: 4 messages wait for you
     Sent
     Cordelia does not say whether another person's agent has read it.
     no text: Cordelia shows this text only at a terminal.
+════ Read (1)
+────
+[another person's agent] Desk in design-notes
+    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
+    Sent 4d ago, about 17 Dec 2026.
+    You: read
+    no text: You have read this one, and Cordelia gives the text of a read message no more.
+said under the list: Of the agent lab-notes: You have read 2 other messages, on this device, so they are not shown.
+said under the list: Cordelia lists a message between your own agents only until you mark it as read.
 ════
 note: Of your own agents: Message bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb from github.com/seed-drill/cordelia-node on "laptop" waits. It shows when this device's hourly limit has room.
 note: 3 more messages wait in reading-group. No folder that syncs here lists it, so it shows only at a terminal.
