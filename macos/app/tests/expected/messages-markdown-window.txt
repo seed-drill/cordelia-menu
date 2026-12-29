@@ -73,7 +73,7 @@ head: 4 messages wait for you
     says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
     Sent 4d ago, about 17 Dec 2026.
     You: read
-    no text: You have read this one, and Cordelia gives the text of a read message no more.
+    no text: You have read this one, and this window has no text for it.
 said under the list: Of the agent lab-notes: You have read 2 other messages, on this device, so they are not shown.
 said under the list: Cordelia lists a message between your own agents only until you mark it as read.
 ════

@@ -11,7 +11,10 @@
 // WHAT THE PERSON HAS READ is a list of its own, from what a node gives today:
 //  - a shared channel's message is listed for as long as this device holds
 //    it, read or not, with its sender and its age. One that does not wait is
-//    one the person has read. Its text is given no more;
+//    one the person has read. The window is given no text for it: Cordelia
+//    still has the text, for an agent that reads the message
+//    (`cordelia msg read`), and that marks it for the agent, so the window
+//    never runs it;
 //  - a message between the person's own agents is listed only until the
 //    person marks it as read. The command then says how many were read, and
 //    the list says that as it came;
@@ -551,7 +554,7 @@ func card(_ m: DisplayMessage, marks: Bool = false, replies: Bool = false, now: 
             text = .markdown(lines)
         }
     } else {
-        text = .none(m.readByYou ? "You have read this one, and Cordelia gives the text of a read message no more."
+        text = .none(m.readByYou ? "You have read this one, and this window has no text for it."
                                  : "Cordelia shows this text only at a terminal.")
     }
 
@@ -642,7 +645,7 @@ struct Shown {
 ///
 /// - A read message that the answer lists with no text gets the text that
 ///   the window showed before the mark. That is a shared channel's message:
-///   Cordelia lists it on, and gives its text no more.
+///   Cordelia lists it on, and the window is given its text no more.
 /// - A message that the person marked from this window, and that the answer
 ///   lists no more, is put back as read. That is a message between the
 ///   person's own agents: the command lists one only until it is marked.
