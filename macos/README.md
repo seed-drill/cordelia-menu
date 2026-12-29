@@ -114,6 +114,7 @@ This is not in the Omarchy panel, and it is off unless you turn it on. With `"me
 - **A sender that you gave no name** has the name in the repository's list, in quotes, and the card says that it is from there. Whoever can change that list chose it. Where the list has none, the card says *A device you have not named*. Both have the device's six words, to compare with the person. `cordelia label` gives a device a name of yours.
 - **Three lists.** *Wait for you* has what you have not marked as read. *Sent* has what your side sent: a message from an agent on this device, and what a device of yours wrote into a shared channel. *Read* has what came in and you have read.
 - **What *Read* can show.** A shared channel's message stays listed for as long as this device holds it, so *Read* has its sender and when it came. The window has no text for a message that you have read, because it is given a text only for what you have not read. It puts a text back only where it showed that text itself since it opened, and that text goes when the window closes. A message between your own agents is listed only until you mark it as read: *Read* has those that you marked from this window, until it closes, and says how many others the command counts.
+- **The colours are Cordelia's own,** from its [brand](https://seeddrill.ai/brand), with a shade for a dark look and one for a light. A card's label says whose the message is: one of your own agents, your own device, or another person's agent. Another person's agent is orange, as a warning.
 - **A sent message says when, and where it stands.** Its card has one of: *Sent*, *Waits to be sent*, *A relay had no room for it*, *May not have reached every relay*, *May not reach every device*. Whether one of your own agents read it is shown, and where. Whether another person's agent read it is not: Cordelia never says that in a shared channel, and the card says so.
 - **A time that is near.** The command gives an age alone, in whole minutes, hours or days, so the card says "about": `Sent 2h ago, about 10:00`.
 - **What *Sent* cannot show.** A message between your own agents is listed only until you mark it as read, and a shared channel's has no text away from a terminal.
@@ -191,6 +192,8 @@ For the trial of a shared channel's text, `node-text.node.json` is a node's answ
 For a reply, `reply` is where it goes, which folders' agents may send it and what `cordelia msg send` is given, for made-up messages. `reply-run` gives that to stand-ins for the command: one that prints what it was given and what it read, one that refuses, and one that ends before it has read anything. No test sends a message.
 
 `keys` is the keys that the windows take, such as Command-W for Close. `Cordelia --dump-keys` prints them, read back from the menus that the app is given. No test presses a key.
+
+`colours` is the colours of the Messages window, for a dark look and a light one, and the contrast of each label's text with its ground. `Cordelia --dump-colours` prints them. `--make-window-image <file> --look dark` draws the window in that look, to look at.
 
 `listed` has four senders in a repository's channel: one that its list names, one that only another repository's list names, one in the form that has the list's name in it, and one that the person named.
 
