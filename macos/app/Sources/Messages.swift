@@ -107,6 +107,9 @@ struct ChannelWaiting {
     /// How many of this device's messages wait to be sent there, and how many a relay refused.
     var sending = 0
     var refused = 0
+    /// The devices that the channel's own repository lists as members: the name there, by the
+    /// device's six words. Whoever can change that list chose the name, and not the person.
+    var listed: [String: String] = [:]
 }
 
 // ── Reading the command's lines ──────────────────────────────────────────

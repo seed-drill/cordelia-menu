@@ -111,6 +111,7 @@ This is not in the Omarchy panel, and it is off unless you turn it on. With `"me
 - **Looking marks nothing,** for you or for an agent. No card has a button that marks. **Mark as Read at a Terminal…** opens a terminal, where the command asks about every message it lists.
 - **You come back to the window.** When you press Enter in that terminal, or close it, the window comes forward and asks again, so what you marked is gone from it. If you closed the window meanwhile, it stays closed.
 - **A shared channel's message** comes with its sender and its age, and its card says that Cordelia shows its text only at a terminal.
+- **A sender that you gave no name** has the name in the repository's list, in quotes, and the card says that it is from there. Whoever can change that list chose it. Where the list has none, the card says *A device you have not named*. Both have the device's six words, to compare with the person. `cordelia label` gives a device a name of yours.
 - **Two lists.** *Wait for you* has what you have not marked as read. *Sent* has what your side sent: a message from an agent on this device, and what a device of yours wrote into a shared channel.
 - **A sent message says when, and where it stands.** Its card has one of: *Sent*, *Waits to be sent*, *A relay had no room for it*, *May not have reached every relay*, *May not reach every device*. Whether one of your own agents read it is shown, and where. Whether another person's agent read it is not: Cordelia never says that in a shared channel, and the card says so.
 - **A time that is near.** The command gives an age alone, in whole minutes, hours or days, so the card says "about": `Sent 2h ago, about 10:00`.
@@ -166,6 +167,8 @@ The `node-*.status.json` fixtures are a real node's answers at `v0.2.0-alpha.10`
 A `.msglog.txt` in `tests/fixtures/` is what `cordelia msg log` prints with no terminal, written by hand in the layout of `v0.2.0-alpha.26`, with made-up agents, devices and text. `channel-lines.msglog.txt` has the lines of a shared channel as `v0.2.0-alpha.29` writes them, and two that no release writes. `own-lines.msglog.txt` is the answer that the review of this window was made with, in the layout of `v0.2.0-alpha.31`: every line that the command says of a person's own agents beside the messages it shows. `no-frame.msglog.txt` has messages that the command lists with no text, and a line that no release writes. `tests/expected/` holds the page the app writes for each, as `<name>-page.txt`, and the window as text, as `<name>-window.txt`. A `.msglog2.txt` beside one is a second folder's answer.
 
 `keys` is the keys that the windows take, such as Command-W for Close. `Cordelia --dump-keys` prints them, read back from the menus that the app is given. No test presses a key.
+
+`listed` has four senders in a repository's channel: one that its list names, one that only another repository's list names, one in the form that has the list's name in it, and one that the person named.
 
 `answered.log.txt` has a shared channel where another person's message waits and this device has written since. The one that waits must be theirs.
 

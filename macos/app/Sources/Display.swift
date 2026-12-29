@@ -35,6 +35,9 @@ struct DisplayMessage {
     var channel = ""
     /// A shared channel's sender, in the fixed form: `(<six words>) "<label>"`.
     var sender = ""
+    /// The name that the repository's list has for the sender, where the person gave it none. ""
+    /// where the list has none either.
+    var listedAs = ""
     /// Its age as the command says it.
     var sent = ""
     var asks = false
@@ -197,6 +200,9 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
             var message = DisplayMessage(id: s.id, whose: mine ? .ownDevice : .anotherPerson)
             message.channel = s.channel
             message.sender = s.sender
+            if let unnamed = unnamedSender(s.sender) {
+                message.listedAs = unnamed.listed.isEmpty ? channel.listed[unnamed.words] ?? "" : unnamed.listed
+            }
             message.sent = s.sent
             message.waits = waits
             message.outgoing = mine
@@ -229,6 +235,19 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
 /// of theirs, in the node's fixed form.
 func isOwnDevice(_ sender: String) -> Bool {
     sender == "this device" || sender.hasPrefix("your own device")
+}
+
+private let UNNAMED = try! NSRegularExpression(
+    pattern: #"^\(([a-z ]+)\) with no name from you(?:, "((?:[^"\\]|\\.)*)" in the repository's list)?$"#)
+
+/// The sender's six words, where the person gave that device no name, and the name that the
+/// form itself has from the repository's list: today only a reset says one
+/// (seed-drill/cordelia-node#461). nil for any other sender.
+func unnamedSender(_ form: String) -> (words: String, listed: String)? {
+    guard let g = UNNAMED.firstMatch(in: form, range: NSRange(form.startIndex..., in: form)),
+          let words = Range(g.range(at: 1), in: form) else { return nil }
+    let listed = Range(g.range(at: 2), in: form).map { String(form[$0]) } ?? ""
+    return (String(form[words]), plain(listed))
 }
 
 // ── A card ───────────────────────────────────────────────────────────────
@@ -285,7 +304,13 @@ private let ISSUE_LINK = try! NSRegularExpression(
 func card(_ m: DisplayMessage, now: Date = Date(), zone: TimeZone = .current) -> Card {
     let shared = !m.channel.isEmpty
     let title: String
-    if shared {
+    // What the card says of a sender that the person gave no name.
+    var unnamed: String? = nil
+    if shared, let sender = unnamedSender(m.sender) {
+        title = (m.listedAs.isEmpty ? "A device you have not named" : "“\(plain(m.listedAs))”") + " in " + plain(m.channel)
+        unnamed = (m.listedAs.isEmpty ? "Its six words" : "The name is from the repository's list, and not from you. Its six words")
+            + " are: " + sender.words + "."
+    } else if shared {
         let name = senderName(m.sender)
         title = (name.isEmpty ? (m.whose == .ownDevice ? "Your own device" : "Another person's agent") : sentence(name))
             + " in " + plain(m.channel)
@@ -303,7 +328,7 @@ func card(_ m: DisplayMessage, now: Date = Date(), zone: TimeZone = .current) ->
     if !shared { meta += (meta.isEmpty ? "From " : ", from ") + (m.device.isEmpty ? "this device" : "“\(plain(m.device))”") }
     if !meta.isEmpty { meta += ". " }
     meta += m.asks ? "It asks for an answer." : (m.body == nil ? "" : "It asks for nothing.")
-    meta = joined([meta.trimmingCharacters(in: .whitespaces)] + m.notes.map { plain($0) }, " ")
+    meta = joined([meta.trimmingCharacters(in: .whitespaces)] + [unnamed].compactMap { $0 } + m.notes.map { plain($0) }, " ")
 
     let text: CardText
     if var lines = m.body {
