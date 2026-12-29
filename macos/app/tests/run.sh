@@ -53,7 +53,7 @@ done
 check window-sample "$("$BIN" --dump-window --sample --now 2026-12-21T12:00:00Z --zone UTC)"
 # When the window asks Cordelia, and when it lets an answer go: only while it is open.
 check window-asks "$("$BIN" --dump-window-asks)"
-# The keys that the windows take, such as Command-C for Copy: the Edit menu that the app is given,
+# The keys that the windows take, such as Command-W for Close: the menus that the app is given,
 # read back. No key is pressed.
 check keys "$("$BIN" --dump-keys)"
 # The window of release notes, for a saved answer of GitHub's list of releases, written by hand with

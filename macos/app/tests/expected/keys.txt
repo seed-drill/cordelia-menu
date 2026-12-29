@@ -1,8 +1,10 @@
-The windows' keys, from a menu that is never shown:
+The windows' keys, from menus that are never shown:
+File
+    Close: Command-W, sends performClose: to the view that has the keyboard, or its window
 Edit
-    Undo: Command-Z, sends undo: to the view that has the keyboard
-    Redo: Shift-Command-Z, sends redo: to the view that has the keyboard
-    Cut: Command-X, sends cut: to the view that has the keyboard
-    Copy: Command-C, sends copy: to the view that has the keyboard
-    Paste: Command-V, sends paste: to the view that has the keyboard
-    Select All: Command-A, sends selectAll: to the view that has the keyboard
+    Undo: Command-Z, sends undo: to the view that has the keyboard, or its window
+    Redo: Shift-Command-Z, sends redo: to the view that has the keyboard, or its window
+    Cut: Command-X, sends cut: to the view that has the keyboard, or its window
+    Copy: Command-C, sends copy: to the view that has the keyboard, or its window
+    Paste: Command-V, sends paste: to the view that has the keyboard, or its window
+    Select All: Command-A, sends selectAll: to the view that has the keyboard, or its window
