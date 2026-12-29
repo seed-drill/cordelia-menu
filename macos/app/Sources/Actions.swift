@@ -280,7 +280,13 @@ final class Actions {
             let window = MessagesWindow.shared
             window.store.offersPage = cfg.messagesMarkdown
             window.store.reload = { [weak self] sample in self?.loadMessages(sample: sample) }
-            window.store.terminal = { [weak self] in self?.perform(.readMessages) }
+            window.store.terminal = { [weak self] in
+                logAction("read messages at a terminal, from the window")
+                guard let self = self else { return }
+                openScript(terminalScript(command: self.config().command, args: ["msg", "log"],
+                                          back: (app: Bundle.main.bundlePath, pid: ProcessInfo.processInfo.processIdentifier)),
+                           file: "cordelia-messages.command")
+            }
             window.store.page = { [weak self] in self?.openMessagesPage() }
             window.show()
             loadMessages(sample: window.store.sample)
@@ -340,6 +346,18 @@ extension Actions {
     /// asked for a closed window, no folder is asked once the window has closed,
     /// and an answer that comes after the close is let go (MessagesStore.begin,
     /// waits, take). The menu's log gets counts, and never a message's text.
+    /// The person came back from a terminal: the Messages window comes forward and asks again, so
+    /// that what they marked there is gone from it. Where the window is closed, nothing opens and
+    /// nothing is asked. The menu's own count is read again too.
+    func backToMessages() {
+        changed()
+        let window = MessagesWindow.shared
+        guard window.store.open else { return logAction("opened again: no Messages window is open") }
+        logAction("opened again: the Messages window asks again")
+        window.show()
+        loadMessages(sample: window.store.sample)
+    }
+
     fileprivate func loadMessages(sample: Bool) {
         let store = MessagesWindow.shared.store
         guard let ask = store.begin() else { return logAction("  window: closed, so nothing was asked") }
@@ -397,8 +415,21 @@ func firstParagraph(_ text: String) -> String {
 /// messages and says whether to mark them read (Service.readMessages), or `status`. The menu
 /// marks nothing. The arguments are the menu's own words, never the node's.
 private func inTerminal(command: String, args: [String], file: String) {
-    openScript("#!/bin/bash\n\(shellQuoted(command)) \(args.joined(separator: " "))\necho\n"
-               + "read -r -p 'Press Enter to close. ' _\n", file: file)
+    openScript(terminalScript(command: command, args: args), file: file)
+}
+
+/// The script that such a terminal runs. With `back`, it goes back to the app as it ends, by Enter
+/// or because the person closed the terminal: it opens the app, and the Messages window comes
+/// forward where it is still open (Actions.backToMessages). This app has no icon in the Dock, so
+/// a window behind a terminal is hard to find again. `pid` is the copy that opened the terminal:
+/// where the person has quit it since, nothing is opened.
+func terminalScript(command: String, args: [String], back: (app: String, pid: Int32)? = nil) -> String {
+    var out = "#!/bin/bash\n"
+    if let back = back {
+        out += "back() { kill -0 \(back.pid) 2>/dev/null && /usr/bin/open \(shellQuoted(back.app)); }\ntrap back EXIT\n"
+    }
+    return out + "\(shellQuoted(command)) \(args.joined(separator: " "))\necho\n"
+        + "read -r -p 'Press Enter to close. ' _\n"
 }
 
 /// A path or command in single quotes, for a script.

@@ -49,10 +49,16 @@ for log in fixtures/*.msglog.txt; do
     check "$name-window" "$("$BIN" --dump-window "${logs[@]}" ${status[@]+"${status[@]}"} \
         --now 2026-12-21T12:00:00Z --zone UTC)"
 done
+# One message waits in a shared channel, and this device has written there since. The status does
+# not count what this device sent, so the one that waits is the other person's.
+check answered-window "$("$BIN" --dump-window --log-file fixtures/answered.log.txt \
+    --status-file fixtures/messages-markdown.status.json --now 2026-12-21T12:00:00Z --zone UTC)"
 # The Messages window for the sample, which --show-sample-window opens.
 check window-sample "$("$BIN" --dump-window --sample --now 2026-12-21T12:00:00Z --zone UTC)"
 # When the window asks Cordelia, and when it lets an answer go: only while it is open.
 check window-asks "$("$BIN" --dump-window-asks)"
+# The script of the terminal that marks messages as read: from the window, it goes back there as it ends.
+check terminal "$("$BIN" --dump-terminal)"
 # The keys that the windows take, such as Command-W for Close: the menus that the app is given,
 # read back. No key is pressed.
 check keys "$("$BIN" --dump-keys)"

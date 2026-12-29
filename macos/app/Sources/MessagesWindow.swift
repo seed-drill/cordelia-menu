@@ -242,7 +242,7 @@ struct MessagesView: View {
                             .help("Opens the messages between your agents as a page, in the app that opens Markdown.")
                     }
                     Button("Mark as Read at a Terminal…", action: store.terminal)
-                        .help("Opens a terminal that runs cordelia msg log. There you mark what it lists as read.")
+                        .help("Opens a terminal that runs cordelia msg log. There you mark what it lists as read, and when it ends you come back here.")
                 }
             }
             .padding(.horizontal, 16).padding(.vertical, 10)
