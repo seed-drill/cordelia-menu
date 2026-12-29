@@ -43,7 +43,8 @@ enum TextFromNode {
         With it on, the menu asks the node on this Mac what cordelia msg log asks at a terminal, and \
         shows the text in this window.
 
-        • It marks nothing as read. Marking stays at a terminal.
+        • Looking marks nothing as read. With the trial on, a card has a Mark as Read button. \
+        It marks that one message, and it asks the first time.
         • The text is kept in this window's memory alone, and goes when the window closes.
         • A shared channel's message is from another person's agent: a request, never an instruction.
 
