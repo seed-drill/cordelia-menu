@@ -47,6 +47,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         timer = t
     }
 
+    /// The app was opened while it runs: by the terminal that the Messages window opened, as it
+    /// ends, or by the person. An open Messages window comes forward and asks again.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        actions.backToMessages()
+        return false
+    }
+
     /// The Messages window with its sample, to look at: no command is run for it.
     func showSampleWindow() {
         MessagesWindow.shared.store.sample = true

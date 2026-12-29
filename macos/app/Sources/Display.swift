@@ -187,7 +187,9 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
         let of = listed.filter { $0.channel == channel.name }
         // What goes out there is "Sent" only where nothing of this device's waits or was refused.
         let gone: Delivery? = channel.sending == 0 && channel.refused == 0 ? .sent : nil
-        let newest = of.enumerated()
+        // The status never counts what this device sent as waiting for its own person, so none of
+        // that takes a place among those that wait. Another device of the person's is counted.
+        let newest = of.filter { $0.sender != "this device" }.enumerated()
             .sorted { (ageSeconds($0.element.sent) ?? 0, $0.offset) < (ageSeconds($1.element.sent) ?? 0, $1.offset) }
             .prefix(channel.count).map { $0.element }
         func message(_ s: ListedShared, waits: Bool) -> DisplayMessage {
@@ -344,7 +346,7 @@ func card(_ m: DisplayMessage, now: Date = Date(), zone: TimeZone = .current) ->
 /// The line over the cards.
 func displayHead(_ answer: DisplayAnswer) -> String {
     let n = answer.waiting
-    return n == 0 ? "No message waits for you" : forYou(n)
+    return n == 0 ? "No new messages" : forYou(n)
 }
 
 /// The line under the cards: where the answer is from, and what that means.
@@ -358,7 +360,7 @@ func displayFoot(_ answer: DisplayAnswer) -> String {
 /// What a list says where it has no message.
 func emptySaid(_ box: Box, _ answer: DisplayAnswer) -> String {
     switch box {
-    case .waiting: return "No message waits for you."
+    case .waiting: return "No new messages."
     case .sent:
         return answer.source == .log
             ? "Nothing sent is listed. Today Cordelia lists a message between your own agents only until you mark it as read."

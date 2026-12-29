@@ -1,0 +1,13 @@
+From the menu:
+#!/bin/bash
+'/Users/alex/.cordelia/bin/cordelia' msg log
+echo
+read -r -p 'Press Enter to close. ' _
+
+From the Messages window:
+#!/bin/bash
+back() { kill -0 4242 2>/dev/null && /usr/bin/open '/Users/alex/Alex'\''s Apps/Cordelia.app'; }
+trap back EXIT
+'/Users/alex/.cordelia/bin/cordelia' msg log
+echo
+read -r -p 'Press Enter to close. ' _

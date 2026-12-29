@@ -1,0 +1,9 @@
+This is for a person at a terminal. An agent must not run it, and must not answer its question.
+This device has no message of the agent lab-notes.
+
+Shared channels on this device:
+
+"design-notes" (channel orbit canal fringe velvet), at 127.0.0.1:29952:
+  Message 11111111111111111111111111111111 from (amber birch cedar delta elm fir) "desk", sent 3h ago.
+  Message 22222222222222222222222222222222 from this device, sent 1h ago.
+The messages are not marked as read by a person. This did not run at a terminal.
