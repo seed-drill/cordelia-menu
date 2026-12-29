@@ -35,6 +35,8 @@
 //                                       [--box sent] with that list showing
 //   Cordelia --dump-window-asks    print when the Messages window asks Cordelia and when it lets an answer go,
 //                                  for a window that opens, closes and opens again; no window is drawn
+//   Cordelia --dump-keys           print the keys that the windows take, such as Command-C for Copy; no key
+//                                  is pressed
 //   Cordelia --show-sample-window  run the menu bar item, and open the Messages window with the sample
 //   Cordelia --login-item on|off|status   open this app at login, or not
 //   Cordelia --make-iconset DIR    write the app icon's PNGs (used by build.sh)
@@ -167,6 +169,12 @@ if arguments.contains("--dump-window-asks") {
     exit(0)
 }
 
+// The keys of the windows (Keys.swift): the Edit menu that the app is given, read back.
+if arguments.contains("--dump-keys") {
+    print(dumpWindowKeys(), terminator: "")
+    exit(0)
+}
+
 if arguments.contains("--dump-menu") {
     let home = option("--home") ?? NSHomeDirectory()
     let config = Config.load(path: option("--config") ?? home + "/.config/cordelia/menubar.json", home: home)
@@ -218,6 +226,8 @@ let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate
 app.setActivationPolicy(.accessory)
+// Copy and its like by their keys, in every window (Keys.swift). The menu is never shown.
+app.mainMenu = windowKeysMenu()
 if arguments.contains("--show-sample-window") {
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { delegate.showSampleWindow() }
 }
