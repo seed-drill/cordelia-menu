@@ -542,16 +542,17 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
     rows.append(Row(title: memoryTitle, tone: fault ? .urgent : .normal, children: memory,
                     symbol: "arrow.triangle.2.circlepath"))
 
-    // ── Team channels: one row each, by its whole name, since two owners can each
-    // have a repository of one name, with its members and what the node says
+    // ── Team channels: one row each, with its members and what the node says
     // of it (cordelia-node#391). Nothing in it is clicked: what changes a channel is
     // run at a terminal.
     if !m.teams.isEmpty || !m.otherChannels.isEmpty {
         rows.append(.line)
         rows.append(Row(title: "Shared Channels", tone: .info))
+        let short = shortLabels(m.teams.map { plain($0.name) } + m.otherChannels.map { plain($0) })
         for t in m.teams {
             let joining = t.members.filter { $0.isIn == false }.count
-            var title = channelLabel(plain(t.name)) + "  ·  " + plural(t.members.count, "device")
+            let whole = channelLabel(plain(t.name)), label = short[plain(t.name)] ?? whole
+            var title = label + "  ·  " + plural(t.members.count, "device")
             if joining > 0 { title += "  ·  \(joining) still joining" }
             var members: [Row] = t.members.map { d in
                 let name = d.label.isEmpty ? shortKey(d.key) : d.label
@@ -560,6 +561,8 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
                            checked: d.isIn == true ? true : nil, tone: .plain)
             }
             if members.isEmpty { members.append(note("No member listed yet")) }
+            // The whole name is the first line of the submenu.
+            if label != whole { members.insert(contentsOf: [note(whole), .line], at: 0) }
             let fetched = ago(t.fetched, now: now)
             if !t.lines.isEmpty || !fetched.isEmpty { members.append(.line) }
             members += t.lines.map { note(plain($0.says), $0.amber ? .amber : .info) }
@@ -568,7 +571,8 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
                             children: members, symbol: "person.2.fill"))
         }
         for c in m.otherChannels {
-            rows.append(Row(title: channelLabel(plain(c)), tone: .plain, symbol: "person.2.fill"))
+            let whole = channelLabel(plain(c)), label = short[plain(c)] ?? whole
+            rows.append(Row(title: label, tip: label == whole ? nil : whole, tone: .plain, symbol: "person.2.fill"))
         }
     }
 

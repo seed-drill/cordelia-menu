@@ -61,6 +61,7 @@ check window-asks "$("$BIN" --dump-window-asks)"
 check terminal "$("$BIN" --dump-terminal)"
 # How long a click's command may take. The first sync of a folder can take over three minutes.
 check limits "$("$BIN" --dump-limits)"
+check names "$("$BIN" --dump-names)"
 # The keys that the windows take, such as Command-W for Close: the menus that the app is given,
 # read back. No key is pressed.
 check keys "$("$BIN" --dump-keys)"

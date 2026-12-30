@@ -604,6 +604,17 @@ func channelLabel(_ name: String) -> String {
     return name.hasPrefix(host) && name.count > host.count ? String(name.dropFirst(host.count)) : name
 }
 
+/// What each of `names` is called in a row of the menu: the last part of its
+/// name, and the whole of it where two would then read the same.
+func shortLabels(_ names: [String]) -> [String: String] {
+    var times: [String: Int] = [:]
+    for name in Set(names.map(channelLabel)) { times[fileName(name), default: 0] += 1 }
+    return Dictionary(names.map { name in
+        let whole = channelLabel(name), short = fileName(whole)
+        return (name, times[short] == 1 ? short : whole)
+    }, uniquingKeysWith: { first, _ in first })
+}
+
 func projectLabel(_ project: String) -> String {
     project == "~" ? "Home Memory" : project
 }

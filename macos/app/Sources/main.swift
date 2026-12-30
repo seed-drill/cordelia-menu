@@ -180,6 +180,15 @@ if arguments.contains("--dump-limits") {
     exit(0)
 }
 
+if arguments.contains("--dump-names") {
+    for names in [["acme/notes", "github.com/acme/garden"], ["acme/notes", "globex/notes", "acme/garden"],
+                  ["acme/notes", "github.com/acme/notes"], ["a-channel-with-no-owner"], [""]] {
+        let short = shortLabels(names)
+        for name in names { print("\(name) -> \(short[name] ?? "?")") }
+    }
+    exit(0)
+}
+
 if arguments.contains("--dump-terminal") {
     let log = ["msg", "log"]
     print("From the menu:\n" + terminalScript(command: "/Users/alex/.cordelia/bin/cordelia", args: log))
