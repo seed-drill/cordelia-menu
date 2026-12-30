@@ -21,12 +21,13 @@ tooltip: Cordelia: memory synced. 4 messages wait for you
             runs: cordelia sync unmap /tmp/.tmptzHMkK/home/Documents/lab
             tip: Syncs as lab-notes. Click to stop syncing it here.
 ────
-    team-notes · 2 devices   {icon person.2.fill, submenu}
+    Shared Channels   {info, disabled}
+    example/team-notes · 2 devices   {icon person.2.fill, submenu}
     [x] desk   {plain, disabled}
     [x] not-your-name-for-it   {plain, disabled}
     ────
         Member list from your clone, last pulled 3 hours ago   {info, disabled}
-    elsewhere · 1 device   {icon person.2.fill, submenu}
+    example/elsewhere · 1 device   {icon person.2.fill, submenu}
     [x] from-another-list   {plain, disabled}
     ────
         Member list from your clone, last pulled 3 hours ago   {info, disabled}

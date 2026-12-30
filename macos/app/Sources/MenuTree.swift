@@ -542,14 +542,16 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
     rows.append(Row(title: memoryTitle, tone: fault ? .urgent : .normal, children: memory,
                     symbol: "arrow.triangle.2.circlepath"))
 
-    // ── Team channels: one row each, with its members and what the node says
+    // ── Team channels: one row each, by its whole name, since two owners can each
+    // have a repository of one name, with its members and what the node says
     // of it (cordelia-node#391). Nothing in it is clicked: what changes a channel is
     // run at a terminal.
     if !m.teams.isEmpty || !m.otherChannels.isEmpty {
         rows.append(.line)
+        rows.append(Row(title: "Shared Channels", tone: .info))
         for t in m.teams {
             let joining = t.members.filter { $0.isIn == false }.count
-            var title = plain(fileName(t.name)) + "  ·  " + plural(t.members.count, "device")
+            var title = channelLabel(plain(t.name)) + "  ·  " + plural(t.members.count, "device")
             if joining > 0 { title += "  ·  \(joining) still joining" }
             var members: [Row] = t.members.map { d in
                 let name = d.label.isEmpty ? shortKey(d.key) : d.label
@@ -566,7 +568,7 @@ func buildMenu(_ m: Model, config: Config, home: String, cliVersion: String = ""
                             children: members, symbol: "person.2.fill"))
         }
         for c in m.otherChannels {
-            rows.append(Row(title: plain(fileName(c)), tone: .plain, symbol: "person.2.fill"))
+            rows.append(Row(title: channelLabel(plain(c)), tone: .plain, symbol: "person.2.fill"))
         }
     }
 

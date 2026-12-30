@@ -24,7 +24,7 @@ The rest is one row a subject, each with the detail in its submenu. The layout c
   - a folder that needs a name from you: a click copies the command;
   - names your other devices sync. Click one to copy the command to sync it to a folder here;
   - *Found Here, Cannot Be Mapped*: the rest, each with the node's reason.
-- **Each team channel** is a row, with how many devices its repository lists and how many are still joining. Its submenu lists them, ticked once in, then what the node says of the channel and when the member list was last pulled. Nothing in it is clicked: what changes a channel is run at a terminal.
+- **Each team channel** is a row under *Shared Channels*, by its whole name, such as `acme/notes`, with how many devices its repository lists and how many are still joining. Its submenu lists them, ticked once in, then what the node says of the channel and when the member list was last pulled. Nothing in it is clicked: what changes a channel is run at a terminal.
 - **Connected** lists each relay by name with whether it is connected, for how long, and whether it holds the latest change of your devices. It reads *Connected to 1 of 2 relays* or *Not connected*, in red, when any is not; a relay that is not connected shows in red.
 - **This device, by name** (`macbook · also on studio`, or `· your only device so far`) has the devices under your recovery phrase, as the node lists them: those of the last change and those added since. It reads *Your Devices* where there is no phrase yet. the devices under your recovery phrase, as the node lists them: those of the last change and those added since.
   - Only this device's own row can be clicked. It copies this device's key, which another machine needs to add it or to be added from it.

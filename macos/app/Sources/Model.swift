@@ -5,7 +5,7 @@ import Foundation
 
 /// The Omarchy panel commit this app matches. See the README, "Keeping in step".
 let TRACKS = "268870d"
-let APP_VERSION = "0.6.6"
+let APP_VERSION = "0.6.7"
 
 // ── About ────────────────────────────────────────────────────────────────
 
@@ -594,6 +594,14 @@ func duration(_ secs: Int) -> String {
 
 func fileName(_ path: String) -> String {
     path.split(separator: "/").last.map(String.init) ?? path
+}
+
+/// A shared channel as the menu writes it: `owner/name`, since two owners can
+/// each have a repository of one name. A node writes the host in front of it
+/// for a channel that this device does not hold yet.
+func channelLabel(_ name: String) -> String {
+    let host = "github.com/"
+    return name.hasPrefix(host) && name.count > host.count ? String(name.dropFirst(host.count)) : name
 }
 
 func projectLabel(_ project: String) -> String {
