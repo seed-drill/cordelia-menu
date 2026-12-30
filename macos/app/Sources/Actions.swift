@@ -200,7 +200,7 @@ final class Actions {
             if on && !confirm("Sync home memory on this Mac?",
                               detail: "It goes to every device that syncs home memory.",
                               ok: "Sync Home Memory") { return }
-            run(command(for: act)!)
+            run(command(for: act)!, timeout: mostSeconds(for: act))
 
         case .map(let args, let cwd, let under, let title):
             guard !args.isEmpty else { return }
@@ -210,7 +210,7 @@ final class Actions {
             guard confirm("Start syncing \(title)" + (under.isEmpty ? "?" : " as \(label(under))?"),
                           detail: "Claude's memory for it will go to all your devices.",
                           ok: "Start Syncing") else { return }
-            run(args, show: .first)
+            run(args, timeout: mostSeconds(for: act), show: .first)
 
         // All that the command says of it is shown: it may say that this
         // device still holds the name.

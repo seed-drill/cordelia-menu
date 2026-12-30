@@ -98,6 +98,16 @@ func command(for act: Act) -> [String]? {
     }
 }
 
+/// How long a click's command may take, in seconds, before it is ended. The first sync of a
+/// name brings what was written before the last change of devices, and `cordelia sync map`
+/// waits up to 210 seconds for that. So it answers by itself, and is not cut off.
+func mostSeconds(for act: Act) -> Double {
+    switch act {
+    case .map, .home(on: true): return 240
+    default: return 60
+    }
+}
+
 /// The add-device command for what the clipboard holds, and what to say of it.
 ///
 /// What the clipboard holds is a key only as a whole: its two ends are
