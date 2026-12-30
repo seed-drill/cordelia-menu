@@ -172,6 +172,14 @@ if arguments.contains("--dump-window-asks") {
 }
 
 // The script of the terminal where messages are marked (Actions.swift), for a made-up app and process.
+if arguments.contains("--dump-limits") {
+    for act: Act in [.map(args: ["sync", "map", "/a"], cwd: "/a", under: "", title: "/a"),
+                     .stop(target: "/a", title: "/a"), .setSync(on: true), .home(on: true), .home(on: false)] {
+        print("\(act.name): \(Int(mostSeconds(for: act))) s")
+    }
+    exit(0)
+}
+
 if arguments.contains("--dump-terminal") {
     let log = ["msg", "log"]
     print("From the menu:\n" + terminalScript(command: "/Users/alex/.cordelia/bin/cordelia", args: log))
