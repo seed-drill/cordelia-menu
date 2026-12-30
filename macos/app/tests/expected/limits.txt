@@ -1,0 +1,5 @@
+map /a: 240 s
+stop /a: 60 s
+sync on: 60 s
+home on: 240 s
+home off: 60 s

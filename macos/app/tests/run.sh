@@ -117,6 +117,8 @@ $("$BIN" --dump-reply-run --command "$dir/ends" "${reply[@]}")"
 rm -rf "$dir"
 # The script of the terminal that marks messages as read: from the window, it goes back there as it ends.
 check terminal "$("$BIN" --dump-terminal)"
+# How long a click's command may take. The first sync of a folder can take over three minutes.
+check limits "$("$BIN" --dump-limits)"
 # The keys that the windows take, such as Command-W for Close: the menus that the app is given,
 # read back. No key is pressed.
 check keys "$("$BIN" --dump-keys)"
