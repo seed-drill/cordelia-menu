@@ -22,6 +22,7 @@ tooltip: Cordelia: memory synced. 6 messages wait for you
             runs: cordelia sync unmap /tmp/.tmptzHMkK/home/Documents/lab
             tip: Syncs as lab-notes. Click to stop syncing it here.
 ────
+    Shared Channels   {info, disabled}
     design-notes   {icon person.2.fill, plain, disabled}
     reading-group   {icon person.2.fill, plain, disabled}
 ────

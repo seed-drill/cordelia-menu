@@ -233,7 +233,7 @@
         "unread_by_an_agent": 0
       },
       {
-        "name": "github.com/example/elsewhere",
+        "name": "example/elsewhere",
         "unread_by_a_person": 0,
         "unread_by_an_agent": 0
       }
@@ -274,7 +274,7 @@
       },
       {
         "identity": "github.com/example/elsewhere",
-        "name": "github.com/example/elsewhere",
+        "name": "example/elsewhere",
         "held": true,
         "channel": "00ee",
         "words": "a b c",
