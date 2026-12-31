@@ -1,4 +1,4 @@
-icon: offline, dimmed
+icon: the dot empty, dimmed
 tip:  Cordelia: memory offline
 Memory offline
 ----

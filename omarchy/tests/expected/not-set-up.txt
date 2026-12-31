@@ -1,4 +1,4 @@
-icon: mark, dimmed
+icon: the dot empty, dimmed
 tip:  Cordelia is not set up on this device
 Cordelia is not set up on this device
       Run cordelia init in a terminal

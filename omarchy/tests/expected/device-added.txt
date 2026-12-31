@@ -1,4 +1,4 @@
-icon: amber
+icon: the dot in the middle, amber
 tip:  Cordelia: memory: this device was added to your devices. To mark that seen, run cordelia devices --clear
 Memory: this device was added to your devices. (amber) {amber}
       To mark that seen, run cordelia devices --clear.

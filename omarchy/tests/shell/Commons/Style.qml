@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 
 QtObject {
+  property bool reduceMotion: false
   function space(px) { return px }
   readonly property QtObject font: QtObject {
     property string family: "monospace"

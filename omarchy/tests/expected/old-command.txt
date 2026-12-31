@@ -1,4 +1,4 @@
-icon: mark, dimmed
+icon: the dot empty, dimmed
 tip:  Install or update Cordelia
 Install or update Cordelia
       This panel needs v0.2.0-beta.2 or later. Opens seeddrill.ai/install

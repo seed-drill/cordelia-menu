@@ -1,4 +1,4 @@
-icon: syncing
+icon: the dot on the ring, mint, going round
 tip:  Cordelia: memory: the node is busy
 The node is busy
       What it did not say in time is not shown here.

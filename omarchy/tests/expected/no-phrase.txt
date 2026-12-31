@@ -1,4 +1,4 @@
-icon: red, highlighted
+icon: the dot in the middle, red
 tip:  Cordelia: memory stays here because this device has no recovery phrase yet
 Memory stays here because this device has no recovery phrase yet (red) {red}
 ----

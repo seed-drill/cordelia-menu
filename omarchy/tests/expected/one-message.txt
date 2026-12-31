@@ -1,4 +1,4 @@
-icon: mark with a bubble
+icon: the dot in the middle, mint
 tip:  Cordelia: memory synced. 1 message waits for you
 Everything is in sync
 1 message waits for you (messages)

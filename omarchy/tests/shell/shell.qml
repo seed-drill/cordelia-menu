@@ -112,10 +112,11 @@ ShellRoot {
   // The bar's icon and its tip, and each row that is drawn.
   function drawAll() {
     var button = found(panel, function(item) { return item.tooltipText !== undefined })
-    var glyph = ["red", "amber", "syncing", "offline"].filter(function(name) { return panel.glyph(name) === button.text })[0]
-    var bubble = words(button).length > 0 ? " with a bubble" : ""
-    var dimmed = Qt.colorEqual(button.foreground, panel.barForeground) ? "" : glyph === "amber" ? "" : ", dimmed"
-    say("icon: " + (glyph || "mark" + bubble) + dimmed + (button.active ? ", highlighted" : ""))
+    var mark = found(button, function(item) { return item.place !== undefined })
+    var where = { ring: "on the ring", middle: "in the middle", empty: "empty" }[mark.place]
+    var colour = mark.place === "empty" ? "" : ", " + (Qt.colorEqual(mark.dot, panel.urgent) ? "red" : Qt.colorEqual(mark.dot, "#c4a35a") ? "amber" : "mint")
+    say("icon: the dot " + where + colour + (mark.sign === "syncing" ? ", going round" : "")
+      + (Qt.colorEqual(mark.ring, panel.barForeground) ? "" : ", dimmed"))
     say("tip:  " + button.tooltipText)
     rowItems().forEach(draw)
   }

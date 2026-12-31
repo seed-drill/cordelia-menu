@@ -1,4 +1,4 @@
-icon: amber
+icon: the dot in the middle, amber
 tip:  Cordelia: something new
 A field that is not known
       It is passed over

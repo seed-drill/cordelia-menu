@@ -1,4 +1,4 @@
-icon: mark
+icon: the dot on the ring, mint
 tip:  Cordelia: memory synced
 Everything is in sync
 No new messages (messages)

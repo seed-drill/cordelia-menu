@@ -1,4 +1,4 @@
-icon: red, highlighted
+icon: the dot in the middle, red
 tip:  Cordelia: memory sync error
 Memory sync error (red) {red}
 › Memory: 1 conflict (red) {red}

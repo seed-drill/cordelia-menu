@@ -25,15 +25,20 @@ shows the old layout.
 
 ## The icon
 
-| Icon | What it means |
+It is Cordelia's mark, a ring and a dot, as in the Mac's menu bar. On the ring,
+the dot says that there is nothing for you to do. In the middle, it says that
+there is something for you, and its colour says how soon.
+
+| The dot | What it means |
 |---|---|
-| Cordelia's mark | Memory is in sync |
-| The mark with a speech bubble | Messages wait for you |
-| The mark, dimmed | Sync is off, the node is stopped, or Cordelia is not set up |
-| A warning sign, highlighted | Something to act on now |
-| A warning sign in outline | Something to know about |
-| Two arrows | Memory syncs now, or the node is busy |
-| A crossed cloud, dimmed | No relay is connected |
+| At rest on the ring | Memory is in sync |
+| Going round the ring | Memory syncs now, or the node is busy |
+| In the middle, mint | Messages wait for you |
+| In the middle, amber | Something to know about |
+| In the middle, red | Something to act on now |
+| Empty, and the icon dimmed | No relay is connected, sync is off, the node is stopped, or Cordelia is not set up |
+
+With Hyprland's animations off, the dot does not go round.
 
 Point at it to read what it says.
 

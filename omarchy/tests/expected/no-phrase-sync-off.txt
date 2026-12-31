@@ -1,4 +1,4 @@
-icon: mark, dimmed
+icon: the dot empty, dimmed
 tip:  Cordelia: memory stays here because this device has no recovery phrase yet
 Memory stays here because this device has no recovery phrase yet
 ----

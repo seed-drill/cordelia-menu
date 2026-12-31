@@ -1,4 +1,4 @@
-icon: syncing
+icon: the dot on the ring, mint, going round
 tip:  Cordelia: memory: 1 folder to fetch
 Memory: 1 folder to fetch
 ----

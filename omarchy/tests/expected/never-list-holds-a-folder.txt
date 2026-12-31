@@ -1,4 +1,4 @@
-icon: red, highlighted
+icon: the dot in the middle, red
 tip:  Cordelia: memory: ~/work/app does not sync: your never-sync list has ~/work. To unmap it, run cordelia sync unmap ~/work/app
 Memory: ~/work/app does not sync: your never-sync list has ~/work. (red) {red}
       To unmap it, run cordelia sync unmap ~/work/app.

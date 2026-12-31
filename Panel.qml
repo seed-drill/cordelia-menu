@@ -21,8 +21,6 @@ Panel {
   // Before the first answer nothing is known, and where none comes the person
   // should know of it.
   readonly property string sign: cordelia.menu ? cordelia.menu.icon : cordelia.noAnswer ? "amber" : "stopped"
-  readonly property color barColor: sign === "amber" ? Commons.Color.warning
-    : sign === "stopped" || sign === "offline" ? Qt.darker(barForeground, 1.55) : barForeground
 
   // The rows that are open, one at each depth.
   property var openRows: []
@@ -50,8 +48,6 @@ Panel {
   function glyph(name) {
     if (name === "red") return "󰀦"      // md-alert
     if (name === "amber") return "󰀪"    // md-alert-outline
-    if (name === "syncing") return "󰓦"  // md-sync
-    if (name === "offline") return "󰅤"  // md-cloud-off-outline
     if (name === "messages") return "󰭹" // md-chat
     if (name === "memory") return "󰍛"   // md-memory
     if (name === "channel") return "󰐣"  // md-pound
@@ -143,30 +139,16 @@ Panel {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: root.glyph(root.sign)
-    iconComponent: text === "" ? barMark : null
-    foreground: root.barColor
-    // The bar highlights red, and never amber.
-    active: root.sign === "red"
+    iconComponent: Mark {
+      inBar: true
+      sign: root.sign
+      ring: sign === "stopped" || sign === "offline" ? Qt.alpha(root.barForeground, 0.5) : root.barForeground
+      urgent: root.urgent
+    }
     tooltipText: cordelia.noAnswer ? "Cordelia does not answer" : cordelia.menu ? cordelia.menu.tip : "Cordelia"
     onPressed: function(mouseButton) {
       if (mouseButton === Qt.RightButton) cordelia.refresh()
       else root.toggle()
-    }
-  }
-
-  // The mark, with a speech bubble at its corner where messages wait.
-  Component {
-    id: barMark
-    Item {
-      Mark { anchors.fill: parent; color: root.barColor }
-      Words {
-        visible: root.sign === "message"
-        anchors { top: parent.top; right: parent.right; topMargin: -parent.height * 0.2; rightMargin: -parent.width * 0.25 }
-        text: root.glyph("messages")
-        color: root.barColor
-        font.pixelSize: Math.max(6, Math.round(parent.height * 0.6))
-      }
     }
   }
 
@@ -207,7 +189,7 @@ Panel {
             Item {
               width: Style.font.display * 1.15
               height: width
-              Mark { anchors.fill: parent; color: root.foreground }
+              Mark { anchors.fill: parent; ring: root.foreground }
             }
           }
         }

@@ -1,4 +1,4 @@
-icon: red, highlighted
+icon: the dot in the middle, red
 tip:  Cordelia: memory sync stopped: this device is not in the last change to your devices
 Memory sync stopped: this device is not in the last change to your devices (red) {red}
 Memory: (eye drill top immense) "desktop" was added. (amber) {amber}

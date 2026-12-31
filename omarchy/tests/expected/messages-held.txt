@@ -1,4 +1,4 @@
-icon: amber
+icon: the dot in the middle, amber
 tip:  Cordelia: your agents wait for you to read their messages. Run cordelia msg log. 2 messages wait for you
 Your agents wait for you to read their messages. (amber) {amber}
       Run cordelia msg log.

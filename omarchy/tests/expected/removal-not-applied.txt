@@ -1,4 +1,4 @@
-icon: amber
+icon: the dot in the middle, amber
 tip:  Cordelia: memory: not every device knows yet that you removed (exotic gate lamp pearl) "tablet"
 Memory: not every device knows yet that you removed (exotic gate lamp pearl) "tablet" (amber) {amber}
 ----
