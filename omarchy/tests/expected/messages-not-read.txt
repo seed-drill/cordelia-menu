@@ -1,0 +1,22 @@
+==== 3 rows and lines
+Back to the menu
+----
+This panel is too old for your Cordelia (amber) {amber}
+      Run omarchy plugin update seeddrill.cordelia
+==== 3 rows and lines
+Back to the menu
+----
+Cordelia's answer could not be read
+==== 4 rows and lines
+Back to the menu
+----
+No new messages
+Open the log in a terminal
+==== 104 rows and lines
+notes to work (messages)
+      From this device.
+      
+      Message 50
+----
+70 more messages
+Open the log in a terminal

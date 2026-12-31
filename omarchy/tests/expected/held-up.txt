@@ -1,0 +1,20 @@
+icon: the dot in the middle, red
+tip:  Cordelia: memory sync stopped: the database is from a later version
+Memory sync stopped: the database is from a later version (red) {red}
+----
+› Not connected
+----
+Full status
+      Opens a terminal that runs cordelia status
+
+==== each row, opened and clicked
+Memory sync stopped: the database is from a later version (red) {red}
+----
+› Not connected
+  relay1.example.net:9474
+        Connecting
+----
+Full status
+      Opens a terminal that runs cordelia status
+      -> in a terminal: cordelia status
+         and the panel closes

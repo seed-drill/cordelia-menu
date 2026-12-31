@@ -1,0 +1,43 @@
+icon: the dot empty, dimmed
+tip:  Cordelia: memory stays here because this device has no recovery phrase yet
+Memory stays here because this device has no recovery phrase yet
+----
+› Memory does not sync on this device (memory)
+----
+› Connected to 1 of 2 relays
+› Your devices
+----
+Full status
+      Opens a terminal that runs cordelia status
+
+==== each row, opened and clicked
+Memory stays here because this device has no recovery phrase yet
+----
+› Memory does not sync on this device (memory)
+  [ ] Sync memory on this device
+        -> cordelia sync claude
+----
+› Connected to 1 of 2 relays
+  relay1.example.net:9474
+        Connected for 10s
+  relay2.example.net:9474
+        Unreachable. QUIC connection error: timed out
+› Your devices
+  Memory stays on this device until you run one of these:
+  cordelia phrase
+        Only if you have never made a phrase
+        -> wl-copy -- 'cordelia phrase'
+  cordelia accept <device ID>
+        After add-device on a device that has the phrase
+        -> wl-copy -- 'cordelia accept <device ID>'
+  cordelia recover
+        If you lost every device. Do not make a new phrase.
+        -> wl-copy -- 'cordelia recover'
+  This device's ID
+        For add-device there
+        -> wl-copy -- cordelia_pk1s7a52zfxmzru3fhur7qzrk79pqk9d6nhyeu85ftmzj57l09k7fcq3vjc5s
+----
+Full status
+      Opens a terminal that runs cordelia status
+      -> in a terminal: cordelia status
+         and the panel closes

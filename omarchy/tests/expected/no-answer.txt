@@ -1,0 +1,3 @@
+icon: the dot in the middle, amber
+tip:  Cordelia does not answer
+Cordelia does not answer (amber) {amber}

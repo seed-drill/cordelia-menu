@@ -1,0 +1,9 @@
+{ "schema": 1, "icon": "purple", "tip": "Cordelia: something new", "badge": 3, "rows": [
+  { "title": "A field that is not known", "colour": "blue", "detail": "It is passed over" },
+  { "title": "A level that is not known", "level": "purple", "icon": "whale" },
+  { "title": "The icon of the bar on a row", "icon": "syncing" },
+  { "title": "What the panel's own rows have", "mine": { "terminal": ["msg", "log"] }, "body": "A text", "own": true },
+  { "line": true },
+  { "title": "One", "rows": [{ "title": "Two", "rows": [{ "title": "Three", "rows": [{ "title": "Four" }] }] }] },
+  { "title": "Opens nothing", "rows": [] }
+] }

@@ -1,0 +1,12 @@
+icon: the dot in the middle, red
+tip:  Cordelia: <b>memory</b> & <img src='https://example.com/a.png'>
+<b>bold</b> & <img src='https://example.com/a.png'> (red) {red}
+      <a href='https://example.com'>a link</a> **stars** `ticks`
+<h1>$(id)</h1>; rm -r '~'
+
+==== each row, opened and clicked
+<b>bold</b> & <img src='https://example.com/a.png'> (red) {red}
+      <a href='https://example.com'>a link</a> **stars** `ticks`
+<h1>$(id)</h1>; rm -r '~'
+      ?? <b>Stop</b> the sync? | <i>/home/alex/$(id)</i> | >Cancel< <u>Stop</u>
+      -> cordelia sync unmap '/home/alex/$(id); rm -r '\''~'\'' <b>'
