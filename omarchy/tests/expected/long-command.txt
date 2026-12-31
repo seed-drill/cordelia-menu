@@ -1,0 +1,17 @@
+Working
+      This can take some minutes. You can close the panel.
+----
+Everything is in sync
+----
+==== clicked again, closed and opened again
+Working
+      This can take some minutes. You can close the panel.
+----
+Everything is in sync
+----
+==== done
+It syncs now.
+----
+Everything is in sync
+----
+it ran once

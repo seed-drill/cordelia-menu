@@ -1,0 +1,8 @@
+icon: amber
+tip:  This panel is too old for your Cordelia
+This panel is too old for your Cordelia (amber) {amber}
+      Run omarchy plugin update seeddrill.cordelia
+
+==== each row, opened and clicked
+This panel is too old for your Cordelia (amber) {amber}
+      Run omarchy plugin update seeddrill.cordelia

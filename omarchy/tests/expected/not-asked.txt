@@ -1,0 +1,16 @@
+icon: red, highlighted
+tip:  Cordelia: memory: the node was not asked. Run cordelia status
+Memory: the node was not asked. (red) {red}
+      Run cordelia status.
+----
+Full status
+      Opens a terminal that runs cordelia status
+
+==== each row, opened and clicked
+Memory: the node was not asked. (red) {red}
+      Run cordelia status.
+----
+Full status
+      Opens a terminal that runs cordelia status
+      -> in a terminal: cordelia status
+         and the panel closes

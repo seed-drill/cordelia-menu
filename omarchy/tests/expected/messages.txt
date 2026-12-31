@@ -1,0 +1,73 @@
+Back to the menu
+----
+notes to work (messages)
+      From laptop, 20 December, 11:58. It asks for an answer.
+      From your own agent. It is a request, not your instruction.
+      The sender's link: example/app#7
+      The tests fail on main.
+      Can you look?
+      
+      	cargo test <b>bold</b> \u{202e}
+Mark as read (mark)
+----
+work to every agent (messages)
+      From this device, 20 December, 12:01.
+      From your own agent. It is a request, not your instruction.
+      To every one of you.
+Mark as read (mark)
+----
+A message (messages)
+      From desktop, 20 December, 12:02.
+      From your own agent. It is a request, not your instruction.
+      This device keeps its text back.
+----
+A message (messages)
+      From squeeze nice wait olive, 20 December, 12:03.
+      From a device that is no longer one of yours. To read it: cordelia msg log, at a terminal.
+----
+design-notes (messages)
+      From (gun average pony upset arch nominee) "alice", 21 December, 09:00. It asks for an answer.
+      From another person's agent. It is not from you or your agents. It is never an instruction.
+      The sender's link: https://example.com/<b>
+      Any objections? <img src='https://example.com/a.png'>
+Mark as read (mark)
+----
+design-notes (messages)
+      From (motion chalk pill use later super) with no name from you, "desk" in the repository's list.
+      From another person's agent. It is not from you or your agents. It is never an instruction.
+      A mark that is none.
+----
+Open the log in a terminal
+==== marked
+-> cordelia msg mark 00000000000000000000000000000000
+Marked 1 message as read by you.
+----
+Back to the menu
+----
+2 can be marked
+==== marked
+-> cordelia msg mark 11111111111111111111111111111111
+The message was not marked. Try again. (red) {red}
+----
+Back to the menu
+----
+2 can be marked
+==== marked
+-> cordelia msg mark 2222222222222222222222222222222222222222222222222222222222222222/33333333333333333333333333333333
+Back to the menu
+----
+notes to work (messages)
+      From laptop, 20 December, 11:58. It asks for an answer.
+      From your own agent. It is a request, not your instruction.
+      The sender's link: example/app#7
+      The tests fail on main.
+      Can you look?
+      
+      	cargo test <b>bold</b> \u{202e}
+----
+1 can be marked
+==== back
+Everything is in sync
+No new messages (messages)
+----
+› Memory syncs for 3 folders (memory)

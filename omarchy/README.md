@@ -1,99 +1,17 @@
 # Cordelia for the Omarchy bar
 
-[Cordelia](https://seeddrill.ai/cordelia) keeps your AI agent's memory in step
+[Cordelia](https://seeddrill.ai/cordelia) keeps your AI agent's memory in sync
 across your machines, end-to-end encrypted. This plugin puts it in the
-[Omarchy](https://omarchy.org) bar: one icon that says whether memory is in
-step, and a panel to manage it.
+[Omarchy](https://omarchy.org) bar: one icon that says whether anything needs
+you, and a panel with the menu.
 
-## What it shows
-
-- **The icon:** Cordelia's mark while memory is in step, and dimmed while
-  sync is off, the node is stopped or Cordelia is not set up. It gives way to
-  a glyph while sending and while offline, and for the level the node gives.
-  Red is for what to act on now (a conflict to merge, an error, a machine not
-  added yet): a warning sign, which the bar highlights. Amber is for what to
-  know of (a device added and not yet cleared, a relay without the latest
-  change): the same sign in outline, in a milder colour. The mark is
-  `../assets/cordelia-mark.svg`, drawn in the bar's own colour. A speech bubble
-  at its corner says that messages wait for you, between your agents or in a
-  shared channel. Where two of your agents are held until you read, the node
-  says so (Cordelia 0.2.0-alpha.18 and later), and the icon turns amber.
-- **The head of the panel:** "Everything is in sync" while memory is in step and
-  nothing holds, and the node's summary otherwise. Where anything holds, every
-  thing that holds is listed in its place, red first, each as the node says
-  it. Beneath them, in plain text, are the node's notes: what only another
-  person can end, such as a shared channel that waits for the person who made
-  it (Cordelia 0.2.0-alpha.25 and later). A note has no level, so the icon and
-  the bar do not show it. If the running node is not the version of the command, the panel says
-  so: restart the node. Until then changes are refused; turning sync off
-  still works.
-- **The switch:** memory sync on or off for this device.
-- **Messages for you:** how many messages wait for you to read them, or "No new
-  messages", always. Click to
-  open a terminal that runs `cordelia msg log`, where you read them and say
-  whether to mark them read. The panel marks nothing itself: what it could
-  do, an agent running as you could do too, so a person reads at a terminal.
-- **Stopped syncing:** on a machine that had synced everything it found, the
-  folders that stopped when only mapped folders came to sync. Each has a
-  switch to map it again where the node says it can be mapped, and the node's
-  reason where it cannot. A folder that needs a name from you has no switch:
-  its row copies the command, for you to put the name in. No folder has a
-  switch while sync is off. *I have seen this* puts the notice away.
-- **Conflicts:** files two machines edited at once; click to open one.
-- **Your devices:** each device by its label and the first words of its key's
-  fingerprint, the devices added since the last change, and what this device
-  has to tell you. A device that you removed is no longer listed:
-  `cordelia devices` lists the removed keys. Cordelia adds a device at a
-  terminal, where it asks before it acts, so the panel copies a command and
-  runs none:
-  - click this device to copy its key (another machine needs it to add this
-    one, or to be added from it);
-  - *Add a device* copies `cordelia add-device <key> --name <label>`, with the
-    key filled in when the clipboard holds one (`cordelia id` prints it on the
-    other machine);
-  - *Clear these notices* copies `cordelia devices --clear`.
-
-  Your other devices are listed, and a click on one does nothing. The panel
-  does not remove a device, and does not copy the command that does. To
-  remove one, run `cordelia remove-device <key>` in a terminal. It asks for
-  your recovery phrase. `cordelia devices` lists each device's key.
-
-  On a machine with no recovery phrase yet, it shows the three ways on, each
-  to copy:
-  - `cordelia phrase`, only if you have never made a phrase. After an
-    upgrade, run it on your most up to date machine;
-  - `cordelia accept <key>`, after `cordelia add-device` on a machine that
-    has the phrase;
-  - `cordelia recover`, if you have lost every device. Do not make a new
-    phrase first.
-- **Memory syncs for N folders:** when memory last changed, then home memory, with a switch of its own. Then each folder
-  that syncs and the name it syncs under, with a switch to stop syncing it
-  from this device. The last line is what waits to be sent, where anything
-  does. Only mapped folders sync. On a machine that sends nothing yet, the
-  heading is "Mapped". Under your devices, a machine alone says "Your only
-  device so far".
-- **Other folders not syncing:** one quiet line near the foot, where anything holds:
-  how many folders Claude Code has memory for here that do not sync, and how
-  many names only your other devices sync. Click it to copy
-  `cordelia sync status`, which lists each with what to do. None of them is
-  for a click in the panel, so the panel counts them and does not list them.
-- **Connected:** each relay this device is set up with, whether it is connected
-  and for how long, and whether it holds the latest change of your devices.
-  The heading says "Connected to 1 of 2 relays", or "Not connected", when any
-  is not. These words are the Mac menu's, from a contributor's layout
-  (seed-drill/cordelia-node#391).
-- **At the foot:** one line. The version of Cordelia, the version of this
-  panel, and how much memory this device stores. If the running node is not
-  the command's version, or does not say its version, the foot names the
-  command's and the node's apart. The amount is shown only beside a running
-  node of the command's own version.
-
-Keys in the panel: `s` toggles sync, `c` copies this device's key, `r`
-refreshes, Tab moves to the next panel, Esc closes.
+The menu is Cordelia's own. The panel asks `cordelia menu --json`, draws the
+rows that come, and does what a row says. It works nothing out.
 
 ## Install
 
-Needs Cordelia `v0.2.0-alpha.9` or later.
+It needs Cordelia `v0.2.0-beta.2` or later. With an older one, or none, the
+panel has one row that opens the [install page](https://seeddrill.ai/install).
 
 ```bash
 omarchy plugin add https://github.com/seed-drill/cordelia-menu.git --enable
@@ -102,8 +20,51 @@ omarchy plugin add https://github.com/seed-drill/cordelia-menu.git --enable
 The icon appears on the right of the bar. Move it with `omarchy bar move
 seeddrill.cordelia --before omarchy.agents`.
 
-After updating the plugin, run `omarchy restart shell` if the panel still
+After you update the plugin, run `omarchy restart shell` if the panel still
 shows the old layout.
+
+## The icon
+
+| Icon | What it means |
+|---|---|
+| Cordelia's mark | Memory is in sync |
+| The mark with a speech bubble | Messages wait for you |
+| The mark, dimmed | Sync is off, the node is stopped, or Cordelia is not set up |
+| A warning sign, highlighted | Something to act on now |
+| A warning sign in outline | Something to know about |
+| Two arrows | Memory syncs now, or the node is busy |
+| A crossed cloud, dimmed | No relay is connected |
+
+Point at it to read what it says.
+
+## The panel
+
+- **A row with an arrow** opens its list in place. One list is open at a time,
+  and one more inside it.
+- **A row with a switch** starts or stops something. Where Cordelia asks first,
+  the panel asks, and Cancel is chosen until you choose the other.
+- **A tick** says that something is on, where a click does not change it.
+- **A grey row** does nothing: this panel does not know what it asks for, or a
+  command runs. If it stays grey, update the plugin.
+- **What a command says** stands at the top until you close the panel. The
+  first sync of a folder can take some minutes. You can close the panel, and
+  it goes on.
+- **"Cordelia does not answer"** stands at the top when no answer comes in two
+  seconds. The last menu stays beneath it.
+
+**Your messages.** The menu says how many wait. A click opens a terminal, where
+you read them. To read them in the panel, run `cordelia msg display on` in a
+terminal. Then each message has *Mark as read*. The panel marks nothing itself.
+
+| Key | What it does |
+|---|---|
+| Up, Down, or `k`, `j` | To the next row that does something |
+| Right, or `l` | Opens a list |
+| Left, or `h` | Closes the list that you are in |
+| Enter, Space | Does what the row says |
+| `r` | Asks Cordelia again |
+| Tab | To the next panel |
+| Esc | Closes the panel, or goes back from your messages |
 
 ## Settings
 
@@ -112,19 +73,21 @@ In the widget's entry in `~/.config/omarchy/shell.json`, or with
 
 | Key | Default | What |
 |---|---|---|
-| `refreshIntervalSec` | `10` | How often the icon refreshes (3 s while the panel is open) |
+| `refreshIntervalSec` | `10` | How often the panel asks. It also asks as it opens, and after a click |
 | `command` | `~/.cordelia/bin/cordelia` | The cordelia binary to use |
 
 ## How it works
 
-The plugin holds no state. Everything it shows comes from
-`cordelia status --json`, and the sizes from `cordelia stats --json` when the
-panel opens beside a running node of the command's own version. The level,
-red or amber, is the node's: the panel draws it and works nothing out.
-Everything it changes in Cordelia goes through the `cordelia` command line:
-sync on and off, home memory, mapping and unmapping a folder, and putting the
-notice away. A command that is refused says why in the panel. *Start the
-node* is the one thing that does not go through it: it asks the service
-manager (`systemctl --user start cordelia`). `Service.qml` does all of this;
-`Panel.qml` is the bar button and the panel, built from Omarchy's own panel
-components.
+- `Menu.js` reads an answer. It holds the closed lists of what a click may do,
+  so an answer cannot make the panel run anything else.
+- `Service.qml` asks `cordelia`, and carries out a click. Each command is a list
+  of words, and no shell reads them.
+- `Panel.qml` draws the icon and the rows, with Omarchy's own parts. Every text
+  is drawn as plain text.
+
+The form of the menu is in Cordelia's
+[channels-api, section 3.22](https://github.com/seed-drill/cordelia-node/blob/main/docs/specs/channels-api.md).
+
+**The tests** need `quickshell` and no desktop. `omarchy/tests/run.sh` draws each
+saved menu, clicks every row, and compares the words that were drawn and the
+commands that were run with `omarchy/tests/expected`.

@@ -1,0 +1,50 @@
+icon: red, highlighted
+tip:  Cordelia: memory sync stopped: this device was removed
+Memory sync stopped: this device was removed (red) {red}
+Memory: (squeeze nice wait olive) "tablet" was added. (amber) {amber}
+      If you did not add it, remove it. If you did, run cordelia devices --clear.
+----
+› Memory does not sync on this device (memory)
+----
+› Connected
+› Your devices (red) {red}
+      desktop, and also laptop and tablet
+----
+Full status
+      Opens a terminal that runs cordelia status
+
+==== each row, opened and clicked
+Memory sync stopped: this device was removed (red) {red}
+Memory: (squeeze nice wait olive) "tablet" was added. (amber) {amber}
+      If you did not add it, remove it. If you did, run cordelia devices --clear.
+----
+› Memory does not sync on this device (memory)
+  [ ] Sync memory on this device
+        -> cordelia sync claude
+----
+› Connected
+  relay1.example.net:9474
+        Connected for 25s
+› Your devices (red) {red}
+      desktop, and also laptop and tablet
+  This device was removed. (red) {red}
+        `cordelia init --new-key` gives it a new key; it is then added as a new device
+  laptop
+        gun average pony upset
+  Added since the last change
+  desktop
+        This device. arch actress nominee task. Added from laptop. Copies its device ID
+        -> wl-copy -- cordelia_pk1f78yce5c6z5ww89qy42rkdf6nv8tpg8cuvnada74rksfrfwmtces2ex2fu
+  tablet
+        squeeze nice wait olive. Added from desktop
+  ----
+  This device was added from (gun average pony upset) "laptop" (amber) {amber}
+  New device: (squeeze nice wait olive) "tablet", added from (arch actress nominee task) "desktop" (amber) {amber}
+  Clear these notices
+        Copies the command. Run it in a terminal.
+        -> wl-copy -- 'cordelia devices --clear'
+----
+Full status
+      Opens a terminal that runs cordelia status
+      -> in a terminal: cordelia status
+         and the panel closes

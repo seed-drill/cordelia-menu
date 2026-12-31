@@ -1,0 +1,41 @@
+icon: mark, dimmed
+tip:  Cordelia: memory sync off
+Memory sync off
+----
+› Memory does not sync on this device (memory)
+----
+› Connected
+› Your devices
+      laptop, and also desktop
+----
+Full status
+      Opens a terminal that runs cordelia status
+
+==== each row, opened and clicked
+Memory sync off
+----
+› Memory does not sync on this device (memory)
+  [ ] Sync memory on this device
+        -> cordelia sync claude
+----
+› Connected
+  relay1.example.net:9474
+        Connected for 1h 19m. Has the latest change to your devices
+  relay2.example.net:9474
+        Connected for 1m 35s. Has the latest change to your devices
+› Your devices
+      laptop, and also desktop
+  laptop
+        This device. amber lake quiet stone. Copies its device ID
+        -> wl-copy -- cordelia_pk1thisoneqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+  desktop
+        river maple candle north
+  ----
+  Add a device
+        Copies the command. Put in its device ID and a name, and run it.
+        -> wl-copy -- 'cordelia add-device <device ID> --name <name>'
+----
+Full status
+      Opens a terminal that runs cordelia status
+      -> in a terminal: cordelia status
+         and the panel closes

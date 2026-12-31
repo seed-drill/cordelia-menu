@@ -1,0 +1,10 @@
+icon: mark, dimmed
+tip:  Install or update Cordelia
+Install or update Cordelia
+      This panel needs v0.2.0-beta.2 or later. Opens seeddrill.ai/install
+
+==== each row, opened and clicked
+Install or update Cordelia
+      This panel needs v0.2.0-beta.2 or later. Opens seeddrill.ai/install
+      -> omarchy-launch-browser https://seeddrill.ai/install
+         and the panel closes

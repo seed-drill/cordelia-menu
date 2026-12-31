@@ -1,0 +1,54 @@
+icon: red, highlighted
+tip:  Cordelia: memory: this version cannot read your never-sync list, so no folder syncs. Update Cordelia on this device. If that does not help, run cordelia sync never
+Memory: this version cannot read your never-sync list, so no folder syncs. (red) {red}
+      Update Cordelia on this device. If that does not help, run cordelia sync never.
+----
+› No folder syncs (memory) {red}
+----
+› Connected
+› Your devices
+      laptop, and also desktop
+----
+Full status
+      Opens a terminal that runs cordelia status
+
+==== each row, opened and clicked
+Memory: this version cannot read your never-sync list, so no folder syncs. (red) {red}
+      Update Cordelia on this device. If that does not help, run cordelia sync never.
+----
+› No folder syncs (memory) {red}
+  [x] Sync memory on this device
+        -> cordelia sync off
+  ----
+  [x] ~/work/app (red) {red}
+        Does not sync: this version cannot read your never-sync list
+        ?? Unmap this folder here? | ~/work/app. Its files stay. What it sent before stays on your other devices and at the relays. No command takes that back. | >Cancel< Unmap it
+        -> cordelia sync unmap /home/alex/work/app
+  ----
+  › 2 other folders do not sync
+    2 folders here cannot sync
+          Shows why in a terminal
+          -> in a terminal: cordelia sync status
+             and the panel closes
+----
+› Connected
+  relay1.example.net:9474
+        Connected for 1h 19m. Has the latest change to your devices
+  relay2.example.net:9474
+        Connected for 1m 35s. Has the latest change to your devices
+› Your devices
+      laptop, and also desktop
+  laptop
+        This device. amber lake quiet stone. Copies its device ID
+        -> wl-copy -- cordelia_pk1thisoneqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+  desktop
+        river maple candle north
+  ----
+  Add a device
+        Copies the command. Put in its device ID and a name, and run it.
+        -> wl-copy -- 'cordelia add-device <device ID> --name <name>'
+----
+Full status
+      Opens a terminal that runs cordelia status
+      -> in a terminal: cordelia status
+         and the panel closes

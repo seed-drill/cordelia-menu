@@ -1,0 +1,48 @@
+==== asked again: no answer comes
+the panel waited no longer than 2 seconds
+icon: mark
+tip:  Cordelia does not answer
+Cordelia does not answer (amber) {amber}
+      This is its last menu.
+----
+Everything is in sync
+----
+› Memory syncs for 1 folder (memory)
+----
+› Connected
+› Your devices
+      laptop, and also desktop
+----
+Full status
+      Opens a terminal that runs cordelia status
+==== asked again: no answer comes
+the panel waited no longer than 2 seconds
+icon: mark
+tip:  Cordelia does not answer
+Cordelia does not answer (amber) {amber}
+      This is its last menu.
+----
+Everything is in sync
+----
+› Memory syncs for 1 folder (memory)
+----
+› Connected
+› Your devices
+      laptop, and also desktop
+----
+Full status
+      Opens a terminal that runs cordelia status
+==== asked again: it answers
+the panel waited no longer than 2 seconds
+icon: mark
+tip:  Cordelia: memory synced
+Everything is in sync
+----
+› Memory syncs for 1 folder (memory)
+----
+› Connected
+› Your devices
+      laptop, and also desktop
+----
+Full status
+      Opens a terminal that runs cordelia status

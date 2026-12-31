@@ -1,0 +1,54 @@
+icon: syncing
+tip:  Cordelia: memory: 1 folder to fetch
+Memory: 1 folder to fetch
+----
+› Memory syncs for 3 folders (memory)
+----
+› Connected
+› Your devices
+      desktop, and also laptop
+----
+Full status
+      Opens a terminal that runs cordelia status
+
+==== each row, opened and clicked
+Memory: 1 folder to fetch
+----
+› Memory syncs for 3 folders (memory)
+  Last change: 73d ago
+  [x] Sync memory on this device
+        -> cordelia sync off
+  ----
+  [x] Home memory
+        Waits for its channel from a relay
+        ?? Stop the sync of home memory here? | Its files stay. | >Cancel< Stop the sync
+        -> cordelia sync home off
+  [x] ~/work/tools
+        Syncs as github.com/example/tools
+        ?? Stop the sync of this folder here? | ~/work/tools. Its files stay. | >Cancel< Stop the sync
+        -> cordelia sync unmap /home/alex/work/tools
+  [x] ~/notes
+        Syncs as lab-notes
+        ?? Stop the sync of this folder here? | ~/notes. Its files stay. | >Cancel< Stop the sync
+        -> cordelia sync unmap /home/alex/notes
+----
+› Connected
+  relay1.example.net:9474
+        Connected for 44s. Has the latest change to your devices
+› Your devices
+      desktop, and also laptop
+  desktop
+        This device. later super when city. Copies its device ID
+        -> wl-copy -- cordelia_pk1k70a8pkd204xv7vz6t5l69243wmjlt0u8q5z87aqtxvces06wfss3hay95
+  Added since the last change
+  laptop
+        produce equip idle logic. Added from desktop
+  ----
+  Add a device
+        Copies the command. Put in its device ID and a name, and run it.
+        -> wl-copy -- 'cordelia add-device <device ID> --name <name>'
+----
+Full status
+      Opens a terminal that runs cordelia status
+      -> in a terminal: cordelia status
+         and the panel closes

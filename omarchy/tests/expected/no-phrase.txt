@@ -1,0 +1,50 @@
+icon: red, highlighted
+tip:  Cordelia: memory stays here because this device has no recovery phrase yet
+Memory stays here because this device has no recovery phrase yet (red) {red}
+----
+› 1 folder is mapped, and stays here (memory)
+----
+› Connected
+› Your devices
+----
+Full status
+      Opens a terminal that runs cordelia status
+
+==== each row, opened and clicked
+Memory stays here because this device has no recovery phrase yet (red) {red}
+----
+› 1 folder is mapped, and stays here (memory)
+  [x] Sync memory on this device
+        -> cordelia sync off
+  ----
+  [ ] Home memory
+        What Claude remembers outside any project
+        ?? Sync home memory here? | What Claude remembers outside any project. It goes to your other devices that sync it. | >Cancel< Sync it
+        -> cordelia sync home on
+  [x] ~/notes
+        Mapped as lab. It stays on this device
+        ?? Stop the sync of this folder here? | ~/notes. Its files stay. | >Cancel< Stop the sync
+        -> cordelia sync unmap /home/alex/notes
+----
+› Connected
+  relay1.example.net:9474
+        Connected for 4s
+› Your devices
+  Memory stays on this device until you run one of these:
+  cordelia phrase
+        Only if you have never made a phrase
+        -> wl-copy -- 'cordelia phrase'
+  cordelia accept <device ID>
+        After add-device on a device that has the phrase
+        -> wl-copy -- 'cordelia accept <device ID>'
+  cordelia recover
+        If you lost every device. Do not make a new phrase.
+        -> wl-copy -- 'cordelia recover'
+  This device's ID
+        For add-device there
+        -> wl-copy -- cordelia_pk1hzpzd92apwycnw2f0zcdgmfxctg83v4eeqx6d8nt33lncg52hepq7wtvt5
+----
+Full status
+      Opens a terminal that runs cordelia status
+      -> in a terminal: cordelia status
+         and the panel closes

@@ -1,0 +1,68 @@
+icon: mark
+tip:  Cordelia: memory synced
+Everything is in sync
+----
+› Memory syncs for 1 folder (memory)
+----
+› Connected
+› Your devices
+      laptop, and also desktop
+----
+Full status
+      Opens a terminal that runs cordelia status
+
+==== each row, opened and clicked
+Everything is in sync
+----
+› Memory syncs for 1 folder (memory)
+  [x] Sync memory on this device
+        -> cordelia sync off
+  ----
+  [x] ~/work/app
+        Syncs as github.com/example/app
+        ?? Stop the sync of this folder here? | ~/work/app. Its files stay. | >Cancel< Stop the sync
+        -> cordelia sync unmap /home/alex/work/app
+  ----
+  › 3 other folders do not sync
+    ~/work/site
+          Would sync as github.com/example/site
+          ?? Sync this folder here? | ~/work/site, as github.com/example/site. It goes to your other devices that sync that name. | >Cancel< Sync it
+          -> cordelia sync map /home/alex/work/site
+    ----
+    On your other devices
+    github.com/example/notes
+          Put a folder in the command. Run it in a terminal.
+          -> wl-copy -- 'cordelia sync map <folder> github.com/example/notes'
+    ----
+    2 folders here cannot sync
+          Shows why in a terminal
+          -> in a terminal: cordelia sync status
+             and the panel closes
+  ----
+  › Never synced here: 3
+        cordelia sync never changes the list
+    home memory
+    github.com/your-company/*
+    ~/Client Work
+----
+› Connected
+  relay1.example.net:9474
+        Connected for 1h 19m. Has the latest change to your devices
+  relay2.example.net:9474
+        Connected for 1m 35s. Has the latest change to your devices
+› Your devices
+      laptop, and also desktop
+  laptop
+        This device. amber lake quiet stone. Copies its device ID
+        -> wl-copy -- cordelia_pk1thisoneqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+  desktop
+        river maple candle north
+  ----
+  Add a device
+        Copies the command. Put in its device ID and a name, and run it.
+        -> wl-copy -- 'cordelia add-device <device ID> --name <name>'
+----
+Full status
+      Opens a terminal that runs cordelia status
+      -> in a terminal: cordelia status
+         and the panel closes

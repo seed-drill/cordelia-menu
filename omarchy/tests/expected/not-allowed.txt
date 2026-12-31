@@ -1,0 +1,67 @@
+icon: mark
+tip:  Cordelia: memory synced
+A new kind {grey}
+Nothing in it {grey}
+Not an object {grey}
+Two kinds {grey}
+A new word beside a run {grey}
+A new word in the question {grey}
+No question before a map {grey}
+No question before an unmap {grey}
+Runs a mark {grey}
+Runs the display on {grey}
+Runs remove-device {grey}
+Runs one word more {grey}
+Runs one text {grey}
+A folder that is an option {grey}
+A name that is an option {grey}
+A terminal that asks for the phrase {grey}
+A terminal that adds a device {grey}
+A terminal with one word more {grey}
+Opens a file that is no conflict copy {grey}
+Opens one that is in no memory folder {grey}
+Opens one by a way round {grey}
+Opens an address {grey}
+Copies two lines {grey}
+Copies nothing {grey}
+Starts nothing {grey}
+Starts another {grey}
+The panel's own page {grey}
+The panel's own mark {grey}
+----
+[x] Sync memory on this device
+
+==== each row, opened and clicked
+A new kind {grey}
+Nothing in it {grey}
+Not an object {grey}
+Two kinds {grey}
+A new word beside a run {grey}
+A new word in the question {grey}
+No question before a map {grey}
+No question before an unmap {grey}
+Runs a mark {grey}
+Runs the display on {grey}
+Runs remove-device {grey}
+Runs one word more {grey}
+Runs one text {grey}
+A folder that is an option {grey}
+A name that is an option {grey}
+A terminal that asks for the phrase {grey}
+A terminal that adds a device {grey}
+A terminal with one word more {grey}
+Opens a file that is no conflict copy {grey}
+Opens one that is in no memory folder {grey}
+Opens one by a way round {grey}
+Opens an address {grey}
+Copies two lines {grey}
+Copies nothing {grey}
+Starts nothing {grey}
+Starts another {grey}
+The panel's own page {grey}
+The panel's own mark {grey}
+----
+[x] Sync memory on this device
+      -> cordelia sync off
+
+nothing was run for a grey row

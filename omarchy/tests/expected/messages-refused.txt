@@ -1,0 +1,3 @@
+Back to the menu
+----
+The display is off on this device. To turn it on, run cordelia msg display on.

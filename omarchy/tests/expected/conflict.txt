@@ -1,0 +1,65 @@
+icon: red, highlighted
+tip:  Cordelia: memory: 1 conflict
+› Memory: 1 conflict (red) {red}
+----
+› Memory syncs for 2 folders (memory) {red}
+----
+› Connected
+› Your devices
+      desktop, and also laptop
+----
+Full status
+      Opens a terminal that runs cordelia status
+
+==== each row, opened and clicked
+› Memory: 1 conflict (red) {red}
+  decision.conflict-0123abcd.md
+        In github.com/example/tools. Merge it into the file, then delete this copy.
+        -> omarchy-launch-editor /home/alex/.claude/projects/-home-alex-work-tools/memory/decision.conflict-0123abcd.md
+           and the panel closes
+----
+› Memory syncs for 2 folders (memory) {red}
+  Last change: 73d ago
+  [x] Sync memory on this device
+        -> cordelia sync off
+  ----
+  [x] Home memory
+        What Claude remembers outside any project
+        ?? Stop the sync of home memory here? | Its files stay. | >Cancel< Stop the sync
+        -> cordelia sync home off
+  [x] ~/work/tools (red) {red}
+        Syncs as github.com/example/tools
+        ?? Stop the sync of this folder here? | ~/work/tools. Its files stay. | >Cancel< Stop the sync
+        -> cordelia sync unmap /home/alex/work/tools
+  ----
+  › 1 other folder does not sync
+    ~/notes
+          Would sync as notes
+          ?? Sync this folder here? | ~/notes, as notes. It goes to your other devices that sync that name. | >Cancel< Sync it
+          -> cordelia sync map /home/alex/notes notes
+    ----
+    On your other devices
+    lab-notes
+          Put a folder in the command. Run it in a terminal.
+          -> wl-copy -- 'cordelia sync map <folder> lab-notes'
+----
+› Connected
+  relay1.example.net:9474
+        Connected for 1m 01s. Has the latest change to your devices
+› Your devices
+      desktop, and also laptop
+  desktop
+        This device. later super when city. Copies its device ID
+        -> wl-copy -- cordelia_pk1k70a8pkd204xv7vz6t5l69243wmjlt0u8q5z87aqtxvces06wfss3hay95
+  Added since the last change
+  laptop
+        produce equip idle logic. Added from desktop
+  ----
+  Add a device
+        Copies the command. Put in its device ID and a name, and run it.
+        -> wl-copy -- 'cordelia add-device <device ID> --name <name>'
+----
+Full status
+      Opens a terminal that runs cordelia status
+      -> in a terminal: cordelia status
+         and the panel closes

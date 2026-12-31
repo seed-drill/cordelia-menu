@@ -1,0 +1,27 @@
+icon: amber
+tip:  Cordelia does not answer
+Cordelia does not answer (amber) {amber}
+====
+icon: amber
+tip:  Cordelia does not answer
+Cordelia does not answer (amber) {amber}
+====
+icon: amber
+tip:  Cordelia does not answer
+Cordelia does not answer (amber) {amber}
+====
+icon: amber
+tip:  Cordelia does not answer
+Cordelia does not answer (amber) {amber}
+====
+icon: amber
+tip:  Cordelia does not answer
+Cordelia does not answer (amber) {amber}
+====
+icon: amber
+tip:  Cordelia does not answer
+Cordelia does not answer (amber) {amber}
+====
+icon: amber
+tip:  
+The one row
