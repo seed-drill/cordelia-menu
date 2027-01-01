@@ -75,6 +75,9 @@ struct DisplayAnswer {
     var notes: [String] = []
     /// What the command printed where its lines were not read.
     var asItCame: [String] = []
+    /// What the command says of what this device sent, as it came: how many of its messages no
+    /// agent is known to have read. The list of what was sent shows it.
+    var sentSaid: [String] = []
 
     var waiting: Int { messages(in: .waiting).count }
 
@@ -184,7 +187,8 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
         own[i].delivery = delivery[String(own[i].id.prefix(8))] ?? .sent
     }
     answer.messages = own
-    answer.notes += said.filter { $0.place == .own }.map { note($0) }
+    answer.notes += said.filter { $0.place == .own && !$0.ofSent }.map { note($0) }
+    answer.sentSaid = said.filter { $0.place == .own && $0.ofSent }.map { note($0) }
 
     for channel in shared {
         let of = listed.filter { $0.channel == channel.name }
@@ -424,6 +428,7 @@ func dump(_ answer: DisplayAnswer, now: Date, zone: TimeZone = .current) -> Stri
             }
             if let link = c.link { out.append("    link: \(link.text)" + (link.url.map { " -> " + $0 } ?? "   {text only}")) }
         }
+        if box == .sent { out += answer.sentSaid.map { "said under the list: " + plain($0) } }
     }
     out.append("════")
     for note in answer.notes { out.append("note: " + plain(note)) }
