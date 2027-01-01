@@ -143,9 +143,9 @@ private struct Pill: View {
             Text(text)
         }
         .font(sized(10, scale))
-        .foregroundColor(done ? .green : .secondary)
+        .foregroundColor(done ? DONE_COLOR : .secondary)
         .padding(.horizontal, 8).padding(.vertical, 3)
-        .background(Capsule().fill(Color.primary.opacity(0.06)))
+        .background(Capsule().fill(Color.primary.opacity(STATE_GROUND)))
     }
 }
 
@@ -155,7 +155,8 @@ private struct CardView: View {
     /// What the card's button does, where the card has one.
     var onMark: (() -> Void)? = nil
 
-    private var tint: Color { card.whose == .anotherPerson ? .orange : (card.whose == .ownDevice ? .purple : .blue) }
+    /// Cordelia's own colours, and orange for another person's agent (Colours.swift).
+    private var tint: Color { labelColor(card.whose) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -165,7 +166,7 @@ private struct CardView: View {
                 Text(card.whose.rawValue)
                     .font(sized(10, scale)).foregroundColor(tint)
                     .padding(.horizontal, 8).padding(.vertical, 2)
-                    .background(Capsule().fill(tint.opacity(0.15)))
+                    .background(Capsule().fill(tint.opacity(LABEL_GROUND)))
             }
             Text(card.frame).font(sized(10, scale)).foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -221,7 +222,7 @@ private struct CardView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Color(nsColor: .controlBackgroundColor)))
+        .background(RoundedRectangle(cornerRadius: 10).fill(CARD_SHADES.color))
         .overlay(RoundedRectangle(cornerRadius: 10).stroke(card.whose == .anotherPerson ? tint.opacity(0.55) : Color.primary.opacity(0.12)))
     }
 }
@@ -308,6 +309,7 @@ struct MessagesView: View {
             .padding(.horizontal, 16).padding(.vertical, 10)
         }
         .frame(minWidth: 520, minHeight: scrolls ? 360 : 0)
+        .background(WINDOW_SHADES.color)
     }
 }
 
@@ -324,6 +326,9 @@ final class MessagesWindow: NSObject, NSWindowDelegate {
                              styleMask: [.titled, .closable, .miniaturizable, .resizable],
                              backing: .buffered, defer: false)
             w.title = "Cordelia Messages"
+            // The bar with the title has the window's colour, so the colour goes from edge to edge.
+            w.backgroundColor = WINDOW_SHADES.nsColor
+            w.titlebarAppearsTransparent = true
             w.isReleasedWhenClosed = false
             w.contentViewController = NSHostingController(rootView: MessagesView(store: store))
             w.setContentSize(NSSize(width: 600, height: 680))
@@ -344,8 +349,9 @@ final class MessagesWindow: NSObject, NSWindowDelegate {
 }
 
 /// A picture of the whole window for an answer, to look at: every card, with no scrolling.
+/// `dark`: the look to draw it in. nil for the look that this Mac has.
 func writeMessagesWindowImage(_ file: String, answer: DisplayAnswer, now: Date, offersPage: Bool, scale: Double = 1,
-                              box: Box = .waiting, zone: TimeZone = .current) -> Bool {
+                              box: Box = .waiting, zone: TimeZone = .current, dark: Bool? = nil) -> Bool {
     _ = NSApplication.shared
     let store = MessagesStore()
     store.keepsScale = false
@@ -357,11 +363,11 @@ func writeMessagesWindowImage(_ file: String, answer: DisplayAnswer, now: Date, 
     store.now = now
     store.offersPage = offersPage
     store.textOn = answer.displayOn
-    let host = NSHostingView(rootView: MessagesView(store: store, scrolls: false).frame(width: 600)
-        .background(Color(nsColor: .windowBackgroundColor)))
+    let host = NSHostingView(rootView: MessagesView(store: store, scrolls: false).frame(width: 600))
     let size = host.fittingSize
     host.frame = NSRect(origin: .zero, size: size)
     let window = NSWindow(contentRect: host.frame, styleMask: [.titled], backing: .buffered, defer: false)
+    if let dark = dark { window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua) }
     window.contentView = host
     host.layoutSubtreeIfNeeded()
     RunLoop.main.run(until: Date().addingTimeInterval(0.4))
