@@ -1,0 +1,8 @@
+icon: the dot empty, dimmed
+tip:  Cordelia is not set up on this device
+Cordelia is not set up on this device
+      Run cordelia init in a terminal
+
+==== each row, opened and clicked
+Cordelia is not set up on this device
+      Run cordelia init in a terminal

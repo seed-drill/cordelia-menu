@@ -1,0 +1,66 @@
+icon: the dot in the middle, amber
+tip:  Cordelia: memory: the node is another version. Restart it
+Memory: the node is another version. (amber) {amber}
+      Until you restart the node, it takes no change but sync off.
+----
+› Memory syncs for 1 folder (memory)
+----
+› Connected
+› Your devices
+      laptop, and also desktop
+----
+Full status
+      Opens a terminal that runs cordelia status
+
+==== each row, opened and clicked
+Memory: the node is another version. (amber) {amber}
+      Until you restart the node, it takes no change but sync off.
+----
+› Memory syncs for 1 folder (memory)
+  [x] Sync memory on this device
+        -> cordelia sync off
+  ----
+  Home memory
+        Your other devices sync it
+  ✓ ~/work/app
+        Syncs as github.com/example/app
+  ----
+  › 5 other folders do not sync
+    ~/work/site
+          Would sync as github.com/example/site
+    ~/Client Work
+          Would sync as client-work
+    ~/client-work/acme
+          Would sync as github.com/your-company/acme
+    ----
+    On your other devices
+    github.com/example/notes
+          Put a folder in the command. Run it in a terminal.
+          -> wl-copy -- 'cordelia sync map <folder> github.com/example/notes'
+    ----
+    2 folders here cannot sync
+          Shows why in a terminal
+          -> in a terminal: cordelia sync status
+             and the panel closes
+----
+› Connected
+  relay1.example.net:9474
+        Connected for 1h 19m. Has the latest change to your devices
+  relay2.example.net:9474
+        Connected for 1m 35s. Has the latest change to your devices
+› Your devices
+      laptop, and also desktop
+  laptop
+        This device. amber lake quiet stone. Copies its device ID
+        -> wl-copy -- cordelia_pk1thisoneqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+  desktop
+        river maple candle north
+  ----
+  Add a device
+        Copies the command. Put in its device ID and a name, and run it.
+        -> wl-copy -- 'cordelia add-device <device ID> --name <name>'
+----
+Full status
+      Opens a terminal that runs cordelia status
+      -> in a terminal: cordelia status
+         and the panel closes

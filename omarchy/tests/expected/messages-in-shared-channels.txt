@@ -1,0 +1,66 @@
+icon: the dot in the middle, mint
+tip:  Cordelia: memory synced. 6 messages wait for you
+Everything is in sync
+6 messages wait for you (messages)
+----
+› Memory syncs for 3 folders (memory)
+----
+Shared channels
+design-notes (channel)
+reading-group (channel)
+----
+› Connected
+› Your devices
+      laptop, and also desktop
+----
+Full status
+      Opens a terminal that runs cordelia status
+
+==== each row, opened and clicked
+Everything is in sync
+6 messages wait for you (messages)
+      -> in a terminal: cordelia msg log
+         and the panel closes
+----
+› Memory syncs for 3 folders (memory)
+  Last change: 73d ago
+  [x] Sync memory on this device
+        -> cordelia sync off
+  ----
+  [x] Home memory
+        What Claude remembers outside any project
+        ?? Stop the sync of home memory here? | Its files stay. | >Cancel< Stop the sync
+        -> cordelia sync home off
+  [x] ~/code/cn
+        Syncs as github.com/example/tools
+        ?? Stop the sync of this folder here? | ~/code/cn. Its files stay. | >Cancel< Stop the sync
+        -> cordelia sync unmap /home/alex/code/cn
+  [x] ~/Documents/lab
+        Syncs as lab-notes
+        ?? Stop the sync of this folder here? | ~/Documents/lab. Its files stay. | >Cancel< Stop the sync
+        -> cordelia sync unmap /home/alex/Documents/lab
+----
+Shared channels
+design-notes (channel)
+reading-group (channel)
+----
+› Connected
+  relay1.example.net:9474
+        Connected for 42s. Has the latest change to your devices
+› Your devices
+      laptop, and also desktop
+  desktop
+        later super when city
+  Added since the last change
+  laptop
+        This device. produce equip idle logic. Added from desktop. Copies its device ID
+        -> wl-copy -- cordelia_pk1cjq8d7eejumugt6ujve4sxs774wswt848df8q2t0fegghr0646zs0znwtm
+  ----
+  Add a device
+        Copies the command. Put in its device ID and a name, and run it.
+        -> wl-copy -- 'cordelia add-device <device ID> --name <name>'
+----
+Full status
+      Opens a terminal that runs cordelia status
+      -> in a terminal: cordelia status
+         and the panel closes

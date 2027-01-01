@@ -1,0 +1,18 @@
+down: Memory syncs for 1 folder
+down: Connected
+up: Memory syncs for 1 folder
+up: Memory syncs for 1 folder
+forward: Memory syncs for 1 folder (open)
+forward: Memory syncs for 1 folder (open)
+down: Sync memory on this device
+down: Home memory
+return: Home memory
+  asks: Sync home memory here?
+down: ~/work/app
+down: 5 other folders do not sync
+forward: 5 other folders do not sync (open)
+down: ~/work/site
+back: 5 other folders do not sync
+back: Memory syncs for 1 folder
+down: Connected
+escape: the panel closes

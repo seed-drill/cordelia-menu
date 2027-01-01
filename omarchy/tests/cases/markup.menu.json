@@ -1,0 +1,4 @@
+{ "schema": 1, "icon": "red", "tip": "Cordelia: <b>memory</b> & <img src='https://example.com/a.png'>", "rows": [
+  { "title": "<b>bold</b> & <img src='https://example.com/a.png'>", "detail": "<a href='https://example.com'>a link</a> **stars** `ticks`", "level": "red" },
+  { "title": "<h1>$(id)</h1>; rm -r '~'", "do": { "run": ["sync", "unmap", "/home/alex/$(id); rm -r '~' <b>"], "ask": { "question": "<b>Stop</b> the sync?", "detail": "<i>/home/alex/$(id)</i>", "yes": "<u>Stop</u>" } } }
+] }

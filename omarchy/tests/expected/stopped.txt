@@ -1,0 +1,21 @@
+icon: the dot empty, dimmed
+tip:  Cordelia: memory: node stopped
+Memory: node stopped
+----
+Start Cordelia
+      It keeps memory the same on all your devices
+----
+Full status
+      Opens a terminal that runs cordelia status
+
+==== each row, opened and clicked
+Memory: node stopped
+----
+Start Cordelia
+      It keeps memory the same on all your devices
+      -> systemctl --user start cordelia
+----
+Full status
+      Opens a terminal that runs cordelia status
+      -> in a terminal: cordelia status
+         and the panel closes

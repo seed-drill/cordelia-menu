@@ -1,0 +1,22 @@
+icon: the dot in the middle, amber
+tip:  Cordelia: something new
+A field that is not known
+      It is passed over
+A level that is not known
+The icon of the bar on a row
+What the panel's own rows have
+----
+› One
+Opens nothing
+
+==== each row, opened and clicked
+A field that is not known
+      It is passed over
+A level that is not known
+The icon of the bar on a row
+What the panel's own rows have
+----
+› One
+  › Two
+    Three
+Opens nothing

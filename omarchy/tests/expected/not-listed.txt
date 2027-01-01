@@ -1,0 +1,49 @@
+icon: the dot in the middle, red
+tip:  Cordelia: memory sync stopped: this device is not in the last change to your devices
+Memory sync stopped: this device is not in the last change to your devices (red) {red}
+Memory: (eye drill top immense) "desktop" was added. (amber) {amber}
+      If you did not add it, remove it. If you did, run cordelia devices --clear.
+----
+› Memory does not sync on this device (memory)
+----
+› Connected
+› Your devices (red) {red}
+      tablet, and also laptop and desktop
+----
+Full status
+      Opens a terminal that runs cordelia status
+
+==== each row, opened and clicked
+Memory sync stopped: this device is not in the last change to your devices (red) {red}
+Memory: (eye drill top immense) "desktop" was added. (amber) {amber}
+      If you did not add it, remove it. If you did, run cordelia devices --clear.
+----
+› Memory does not sync on this device (memory)
+  [ ] Sync memory on this device
+        -> cordelia sync claude
+----
+› Connected
+  relay1.example.net:9474
+        Connected for 18s
+› Your devices (red) {red}
+      tablet, and also laptop and desktop
+  This device is not in a change made on (quit argue arrow opera) "laptop": if it is yours, add it again from a device that is (red) {red}
+  laptop
+        quit argue arrow opera
+  Added since the last change
+  desktop
+        eye drill top immense. Added from laptop
+  tablet
+        This device. various tobacco inch hazard. Added from desktop. Copies its device ID
+        -> wl-copy -- cordelia_pk1hcekk7v9gqfe33hd39rt0tjeethxu86q5z3te2txxk24rcmwhenqvp3aka
+  ----
+  New device: (eye drill top immense) "desktop", added from (quit argue arrow opera) "laptop" (amber) {amber}
+  This device was added from (eye drill top immense) "desktop" (amber) {amber}
+  Clear these notices
+        Copies the command. Run it in a terminal.
+        -> wl-copy -- 'cordelia devices --clear'
+----
+Full status
+      Opens a terminal that runs cordelia status
+      -> in a terminal: cordelia status
+         and the panel closes

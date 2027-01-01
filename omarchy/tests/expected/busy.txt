@@ -1,0 +1,16 @@
+icon: the dot on the ring, mint, going round
+tip:  Cordelia: memory: the node is busy
+The node is busy
+      What it did not say in time is not shown here.
+----
+Full status
+      Opens a terminal that runs cordelia status
+
+==== each row, opened and clicked
+The node is busy
+      What it did not say in time is not shown here.
+----
+Full status
+      Opens a terminal that runs cordelia status
+      -> in a terminal: cordelia status
+         and the panel closes

@@ -1,0 +1,15 @@
+Synced.
+Everything is in sync
+⌄ Memory syncs for 2 folders (memory)
+  [x] Sync memory on this device
+  [ ] Home memory
+        Your other devices sync it
+  [x] ~/work/app
+        Syncs as github.com/example/app
+  ⌄ 4 other folders do not sync
+› Connected
+› Your devices
+      laptop, and also desktop
+Full status
+      Opens a terminal that runs cordelia status
+the cursor: ~/work/site

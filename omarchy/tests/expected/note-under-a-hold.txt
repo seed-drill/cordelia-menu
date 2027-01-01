@@ -1,0 +1,80 @@
+icon: the dot in the middle, amber
+tip:  Cordelia: your agents wait for you to read their messages. Run cordelia msg log
+Your agents wait for you to read their messages. (amber) {amber}
+      Run cordelia msg log.
+Shared: "example/plans" waits for the person who made it.
+      They must reset it after the update. If they left it, run cordelia shared reset example/plans
+----
+› Memory syncs for 1 folder (memory)
+----
+› Connected
+› Your devices
+      laptop, and also desktop
+----
+Full status
+      Opens a terminal that runs cordelia status
+
+==== each row, opened and clicked
+Your agents wait for you to read their messages. (amber) {amber}
+      Run cordelia msg log.
+Shared: "example/plans" waits for the person who made it.
+      They must reset it after the update. If they left it, run cordelia shared reset example/plans
+----
+› Memory syncs for 1 folder (memory)
+  [x] Sync memory on this device
+        -> cordelia sync off
+  ----
+  [ ] Home memory
+        Your other devices sync it
+        ?? Sync home memory here? | What Claude remembers outside any project. It goes to your other devices that sync it. | >Cancel< Sync it
+        -> cordelia sync home on
+  [x] ~/work/app
+        Syncs as github.com/example/app
+        ?? Stop the sync of this folder here? | ~/work/app. Its files stay. | >Cancel< Stop the sync
+        -> cordelia sync unmap /home/alex/work/app
+  ----
+  › 5 other folders do not sync
+    ~/work/site
+          Would sync as github.com/example/site
+          ?? Sync this folder here? | ~/work/site, as github.com/example/site. It goes to your other devices that sync that name. | >Cancel< Sync it
+          -> cordelia sync map /home/alex/work/site
+    ~/Client Work
+          Would sync as client-work
+          ?? Sync this folder here? | ~/Client Work, as client-work. It goes to your other devices that sync that name. | >Cancel< Sync it
+          -> cordelia sync map '/home/alex/Client Work' client-work
+    ~/client-work/acme
+          Would sync as github.com/your-company/acme
+          ?? Sync this folder here? | ~/client-work/acme, as github.com/your-company/acme. It goes to your other devices that sync that name. | >Cancel< Sync it
+          -> cordelia sync map /home/alex/client-work/acme
+    ----
+    On your other devices
+    github.com/example/notes
+          Put a folder in the command. Run it in a terminal.
+          -> wl-copy -- 'cordelia sync map <folder> github.com/example/notes'
+    ----
+    2 folders here cannot sync
+          Shows why in a terminal
+          -> in a terminal: cordelia sync status
+             and the panel closes
+----
+› Connected
+  relay1.example.net:9474
+        Connected for 1h 19m. Has the latest change to your devices
+  relay2.example.net:9474
+        Connected for 1m 35s. Has the latest change to your devices
+› Your devices
+      laptop, and also desktop
+  laptop
+        This device. amber lake quiet stone. Copies its device ID
+        -> wl-copy -- cordelia_pk1thisoneqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+  desktop
+        river maple candle north
+  ----
+  Add a device
+        Copies the command. Put in its device ID and a name, and run it.
+        -> wl-copy -- 'cordelia add-device <device ID> --name <name>'
+----
+Full status
+      Opens a terminal that runs cordelia status
+      -> in a terminal: cordelia status
+         and the panel closes

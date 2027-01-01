@@ -1,0 +1,19 @@
+This folder is on the never-sync list.
+Take it off first. (red) {red}
+----
+Everything is in sync
+----
+==== closed and opened again
+Everything is in sync
+----
+› Memory syncs for 1 folder (memory)
+----
+Done: sync off
+----
+Everything is in sync
+----
+==== closed and opened again
+Everything is in sync
+----
+› Memory syncs for 1 folder (memory)
+----
