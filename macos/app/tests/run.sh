@@ -75,6 +75,8 @@ check limits "$("$BIN" --dump-limits)"
 # The keys that the windows take, such as Command-W for Close: the menus that the app is given,
 # read back. No key is pressed.
 check keys "$("$BIN" --dump-keys)"
+# The colours of the Messages window, for a dark look and a light one, and how each label reads.
+check colours "$("$BIN" --dump-colours)"
 # The window of release notes, for a saved answer of GitHub's list of releases, written by hand with
 # made-up releases: fixtures/<name>.releases.json. The dump asks GitHub nothing. Once with a version
 # that is among them, and once with one that is not.
