@@ -20,8 +20,10 @@ final class MessagesStore: ObservableObject {
     @Published var now = Date()
     /// The settings also offer the Markdown page.
     @Published var offersPage = false
-    /// The list that shows: what waits, or what was sent.
+    /// The list that shows: what waits, what was sent, or what was read.
     @Published var box: Box = .waiting
+    /// Ask Cordelia's display for what the person has read: when that list is opened.
+    var askRead: () -> Void = {}
     /// The time zone of the cards' dates. The person's own, but for a picture made for a test.
     var zone: TimeZone = .current
     /// How many times its usual size the text of the cards is: the person's
@@ -84,6 +86,18 @@ final class MessagesStore: ObservableObject {
     /// The ask `ask` is still the one the window waits for.
     func waits(for ask: Int) -> Bool { open && ask == asks }
 
+    /// The number of the answer that shows, for an ask of what was read. nil for a closed window.
+    func showing() -> Int? { open ? asks : nil }
+
+    /// Takes what the person has read, for the answer that shows. It is let go where the window
+    /// closed or asked again meanwhile.
+    @discardableResult
+    func takeRead(_ read: [DisplayMessage], of ask: Int) -> Bool {
+        guard open, ask == asks, !loading else { return false }
+        answer.read = read
+        return true
+    }
+
     /// Takes the answer of the ask `ask`. It is let go, and false is returned,
     /// where the window closed or another ask began meanwhile.
     @discardableResult
@@ -96,6 +110,8 @@ final class MessagesStore: ObservableObject {
         refusedMark = nil
         answer = made
         loading = false
+        // A list that the new answer does not have gives way to the first.
+        if !boxes(made).contains(box) { box = .waiting }
         return true
     }
 }
@@ -163,7 +179,7 @@ private struct CardView: View {
                     Pill(text: delivery.rawValue, done: delivery == .sent, scale: scale, symbol: "paperplane")
                 }
                 if let agents = card.agents { Pill(text: agents, done: agents != "Agents: not read", scale: scale) }
-                if let you = card.you { Pill(text: you, done: false, scale: scale) }
+                if let you = card.you { Pill(text: you, done: you == "You: read", scale: scale) }
             }
             if let receipt = card.receipt {
                 Text(receipt).font(sized(10, scale)).foregroundColor(.secondary)
@@ -220,17 +236,23 @@ struct MessagesView: View {
         let listed = store.answer.messages(in: store.box)
         return VStack(alignment: .leading, spacing: 12) {
             Picker("", selection: $store.box) {
-                ForEach(Box.allCases, id: \.self) { box in
-                    Text("\(box.rawValue) (\(store.answer.messages(in: box).count))").tag(box)
+                ForEach(boxes(store.answer), id: \.self) { box in
+                    // What was read has no count until it was asked for.
+                    Text(box == .read && store.answer.read == nil ? box.rawValue
+                         : "\(box.rawValue) (\(store.answer.messages(in: box).count))").tag(box)
                 }
             }
             .pickerStyle(.segmented).labelsHidden()
+            .onChange(of: store.box) { box in
+                if box == .read && store.answer.read == nil { store.askRead() }
+            }
             ForEach(Array(listed.enumerated()), id: \.offset) { _, message in
                 CardView(card: card(message, now: store.now, zone: store.zone), scale: store.scale,
                          onMark: { store.mark(message) })
             }
             if listed.isEmpty && !store.loading {
-                Text(emptySaid(store.box, store.answer)).font(sized(12, store.scale)).foregroundColor(.secondary)
+                Text(store.box == .read && store.answer.read == nil ? "Asking Cordelia…" : emptySaid(store.box, store.answer))
+                    .font(sized(12, store.scale)).foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .center).padding(.vertical, 28)
             }

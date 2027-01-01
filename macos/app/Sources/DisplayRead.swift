@@ -10,6 +10,10 @@
 //   a shared channel too, with its text. It marks nothing.
 // - `cordelia msg mark <value>` marks one message as read by the person. The
 //   value is the `mark` that the read gave with that message, whole.
+// - `cordelia msg log --read --json` gives the messages that the person has
+//   read and that this device still holds, with their text, and only those.
+//   The window runs it when the person opens the list of what they have read,
+//   and not before: most of the time a person wants what is new.
 //
 // The window asks the node nothing itself: the commands do. So the switch is
 // Cordelia's own, it is the node that refuses while the display is off, and
@@ -30,6 +34,8 @@ let DISPLAY_SCHEMA = 1
 /// What the window runs for the read, and to turn the display off. Turning it on is the person's,
 /// at a terminal.
 let DISPLAY_READ = ["msg", "log", "--json"]
+/// The same for what the person has read, and only that.
+let DISPLAY_READ_ALSO = ["msg", "log", "--read", "--json"]
 let DISPLAY_ON = ["msg", "display", "on"]
 let DISPLAY_OFF = ["msg", "display", "off"]
 
@@ -70,6 +76,25 @@ struct ShownChannel {
     var messages: [ShownMessage] = []
 }
 
+/// One message between the person's own agents, as the read gives it. The window takes these
+/// from the read only for what the person has read: what waits, it reads from the log's lines.
+struct ShownOwn {
+    var id = ""
+    var from = ""
+    /// "" for every agent.
+    var to = ""
+    /// The sending device's label. "" for this device.
+    var device = ""
+    var agoSecs = 0
+    var at: Date? = nil
+    var asks = false
+    var link = ""
+    /// nil where the read gives no text: a message that is kept back, or that a removed device wrote.
+    var body: String? = nil
+    /// Where an agent read it: "here", or a device's label.
+    var readBy: [String] = []
+}
+
 /// The read, as far as the window uses it.
 struct DisplayRead {
     /// The shared channels that this device holds, each with the messages that no person has
@@ -77,6 +102,8 @@ struct DisplayRead {
     var channels: [ShownChannel] = []
     /// The value that marks a message between the person's own agents, by the message's ID.
     var ownMarks: [String: String] = [:]
+    /// The messages between the person's own agents, in the order that the read has them.
+    var own: [ShownOwn] = []
     /// The read is of a later form than this menu knows. It then holds nothing else.
     var tooNew = false
 }
@@ -120,8 +147,19 @@ func parseDisplayRead(_ data: Data) -> DisplayRead? {
     let own = top["own"] as? [String: Any] ?? [:]
     for case let thread as [String: Any] in own["threads"] as? [Any] ?? [] {
         for case let message as [String: Any] in thread["messages"] as? [Any] ?? [] {
-            guard let id = message["id"] as? String, let mark = message["mark"] as? String, isMarkValue(mark) else { continue }
-            read.ownMarks[id] = mark
+            guard let id = message["id"] as? String else { continue }
+            if let mark = message["mark"] as? String, isMarkValue(mark) { read.ownMarks[id] = mark }
+            var m = ShownOwn(id: id)
+            m.from = message["from"] as? String ?? ""
+            m.to = message["to"] as? String ?? ""
+            m.device = (message["device"] as? [String: Any])?["label"] as? String ?? ""
+            m.agoSecs = max(0, Int(number(message["ago_secs"]) ?? 0))
+            m.at = (message["at"] as? String).flatMap { stamps.date(from: $0) }
+            m.asks = truth(message["asks"])
+            m.link = message["link"] as? String ?? ""
+            m.body = message["body"] as? String
+            m.readBy = (message["read_on"] as? [Any] ?? []).compactMap { $0 as? String } + (truth(message["read_here"]) ? ["here"] : [])
+            read.own.append(m)
         }
     }
     return read
@@ -144,6 +182,7 @@ func dumpDisplayCommands() -> String {
     let message = String(repeating: "3", count: 32)
     let channel = String(repeating: "e7", count: 32)
     return ["the read: " + said(DISPLAY_READ),
+            "the read of what the person has read: " + said(DISPLAY_READ_ALSO),
             "a mark, of a message between your own agents: " + said(displayMark(message)),
             "a mark, of a shared channel's message: " + said(displayMark(channel + "/" + message)),
             "a mark, with a value that is cut: " + said(displayMark("3333")),

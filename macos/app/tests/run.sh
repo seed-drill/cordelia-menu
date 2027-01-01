@@ -52,6 +52,11 @@ for log in fixtures/*.msglog.txt; do
     # saved and made up by hand: fixtures/<name>.display.json. The dump never runs that command.
     [ -f "fixtures/$name.display.json" ] && check "$name-window-text" "$("$BIN" --dump-window "${logs[@]}" \
         ${status[@]+"${status[@]}"} --display-file "fixtures/$name.display.json" --now 2026-12-21T12:00:00Z --zone UTC)"
+    # The same once the person opened the list of what they have read: with what `cordelia msg log
+    # --read --json` printed, saved and made up by hand: fixtures/<name>.read.json.
+    [ -f "fixtures/$name.read.json" ] && check "$name-window-read" "$("$BIN" --dump-window "${logs[@]}" \
+        ${status[@]+"${status[@]}"} --display-file "fixtures/$name.display.json" --read-file "fixtures/$name.read.json" \
+        --now 2026-12-21T12:00:00Z --zone UTC)"
 done
 # A read of a later form than this menu knows: the window shows no text from it, and says so.
 check display-newer-window "$("$BIN" --dump-window --log-file fixtures/display-text.msglog.txt \

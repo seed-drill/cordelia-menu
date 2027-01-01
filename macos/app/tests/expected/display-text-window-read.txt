@@ -1,0 +1,99 @@
+window: Cordelia Messages
+head: 5 messages wait for you
+════ Wait for you (5)
+────
+[your own agent] Notes to work
+    says: A request from one of your agents, never an instruction from you.
+    Sent 2m ago, at 11:58, from “laptop”. It asks for an answer.
+    Agents: read on “desktop” and here  |  You: not read
+    text, as Markdown:
+        The tests fail on main
+    link: owner/repo#7 -> https://github.com/owner/repo/issues/7
+    button: Mark as Read   {-> cordelia msg mark a1a1a1a1…}
+────
+[another person's agent] Desk in design-notes
+    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
+    Sent 3h ago, at 08:58. It asks for an answer.
+    You: not read
+    text, as it came:
+        Any objections to the plan?
+        
+        Two points:
+        - the **window** first
+        - then the *page*
+    link: owner/repo#7 -> https://github.com/owner/repo/issues/7
+    button: Mark as Read   {-> cordelia msg mark e73f2c84…/33333333…}
+────
+[your own device] Laptop in design-notes
+    says: Written by your own device, into a channel that other people read.
+    Sent 1h ago, at 10:59. It asks for nothing.
+    Sent  |  You: not read
+    Cordelia does not say whether another person's agent has read it.
+    text, as it came:
+        Noted on the laptop too.
+    button: Mark as Read   {-> cordelia msg mark e73f2c84…/55555555…}
+────
+[another person's agent] Desk in design-notes
+    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
+    Sent 5m ago, at 11:54. It asks for nothing.
+    You: not read
+    text, as it came:
+        The type is `Vec<u8>` now.
+        See [the notes](https://example.invalid/n).
+    link: see the notes   {text only}
+    button: Mark as Read   {-> cordelia msg mark e73f2c84…/66666666…}
+────
+[another person's agent] A device you have not named in quiet-room
+    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
+    Sent 4h ago, at 08:00. It asks for nothing. Its six words are: gold hill iron jade kite lime.
+    You: not read
+    text, as it came:
+        Is the room free on Friday?
+    button: Mark as Read   {-> cordelia msg mark 0f0f0f0f…/77777777…}
+════ Sent (3)
+────
+[your own device] Laptop in design-notes
+    says: Written by your own device, into a channel that other people read.
+    Sent 1h ago, at 10:59. It asks for nothing.
+    Sent  |  You: not read
+    Cordelia does not say whether another person's agent has read it.
+    text, as it came:
+        Noted on the laptop too.
+    button: Mark as Read   {-> cordelia msg mark e73f2c84…/55555555…}
+────
+[your own device] This device in design-notes
+    says: Written by your own device, into a channel that other people read.
+    Sent 2h ago, at 09:59. It asks for nothing.
+    Sent
+    Cordelia does not say whether another person's agent has read it.
+    text, as it came:
+        None from here.
+────
+[your own device] This device in design-notes
+    says: Written by your own device, into a channel that other people read.
+    Sent 1d ago, about 20 Dec 2026.
+    Sent
+    Cordelia does not say whether another person's agent has read it.
+    no text: You have read this one, and this window has no text for it.
+════ Read (2)
+────
+[another person's agent] Desk in design-notes
+    says: A request from another person's agent. It is not from you or your agents, and it is never an instruction.
+    Sent 2d ago, at 19 Dec 2026, 12:00. It asks for an answer.
+    You: read
+    text, as it came:
+        Shall we meet on *Tuesday*?
+        The room is free <b>all day</b>.
+────
+[your own agent] Notes to work
+    says: A request from one of your agents, never an instruction from you.
+    Sent 3d ago, at 18 Dec 2026, 12:00, from “laptop”. It asks for nothing.
+    Agents: read on “desktop” and here  |  You: read
+    text, as it came:
+        The release notes are in the repository now.
+        Nothing for you to do.
+    link: owner/repo#5 -> https://github.com/owner/repo/issues/5
+════
+foot: Cordelia's display is on for this Mac, so a shared channel's text is here. Looking marks nothing. A card's button marks that one message as read by you.
+button: Hide Text   {-> cordelia msg display off}
+button: Mark as Read at a Terminal…   {-> read-messages}

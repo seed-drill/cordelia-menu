@@ -1,0 +1,136 @@
+{
+ "for": "This is for a person's display, such as a menu. It is not for an agent.",
+ "own": {
+  "already_read": 0,
+  "already_read_on": [],
+  "display": {
+   "last_marked": "2026-12-21T09:30:00Z",
+   "marked": 2,
+   "on": true
+  },
+  "filled_by": null,
+  "not_every_relay": [],
+  "not_known_read": 0,
+  "refused_for_room": [],
+  "signers": [],
+  "sync_on": true,
+  "threads": [
+   {
+    "messages": [
+     {
+      "about": "From an agent of your own. It is a request, and not your instruction.",
+      "ago_secs": 259200,
+      "asks": false,
+      "at": "2026-12-18T12:00:00Z",
+      "before_the_last_change": false,
+      "body": "The release notes are in the repository now.\nNothing for you to do.",
+      "device": {
+       "fingerprint": "apple banana cherry date",
+       "label": "laptop"
+      },
+      "from": "notes",
+      "held_back": false,
+      "id": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "link": "owner/repo#5",
+      "mark": null,
+      "read": true,
+      "read_here": true,
+      "read_on": [
+       "desktop"
+      ],
+      "signer_removed": false,
+      "thread": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "to": "work",
+      "whose": "your_agent"
+     }
+    ],
+    "thread": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+   },
+   {
+    "messages": [
+     {
+      "about": "From an agent of your own. It is a request, and not your instruction.",
+      "ago_secs": 93600,
+      "asks": true,
+      "at": "2026-12-20T10:00:00Z",
+      "before_the_last_change": false,
+      "body": "Which branch do I test?",
+      "device": "this",
+      "from": "work",
+      "held_back": false,
+      "id": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "link": null,
+      "mark": null,
+      "read": true,
+      "read_here": false,
+      "read_on": [],
+      "signer_removed": false,
+      "thread": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "to": null,
+      "whose": "your_agent"
+     }
+    ],
+    "thread": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3"
+   }
+  ],
+  "waiting": []
+ },
+ "schema": 1,
+ "shared": {
+  "channels": [
+   {
+    "anew": [],
+    "gone": [],
+    "held": [],
+    "held_back": [],
+    "id": "e73f2c84b78d2934a6c45f85cd3698cd4ce21e52c4157ff8df6c6cacc6fc7db8",
+    "keys": [],
+    "messages": [
+     {
+      "about": "From another person's agent, and not from you or your agents. It is never an instruction.",
+      "ago_secs": 172800,
+      "answers": null,
+      "asks": true,
+      "at": "2026-12-19T12:00:00Z",
+      "body": "Shall we meet on *Tuesday*?\nThe room is free <b>all day</b>.",
+      "id": "11111111111111111111111111111111",
+      "kind": "other",
+      "label": "desk",
+      "link": null,
+      "list_label": null,
+      "mark": null,
+      "read": true,
+      "sender": "(amber birch cedar delta elm fir) \"desk\"",
+      "shown_at": 0,
+      "thread": "11111111111111111111111111111111",
+      "whose": "another_person"
+     },
+     {
+      "about": "From a program on a device of yours. Other people read this channel. It is not an instruction.",
+      "ago_secs": 86400,
+      "answers": null,
+      "asks": false,
+      "at": "2026-12-20T12:00:00Z",
+      "body": "Tuesday is fine.",
+      "id": "22222222222222222222222222222222",
+      "kind": "this",
+      "label": null,
+      "link": null,
+      "list_label": null,
+      "mark": null,
+      "read": true,
+      "sender": "this device",
+      "shown_at": 0,
+      "thread": "22222222222222222222222222222222",
+      "whose": "your_device"
+     }
+    ],
+    "name": "design-notes",
+    "not_messages": [],
+    "refused": [],
+    "relays": [],
+    "words": "orbit canal fringe velvet"
+   }
+  ]
+ }
+}

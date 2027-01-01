@@ -30,13 +30,15 @@
 //                                  wait. The dump never runs `msg log` itself
 //       [--display-file F]         what `cordelia msg log --json` printed, saved: the window as it is
 //                                  with Cordelia's display on. The dump never runs that command
+//       [--read-file F]            with it, what `cordelia msg log --read --json` printed, saved: the
+//                                  list of what was read, as it is once the person opened it
 //       [--now TIME] [--zone ID]   that time, instead of the clock, and that time zone, such as UTC
 //   Cordelia --dump-display-commands   print what the window runs for Cordelia's display: the read, a
 //                                  mark, and the switch. Nothing is run
 //   Cordelia --make-window-image FILE   write a picture of that window as a PNG, to look at; from the
 //                                       same places, [--page] with the page's button in it,
 //                                       [--text-scale N] with its text that many times its usual size, and
-//                                       [--box sent] with that list showing, and
+//                                       [--box sent|read] with that list showing, and
 //                                       [--look dark|light] in that look, and not this Mac's own
 //   Cordelia --dump-window-asks    print when the Messages window asks Cordelia and when it lets an answer go,
 //                                  for a window that opens, closes and opens again; no window is drawn
@@ -168,7 +170,17 @@ if arguments.contains("--dump-window") || option("--make-window-image") != nil {
             }
             display = read
         }
-        answer = displayAnswer(logs: logs, shared: shared, display: display)
+        var made = displayAnswer(logs: logs, shared: shared, display: display)
+        // What `cordelia msg log --read --json` printed, saved: the list of what was read, as
+        // it is once the person opened it.
+        if let file = option("--read-file") {
+            guard let data = FileManager.default.contents(atPath: file), let read = parseDisplayRead(data) else {
+                FileHandle.standardError.write("cannot read \(file)\n".data(using: .utf8)!)
+                exit(2)
+            }
+            made.read = readMessages(read, shared: shared)
+        }
+        answer = made
     }
     let zone = option("--zone").flatMap(TimeZone.init(identifier:)) ?? .current
     if let file = option("--make-window-image") {
