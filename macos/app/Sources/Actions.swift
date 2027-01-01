@@ -288,6 +288,8 @@ final class Actions {
                            file: "cordelia-messages.command")
             }
             window.store.page = { [weak self] in self?.openMessagesPage() }
+            window.store.toggleText = { [weak self] in self?.toggleDisplay() }
+            window.store.mark = { [weak self] message in self?.markFromWindow(message) }
             window.show()
             loadMessages(sample: window.store.sample)
 
@@ -330,13 +332,13 @@ final class Actions {
 
 extension Actions {
     /// The folders that sync, each once, and the shared channels where messages wait.
-    private func foldersAndChannels(_ cli: CLI) -> (folders: [String], shared: [ChannelWaiting]) {
+    private func foldersAndChannels(_ cli: CLI) -> (folders: [String], shared: [ChannelWaiting], displayOn: Bool) {
         let model = Model(status: cli.status(), home: NSHomeDirectory())
         var folders: [String] = []
         for mapping in model.mappings where !mapping.folder.isEmpty && !folders.contains(mapping.folder) {
             folders.append(mapping.folder)
         }
-        return (folders, model.sharedChannels)
+        return (folders, model.sharedChannels, model.displayOn)
     }
 
     /// Fills the window: with the sample, or with what the node says.
@@ -377,14 +379,74 @@ extension Actions {
                 guard stillWaits() else { return logAction("  window: closed while it asked, so the answer was let go") }
                 logs.append(cli.run(["msg", "log"], timeout: 15, cwd: folder))
             }
-            let made = displayAnswer(logs: logs, shared: asked.shared)
+            // With Cordelia's display on, its read gives the text of shared channels, and the
+            // value that marks each message. It marks nothing. While the display is off, the
+            // command is not run: the node would refuse it.
+            var display: DisplayRead? = nil
+            var refused: String? = nil
+            if asked.displayOn {
+                guard stillWaits() else { return logAction("  window: closed while it asked, so the answer was let go") }
+                let read = cli.run(DISPLAY_READ, timeout: 20)
+                display = read.code == 0 ? parseDisplayRead(Data(read.out.utf8)) : nil
+                if display == nil {
+                    refused = (read.err.isEmpty ? read.out : read.err).split(separator: "\n").last.map(String.init)
+                        ?? "The command gave no answer."
+                }
+            }
+            var made = displayAnswer(logs: logs, shared: asked.shared, display: display)
+            if let refused = refused { made.notes.append("Cordelia's display is on, and its read did not come. Cordelia said: " + refused) }
             DispatchQueue.main.async {
                 guard store.take(made, of: ask) else {
                     return logAction("  window: closed while it asked, so the answer was let go")
                 }
+                store.textOn = asked.displayOn
                 logAction("  window: \(made.messages.count) message(s), \(made.messages.filter { $0.body != nil }.count) with text, "
                           + "from \(asked.folders.count) folder(s)"
                           + (made.asItCame.isEmpty ? "" : "; \(made.asItCame.count) answer(s) shown as they came"))
+            }
+        }
+    }
+
+    /// The window's button for Cordelia's display (DisplayRead.swift). Turning it on is the
+    /// person's, at a terminal, where the command says what it opens and asks for a yes: the
+    /// window opens that terminal, and the person comes back to the window as it ends. Turning
+    /// it off needs no terminal, and asks nothing.
+    fileprivate func toggleDisplay() {
+        let cli = CLI(command: config().command)
+        if MessagesWindow.shared.store.textOn {
+            logAction("display off, from the window")
+            work.async {
+                let done = cli.run(DISPLAY_OFF, timeout: 20)
+                DispatchQueue.main.async {
+                    if done.code != 0 { Notifier.post("Cordelia did not turn the display off") }
+                    self.changed()
+                    self.loadMessages(sample: false)
+                }
+            }
+        } else {
+            logAction("display on at a terminal, from the window")
+            openScript(terminalScript(command: config().command, args: DISPLAY_ON,
+                                      back: (app: Bundle.main.bundlePath, pid: ProcessInfo.processInfo.processIdentifier)),
+                       file: "cordelia-display.command")
+        }
+    }
+
+    /// A card's button: marks that one message as read by the person, with the value that the
+    /// display's read gave with it, and asks again. What Cordelia says where it refuses is kept
+    /// for the next answer, which shows it only where the message is still listed.
+    fileprivate func markFromWindow(_ message: DisplayMessage) {
+        guard let value = message.mark, let args = displayMark(value) else { return }
+        logAction("mark one message as read, from the window")
+        let cli = CLI(command: config().command)
+        work.async {
+            let done = cli.run(args, timeout: 20)
+            DispatchQueue.main.async {
+                let store = MessagesWindow.shared.store
+                store.refusedMark = done.code == 0 ? nil
+                    : (message.id, (done.err.isEmpty ? done.out : done.err).split(separator: "\n").last.map(String.init) ?? "nothing")
+                logAction(done.code == 0 ? "  marked" : "  not marked")
+                self.changed()
+                self.loadMessages(sample: false)
             }
         }
     }

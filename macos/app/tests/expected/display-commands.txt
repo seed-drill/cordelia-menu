@@ -1,0 +1,7 @@
+the read: cordelia msg log --json
+a mark, of a message between your own agents: cordelia msg mark 33333333333333333333333333333333
+a mark, of a shared channel's message: cordelia msg mark e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7/33333333333333333333333333333333
+a mark, with a value that is cut: nothing: the value is not one that the read gives
+a mark, with a value that holds an option: nothing: the value is not one that the read gives
+on, at a terminal, by the person: cordelia msg display on
+off: cordelia msg display off

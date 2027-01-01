@@ -28,7 +28,11 @@
 //       --log-file F               what `cordelia msg log` printed with no terminal, saved; once for each
 //                                  folder; with [--status-file F] for the shared channels where messages
 //                                  wait. The dump never runs `msg log` itself
+//       [--display-file F]         what `cordelia msg log --json` printed, saved: the window as it is
+//                                  with Cordelia's display on. The dump never runs that command
 //       [--now TIME] [--zone ID]   that time, instead of the clock, and that time zone, such as UTC
+//   Cordelia --dump-display-commands   print what the window runs for Cordelia's display: the read, a
+//                                  mark, and the switch. Nothing is run
 //   Cordelia --make-window-image FILE   write a picture of that window as a PNG, to look at; from the
 //                                       same places, [--page] with the page's button in it,
 //                                       [--text-scale N] with its text that many times its usual size, and
@@ -153,7 +157,16 @@ if arguments.contains("--dump-window") || option("--make-window-image") != nil {
             let status = (try? JSONSerialization.jsonObject(with: data)) as? JSON ?? [:]
             shared = Model(status: status, home: option("--home") ?? NSHomeDirectory()).sharedChannels
         }
-        answer = displayAnswer(logs: logs, shared: shared)
+        // What `cordelia msg log --json` printed, saved: Cordelia's display is then on.
+        var display: DisplayRead? = nil
+        if let file = option("--display-file") {
+            guard let data = FileManager.default.contents(atPath: file), let read = parseDisplayRead(data) else {
+                FileHandle.standardError.write("cannot read \(file)\n".data(using: .utf8)!)
+                exit(2)
+            }
+            display = read
+        }
+        answer = displayAnswer(logs: logs, shared: shared, display: display)
     }
     let zone = option("--zone").flatMap(TimeZone.init(identifier:)) ?? .current
     if let file = option("--make-window-image") {
@@ -163,6 +176,12 @@ if arguments.contains("--dump-window") || option("--make-window-image") != nil {
                                       box: box ?? .waiting, zone: zone) ? 0 : 1)
     }
     print(dump(answer, now: now, zone: zone), terminator: "")
+    exit(0)
+}
+
+// What the window runs for Cordelia's display (DisplayRead.swift). Nothing is run.
+if arguments.contains("--dump-display-commands") {
+    print(dumpDisplayCommands(), terminator: "")
     exit(0)
 }
 

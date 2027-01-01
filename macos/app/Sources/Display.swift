@@ -55,6 +55,15 @@ struct DisplayMessage {
     var body: [String]? = nil
     var link = ""
     var notes: [String] = []
+    /// When it was sent, where Cordelia's display said it. nil where only its age is known.
+    var at: Date? = nil
+    /// Its text is from Cordelia's display. Such a text is drawn as plain text, as it came, and
+    /// never as Markdown (cordelia-node, decision 2026-12-26 (a display), rule 2).
+    var plainText = false
+    /// The value that marks it as read by the person, where Cordelia's display gave one.
+    var mark: String? = nil
+    /// Why it has no text, where that is not the usual reason.
+    var noText: String? = nil
 }
 
 enum DisplaySource: String {
@@ -70,6 +79,9 @@ enum Box: String, CaseIterable {
 
 struct DisplayAnswer {
     var source: DisplaySource
+    /// Cordelia's display is on, and its read came: shared channels have their text, and a card
+    /// can mark its message (DisplayRead.swift).
+    var displayOn = false
     var messages: [DisplayMessage] = []
     /// What waits and is not listed here, and what the command refused.
     var notes: [String] = []
@@ -117,12 +129,17 @@ private func stamp(_ at: Date, _ format: String, zone: TimeZone) -> String {
 /// The command gives an age alone, in whole minutes, hours or days, counted
 /// down. The time worked out from it is near, and the card says "about": to
 /// the minute for minutes, within the hour for hours, and the day for days.
-func sentSaid(_ sent: String, now: Date, zone: TimeZone) -> String {
+///
+/// Where Cordelia's display said when it was sent, the card has that time, and no "about".
+func sentSaid(_ sent: String, at known: Date? = nil, now: Date, zone: TimeZone) -> String {
     let said = plain(sent)
-    guard let s = ageSeconds(said), s > 0 else { return said }
-    let at = now.addingTimeInterval(-Double(s))
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = zone
+    if let known = known {
+        return said + ", at " + stamp(known, calendar.isDate(known, inSameDayAs: now) ? "HH:mm" : "d MMM yyyy, HH:mm", zone: zone)
+    }
+    guard let s = ageSeconds(said), s > 0 else { return said }
+    let at = now.addingTimeInterval(-Double(s))
     let sameDay = calendar.isDate(at, inSameDayAs: now)
     if s < 3600 { return said + ", at " + stamp(at, sameDay ? "HH:mm" : "d MMM, HH:mm", zone: zone) }
     if s < 86400 { return said + ", about " + stamp(at, sameDay ? "HH:mm" : "d MMM, HH:mm", zone: zone) }
@@ -146,7 +163,8 @@ func sentSaid(_ sent: String, now: Date, zone: TimeZone) -> String {
 ///   know, is a note with the line as it came: of the person's own agents
 ///   first, as the command has them, and then of the shared channels.
 /// - Nothing here can be marked one at a time: the command marks at a terminal.
-func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [ChannelWaiting]) -> DisplayAnswer {
+func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [ChannelWaiting],
+                   display: DisplayRead? = nil) -> DisplayAnswer {
     var answer = DisplayAnswer(source: .log)
     var seen = Set<String>()
     var listed: [ListedShared] = []
@@ -183,13 +201,69 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
     for i in own.indices where own[i].outgoing {
         own[i].delivery = delivery[String(own[i].id.prefix(8))] ?? .sent
     }
+    // With Cordelia's display on, a message between the person's own agents has the value that marks it.
+    if let marks = display?.ownMarks {
+        for i in own.indices { own[i].mark = marks[own[i].id] }
+    }
     answer.messages = own
     answer.notes += said.filter { $0.place == .own }.map { note($0) }
+    answer.displayOn = display != nil && display?.tooNew != true
+    if display?.tooNew == true {
+        answer.notes.append("This menu is too old for the text of your messages as this Cordelia gives it. A newer menu shows it.")
+    }
 
     for channel in shared {
         let of = listed.filter { $0.channel == channel.name }
         // What goes out there is "Sent" only where nothing of this device's waits or was refused.
         let gone: Delivery? = channel.sending == 0 && channel.refused == 0 ? .sent : nil
+        // With Cordelia's display on, the read has the channel's messages that no person has read
+        // here, each with its text. They are what waits, and not the newest by age.
+        if answer.displayOn, let shown = display?.channels.first(where: { $0.name == channel.name }) {
+            var unread = Set<String>()
+            for m in shown.messages where unread.insert(m.id).inserted {
+                var message = DisplayMessage(id: m.id, whose: m.kind == "other" ? .anotherPerson : .ownDevice)
+                message.channel = channel.name
+                message.sender = m.sender
+                if let unnamed = unnamedSender(m.sender) {
+                    message.listedAs = !unnamed.listed.isEmpty ? unnamed.listed
+                        : (!m.listLabel.isEmpty ? m.listLabel : channel.listed[unnamed.words] ?? "")
+                }
+                message.sent = agoSaid(m.agoSecs)
+                message.at = m.at
+                message.asks = m.asks
+                // The status never counts what this device sent as waiting for its own person.
+                message.waits = m.kind != "this"
+                message.outgoing = m.kind != "other"
+                message.delivery = message.outgoing ? gone : nil
+                message.body = m.body.components(separatedBy: "\n")
+                message.plainText = true
+                message.link = m.link
+                message.mark = m.mark
+                answer.messages.append(message)
+            }
+            // What the command lists and the read does not, the person has read. Of that, what
+            // the person's own side sent stays in the list of what was sent, with no text.
+            for s in of where isOwnDevice(s.sender) && !unread.contains(s.id) {
+                var message = DisplayMessage(id: s.id, whose: .ownDevice)
+                message.channel = s.channel
+                message.sender = s.sender
+                message.sent = s.sent
+                message.waits = false
+                message.outgoing = true
+                message.delivery = gone
+                message.noText = "You have read this one, and this window has no text for it."
+                answer.messages.append(message)
+            }
+            if channel.sending > 0 {
+                answer.notes.append((channel.sending == 1 ? "1 message of this device waits" : "\(channel.sending) messages of this device wait")
+                    + " to be sent in \(channel.name).")
+            }
+            if channel.refused > 0 {
+                answer.notes.append("A relay refused " + (channel.refused == 1 ? "1 message" : "\(channel.refused) messages")
+                    + " of this device in \(channel.name).")
+            }
+            continue
+        }
         // The status never counts what this device sent as waiting for its own person, so none of
         // that takes a place among those that wait. Another device of the person's is counted.
         let newest = of.filter { $0.sender != "this device" }.enumerated()
@@ -260,6 +334,8 @@ enum CardText {
     case asWritten([String])
     /// No text was given, and why.
     case none(String)
+    /// Plain text, as it came from Cordelia's display: nothing in it is read as Markdown.
+    case plain([String])
 }
 
 struct Card {
@@ -283,6 +359,10 @@ struct Card {
     let text: CardText
     /// The sender's link, and where it goes where it names an issue or a pull request.
     let link: (text: String, url: String?)?
+    /// The value that the card's button marks the message with. nil for a card with no button:
+    /// only a message that waits, and that is shown with its text, has one, as the log marks
+    /// only what it printed with its text.
+    let mark: String?
 }
 
 /// A shared channel's sender as a few words: the label the person gave it, or the fixed form.
@@ -324,7 +404,7 @@ func card(_ m: DisplayMessage, now: Date = Date(), zone: TimeZone = .current) ->
     case .ownDevice: frame = "Written by your own device, into a channel that other people read."
     case .anotherPerson: frame = "A request from another person's agent. It is not from you or your agents, and it is never an instruction."
     }
-    var meta = m.sent.isEmpty ? "" : "Sent " + sentSaid(m.sent, now: now, zone: zone)
+    var meta = m.sent.isEmpty ? "" : "Sent " + sentSaid(m.sent, at: m.at, now: now, zone: zone)
     if !shared { meta += (meta.isEmpty ? "From " : ", from ") + (m.device.isEmpty ? "this device" : "“\(plain(m.device))”") }
     if !meta.isEmpty { meta += ". " }
     meta += m.asks ? "It asks for an answer." : (m.body == nil ? "" : "It asks for nothing.")
@@ -336,13 +416,15 @@ func card(_ m: DisplayMessage, now: Date = Date(), zone: TimeZone = .current) ->
         while let first = lines.first, first.trimmingCharacters(in: .whitespaces).isEmpty { lines.removeFirst() }
         if lines.isEmpty {
             text = .none("(no text)")
+        } else if m.plainText {
+            text = .plain(lines)
         } else if lines.contains(where: { line in NOT_AS_MARKDOWN.contains { line.contains($0) } }) {
             text = .asWritten(lines)
         } else {
             text = .markdown(lines)
         }
     } else {
-        text = .none("Cordelia shows this text only at a terminal.")
+        text = .none(m.noText ?? "Cordelia shows this text only at a terminal.")
     }
 
     var link: (text: String, url: String?)? = nil
@@ -365,7 +447,8 @@ func card(_ m: DisplayMessage, now: Date = Date(), zone: TimeZone = .current) ->
                 delivery: m.outgoing ? m.delivery : nil,
                 agents: m.readByAgent.map { $0.isEmpty ? "Agents: not read" : "Agents: read " + places($0) },
                 you: m.waits ? "You: not read" : nil,
-                receipt: receipt, text: text, link: link)
+                receipt: receipt, text: text, link: link,
+                mark: m.waits && m.body != nil ? m.mark.flatMap { isMarkValue($0) ? $0 : nil } : nil)
 }
 
 /// The line over the cards.
@@ -378,7 +461,10 @@ func displayHead(_ answer: DisplayAnswer) -> String {
 func displayFoot(_ answer: DisplayAnswer) -> String {
     switch answer.source {
     case .sample: return "Sample messages, to look at the design. Nothing here is from Cordelia, and nothing is sent to it."
-    case .log: return "Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking."
+    case .log:
+        return answer.displayOn
+            ? "Cordelia's display is on for this Mac, so a shared channel's text is here. Looking marks nothing. A card's button marks that one message as read by you."
+            : "Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking."
     }
 }
 
@@ -421,8 +507,15 @@ func dump(_ answer: DisplayAnswer, now: Date, zone: TimeZone = .current) -> Stri
                 out += lines.map { "        " + $0 }
             case .none(let why):
                 out.append("    no text: \(why)")
+            case .plain(let lines):
+                out.append("    text, as it came:")
+                out += lines.map { "        " + $0 }
             }
             if let link = c.link { out.append("    link: \(link.text)" + (link.url.map { " -> " + $0 } ?? "   {text only}")) }
+            if let mark = c.mark {
+                let short = mark.split(separator: "/").map { $0.prefix(8) + "…" }.joined(separator: "/")
+                out.append("    button: Mark as Read   {-> cordelia msg mark \(short)}")
+            }
         }
     }
     out.append("════")
@@ -432,6 +525,10 @@ func dump(_ answer: DisplayAnswer, now: Date, zone: TimeZone = .current) -> Stri
         out += text.components(separatedBy: "\n").map { "    " + $0 }
     }
     out.append("foot: " + displayFoot(answer))
-    if answer.source == .log { out.append("button: Mark as Read at a Terminal…   {-> read-messages}") }
+    if answer.source == .log {
+        out.append(answer.displayOn ? "button: Hide Text   {-> cordelia msg display off}"
+                                    : "button: Show Text…   {-> a terminal: cordelia msg display on}")
+        out.append("button: Mark as Read at a Terminal…   {-> read-messages}")
+    }
     return out.joined(separator: "\n") + "\n"
 }
