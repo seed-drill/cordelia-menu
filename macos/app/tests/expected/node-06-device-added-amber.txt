@@ -28,7 +28,7 @@ tooltip: Cordelia: memory: 1 device added, not yet cleared
         b  (this device)  |  produce equip idle logic · added from desktop   {-> copy-key}
             tip: Click to copy this device's key
     ────
-        This device was added from (later super when city) "desktop".   {amber, disabled}
+        This device was added from (later super when city) "desktop".   {icon circle.fill orange, amber, disabled}
         Clear These Notices  |  Click to copy the command. Run it in a terminal.   {-> copy}
             copies: cordelia devices --clear
             says: Copied. Run it in a terminal.
