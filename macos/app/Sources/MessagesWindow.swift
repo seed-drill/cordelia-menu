@@ -174,9 +174,9 @@ private struct Pill: View {
             Text(text)
         }
         .font(sized(10, scale))
-        .foregroundColor(done ? .green : .secondary)
+        .foregroundColor(done ? DONE_COLOR : .secondary)
         .padding(.horizontal, 8).padding(.vertical, 3)
-        .background(Capsule().fill(Color.primary.opacity(0.06)))
+        .background(Capsule().fill(Color.primary.opacity(STATE_GROUND)))
     }
 }
 

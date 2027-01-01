@@ -3,11 +3,14 @@
 // Each has a shade for a dark look and one for a light. The brand's Accent and Teal are too
 // pale to read on a light ground, so a light look has the darker Link and Deep in their place.
 //
-// Another person's agent keeps the system's orange. It is a warning, and the brand has no
-// colour for one.
+// Another person's agent is orange. It is a warning, and the brand has no colour for one. In a
+// dark look it is the system's orange. In a light look the system's orange and green are too
+// pale for small text, so the warning has a dark amber there, and a state that is done a dark
+// green.
 //
-// A label is small text, on a ground of its own colour at LABEL_GROUND over the card. The dump
-// says how well each reads there (`--dump-colours`).
+// A label is small text, on a ground of its own colour at LABEL_GROUND over the card. A state
+// is small text on a ground of the text colour at STATE_GROUND. The dump says how well each
+// reads there (`--dump-colours`).
 
 import AppKit
 import SwiftUI
@@ -35,16 +38,33 @@ let OWN_AGENT_SHADES = Shades(dark: 0x1dd3b0, light: 0x086375)
 /// The label of the person's own device, in a channel that other people read: Teal, and Deep.
 let OWN_DEVICE_SHADES = Shades(dark: 0x38a3a5, light: 0x22577a)
 
+/// The label of another person's agent in a light look: a dark amber. A dark look has the system's orange.
+let OTHER_PERSON_LIGHT: UInt32 = 0x9a4a00
+/// A state that is done, such as "Sent", in a light look: a dark green. A dark look has the system's green.
+let DONE_LIGHT: UInt32 = 0x16742f
+
 /// How much of a label's colour its ground has, over the card.
 let LABEL_GROUND = 0.15
+/// How much of the text colour a state's ground has, over the card.
+let STATE_GROUND = 0.06
 
 /// The colour of a card's label, by whose the message is.
 func labelColor(_ whose: Whose) -> Color {
     switch whose {
     case .ownAgent: return OWN_AGENT_SHADES.color
     case .ownDevice: return OWN_DEVICE_SHADES.color
-    case .anotherPerson: return .orange
+    case .anotherPerson: return systems(.systemOrange, light: OTHER_PERSON_LIGHT)
     }
+}
+
+/// The colour of a state that is done.
+let DONE_COLOR = systems(.systemGreen, light: DONE_LIGHT)
+
+/// A colour of the system's in a dark look, and a shade of our own in a light one.
+private func systems(_ dark: NSColor, light: UInt32) -> Color {
+    Color(nsColor: NSColor(name: nil) { look in
+        look.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : solid(light)
+    })
 }
 
 private func solid(_ rgb: UInt32) -> NSColor {
@@ -66,9 +86,13 @@ private func lightness(_ c: [Double]) -> Double {
 
 /// The contrast of a label's text with its own ground: its colour at LABEL_GROUND over the card.
 func labelContrast(_ label: UInt32, card: UInt32) -> Double {
-    let text = parts(label), under = parts(card)
-    let ground = zip(text, under).map { $0 * LABEL_GROUND + $1 * (1 - LABEL_GROUND) }
-    let a = lightness(text), b = lightness(ground)
+    contrast(label, over: card, ground: label, share: LABEL_GROUND)
+}
+
+/// The contrast of a text with a ground that is `share` of a colour over the card.
+private func contrast(_ text: UInt32, over card: UInt32, ground: UInt32, share: Double) -> Double {
+    let under = zip(parts(ground), parts(card)).map { $0 * share + $1 * (1 - share) }
+    let a = lightness(parts(text)), b = lightness(under)
     return (max(a, b) + 0.05) / (min(a, b) + 0.05)
 }
 
@@ -85,6 +109,10 @@ func dumpColours() -> String {
             "a card: " + both(CARD_SHADES),
             "the label of \(Whose.ownAgent.rawValue): " + label(OWN_AGENT_SHADES),
             "the label of \(Whose.ownDevice.rawValue): " + label(OWN_DEVICE_SHADES),
-            "the label of \(Whose.anotherPerson.rawValue): the system's orange, dark and light"]
+            "the label of \(Whose.anotherPerson.rawValue): the system's orange dark, \(hex(OTHER_PERSON_LIGHT)) light"
+                + String(format: "; contrast with its ground %.1f light", labelContrast(OTHER_PERSON_LIGHT, card: CARD_SHADES.light)),
+            "a state that is done: the system's green dark, \(hex(DONE_LIGHT)) light"
+                + String(format: "; contrast with its ground %.1f light",
+                         contrast(DONE_LIGHT, over: CARD_SHADES.light, ground: 0x000000, share: STATE_GROUND))]
         .joined(separator: "\n") + "\n"
 }
