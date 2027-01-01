@@ -5,7 +5,7 @@ import Foundation
 
 /// The Omarchy panel commit this app matches. See the README, "Keeping in step".
 let TRACKS = "268870d"
-let APP_VERSION = "0.6.9"
+let APP_VERSION = "0.7.0"
 
 // ── About ────────────────────────────────────────────────────────────────
 
@@ -213,6 +213,10 @@ struct Model {
     /// the person to read them (Service.unreadForYou). Only the person, at a terminal, marks
     /// them read: what the menu could do, an agent running as the person could do too.
     let unreadForYou: Int
+    /// The person turned Cordelia's display on, on this device: a program that is not a terminal
+    /// may show them their messages with their text, and mark one (`messages.display.on`,
+    /// cordelia-node v0.2.0-beta.2). false where the node does not say.
+    let displayOn: Bool
     /// The shared channels where messages wait for the person, each with how many.
     let channelsWaiting: [ChannelWaiting]
     /// Every shared channel this device is in, with how many wait there for the person,
@@ -296,6 +300,7 @@ struct Model {
         let mine = integer(record(st["messages"])?["unread_by_a_person"])
         let inChannels = records(record(st["shared"])?["channels"]).map { integer($0["unread_by_a_person"]) }
         unreadForYou = ([mine] + inChannels).compactMap { $0 }.filter { $0 > 0 }.reduce(0, +)
+        displayOn = record(record(st["messages"])?["display"])?["on"] as? Bool == true
         let lists = records(record(st["shared"])?["repositories"])
         let channels = records(record(st["shared"])?["channels"]).map { c -> ChannelWaiting in
             // Only the list of the channel's own repository names its senders.

@@ -18,4 +18,5 @@ head: 1 message waits for you
 ════
 note: 3 more messages wait in reading-group. No folder that syncs here lists it, so it shows only at a terminal.
 foot: Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking.
+button: Show Text…   {-> a terminal: cordelia msg display on}
 button: Mark as Read at a Terminal…   {-> read-messages}

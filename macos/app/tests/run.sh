@@ -48,7 +48,18 @@ for log in fixtures/*.msglog.txt; do
     # The same answers in the Messages window, as text: what each card says.
     check "$name-window" "$("$BIN" --dump-window "${logs[@]}" ${status[@]+"${status[@]}"} \
         --now 2026-12-21T12:00:00Z --zone UTC)"
+    # With Cordelia's display on: the window again, with what `cordelia msg log --json` printed,
+    # saved and made up by hand: fixtures/<name>.display.json. The dump never runs that command.
+    [ -f "fixtures/$name.display.json" ] && check "$name-window-text" "$("$BIN" --dump-window "${logs[@]}" \
+        ${status[@]+"${status[@]}"} --display-file "fixtures/$name.display.json" --now 2026-12-21T12:00:00Z --zone UTC)"
 done
+# A read of a later form than this menu knows: the window shows no text from it, and says so.
+check display-newer-window "$("$BIN" --dump-window --log-file fixtures/display-text.msglog.txt \
+    --status-file fixtures/display-text.status.json --display-file fixtures/display-newer.display.json \
+    --now 2026-12-21T12:00:00Z --zone UTC)"
+# What the window runs for Cordelia's display: the read, a mark of each kind, and the switch.
+# Nothing is run, and a value that is not one of the read's is never given to the command.
+check display-commands "$("$BIN" --dump-display-commands)"
 # One message waits in a shared channel, and this device has written there since. The status does
 # not count what this device sent, so the one that waits is the other person's.
 check answered-window "$("$BIN" --dump-window --log-file fixtures/answered.log.txt \

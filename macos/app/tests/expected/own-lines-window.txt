@@ -24,4 +24,5 @@ note: Of your own agents: 3 messages from "laptop" were overwritten before they 
 note: Of your own agents: 2 entries from "laptop" were not messages, and were not shown.
 note: Of your own agents: 1 messages from "laptop" wait. They show when this device's hourly limit has room.
 foot: Looking marks nothing. A shared channel's text shows only at a terminal, and so does marking.
+button: Show Text…   {-> a terminal: cordelia msg display on}
 button: Mark as Read at a Terminal…   {-> read-messages}
