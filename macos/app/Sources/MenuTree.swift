@@ -168,6 +168,17 @@ struct Row {
     var enabled: Bool { act != nil || !children.isEmpty }
 }
 
+/// The symbol before a row's title, and its colour, as the menu draws them.
+///
+/// An amber row has its title in the menu's own text colour, and its symbol in
+/// orange. Orange words do not read in a light menu, and macOS pales them
+/// further on a row that cannot be clicked. Where an amber row has no symbol
+/// of its own, it has the dot that the first line has.
+func mark(_ row: Row) -> (symbol: String, tint: Tint?)? {
+    if row.tone == .amber { return (row.symbol ?? "circle.fill", .orange) }
+    return row.symbol.map { ($0, row.tint) }
+}
+
 /// A row that says something and does nothing. A Mac menu does not wrap, so a
 /// long line is cut and the whole of it is the tip.
 private func note(_ text: String, _ tone: Tone = .info) -> Row {
@@ -708,7 +719,7 @@ func dump(_ tree: MenuTree) -> String {
             line += r.title
             if let s = r.subtitle { line += "  |  " + s }
             var tags: [String] = []
-            if let symbol = r.symbol { tags.append("icon " + symbol + (r.tint.map { " " + $0.rawValue } ?? "")) }
+            if let m = mark(r) { tags.append("icon " + m.symbol + (m.tint.map { " " + $0.rawValue } ?? "")) }
             if r.tone != .normal { tags.append(r.tone.rawValue) }
             if !r.enabled { tags.append("disabled") }
             if let a = r.act { tags.append("-> " + a.name) }

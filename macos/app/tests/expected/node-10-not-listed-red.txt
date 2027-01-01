@@ -21,8 +21,8 @@ tooltip: Cordelia: memory not syncing: not in the last change
         tablet  (this device)  |  various tobacco inch hazard · added from desktop   {-> copy-key}
             tip: Click to copy this device's key
     ────
-        New device: (eye drill top immense) "desktop", added from (quit argue arrow opera) "laptop".   {amber, disabled}
-        This device was added from (eye drill top immense) "desktop".   {amber, disabled}
+        New device: (eye drill top immense) "desktop", added from (quit argue arrow opera) "laptop".   {icon circle.fill orange, amber, disabled}
+        This device was added from (eye drill top immense) "desktop".   {icon circle.fill orange, amber, disabled}
         Clear These Notices  |  Click to copy the command. Run it in a terminal.   {-> copy}
             copies: cordelia devices --clear
             says: Copied. Run it in a terminal.

@@ -150,11 +150,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
                     item.title = title
                 }
             }
-            // Red for what to act on now, and amber for what to know of. A
+            // Red for what to act on now. What to know of is amber, and its
+            // amber is the colour of its symbol (`mark`): its title is drawn
+            // as text, since orange words do not read in a light menu. A
             // plain row does nothing and is still drawn as text: a row that
             // cannot be clicked would otherwise be greyed like a note.
             if row.tone == .urgent || row.tone == .amber || row.tone == .plain {
-                let colour: NSColor = row.tone == .urgent ? .systemRed : (row.tone == .amber ? .systemOrange : .labelColor)
+                let colour: NSColor = row.tone == .urgent ? .systemRed : .labelColor
                 item.attributedTitle = NSAttributedString(
                     string: title,
                     attributes: [.foregroundColor: colour, .font: NSFont.menuFont(ofSize: 0)])
@@ -162,8 +164,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
             if let checked = row.checked { item.state = checked ? .on : .off }
             // A symbol before the title: in its tint where it has one, and
             // otherwise drawn as the menu draws text.
-            if let symbol = row.symbol, let image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil) {
-                if let tint = row.tint {
+            if let (symbol, tint) = mark(row), let image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil) {
+                if let tint = tint {
                     let colour: NSColor = [.green: .systemGreen, .orange: .systemOrange,
                                            .red: .systemRed, .grey: .systemGray][tint] ?? .labelColor
                     item.image = image.withSymbolConfiguration(NSImage.SymbolConfiguration(paletteColors: [colour])) ?? image
