@@ -8,6 +8,7 @@ what syncs.
 | Your desktop | What you get | Install |
 |---|---|---|
 | **macOS** 13 or later | A native menu bar app | [below](#on-a-mac), [in full](macos/README.md) |
+| **Ubuntu** 24.04 or 26.04 | An extension for the GNOME top bar | [below](#on-ubuntu), [in full](gnome/README.md) |
 | **Omarchy** | A panel in the Omarchy bar | [below](#on-omarchy), [in full](omarchy/README.md) |
 | **Waybar**, without Omarchy | Text and a tooltip, from `cordelia status --waybar` | nothing to install |
 
@@ -40,6 +41,17 @@ git clone https://github.com/seed-drill/cordelia-menu.git ~/cordelia-menu
 This builds the app on your Mac, puts it in `~/Applications` and opens it at
 every login. To update, run `git pull` in the clone and `install.sh` again.
 [More about the Mac menu](macos/README.md).
+
+## On Ubuntu
+
+```bash
+git clone https://github.com/seed-drill/cordelia-menu.git ~/cordelia-menu
+~/cordelia-menu/gnome/install.sh
+```
+
+Then log out and in again: GNOME reads its extensions at login. To update, run
+`git pull` in the clone and `install.sh` again, and log out and in.
+[More about the Ubuntu menu](gnome/README.md).
 
 ## On Omarchy
 

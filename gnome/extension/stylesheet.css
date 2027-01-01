@@ -1,0 +1,7 @@
+.cordelia-text { max-width: 30em; }
+.cordelia-detail { font-size: 0.85em; }
+.cordelia-dot { icon-size: 0.8em; }
+.cordelia-urgent, .cordelia-red { color: #e5484d; }
+.cordelia-amber, .cordelia-orange { color: #e07c24; }
+.cordelia-green { color: #2f9e58; }
+.cordelia-grey { color: #8f8f8f; }
