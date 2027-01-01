@@ -1,4 +1,5 @@
 the read: cordelia msg log --json
+the read of what the person has read: cordelia msg log --read --json
 a mark, of a message between your own agents: cordelia msg mark 33333333333333333333333333333333
 a mark, of a shared channel's message: cordelia msg mark e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7/33333333333333333333333333333333
 a mark, with a value that is cut: nothing: the value is not one that the read gives

@@ -64,17 +64,26 @@ struct DisplayMessage {
     var mark: String? = nil
     /// Why it has no text, where that is not the usual reason.
     var noText: String? = nil
+    /// Cordelia says that the person has read it.
+    var readByYou = false
 }
 
 enum DisplaySource: String {
     case log, sample
 }
 
-/// The two lists of the window. The command lists nothing that the person
-/// has read, so there is no list of that.
+/// The lists of the window. The third, of what the person has read, is there
+/// only with Cordelia's display on: the log lists nothing that the person has
+/// read, and the display's read does, where it is asked for (`boxes`).
 enum Box: String, CaseIterable {
     case waiting = "Wait for you"
     case sent = "Sent"
+    case read = "Read"
+}
+
+/// The lists that an answer has.
+func boxes(_ answer: DisplayAnswer) -> [Box] {
+    answer.source == .log && answer.displayOn ? [.waiting, .sent, .read] : [.waiting, .sent]
 }
 
 struct DisplayAnswer {
@@ -83,6 +92,9 @@ struct DisplayAnswer {
     /// can mark its message (DisplayRead.swift).
     var displayOn = false
     var messages: [DisplayMessage] = []
+    /// What the person has read and this device still holds, as Cordelia's display gives it.
+    /// nil until the window asked for it: it asks when the person opens that list.
+    var read: [DisplayMessage]? = nil
     /// What waits and is not listed here, and what the command refused.
     var notes: [String] = []
     /// What the command printed where its lines were not read.
@@ -96,6 +108,7 @@ struct DisplayAnswer {
         switch box {
         case .waiting: return messages.filter { $0.waits }
         case .sent: return newestFirst(messages.filter { $0.outgoing })
+        case .read: return newestFirst(read ?? [])
         }
     }
 }
@@ -305,6 +318,52 @@ func displayAnswer(logs: [(code: Int32, out: String, err: String)], shared: [Cha
     return answer
 }
 
+/// What the person has read, from the display's read of that (`cordelia msg log --read
+/// --json`): what came in, between the person's own agents and in the shared channels. What
+/// this device itself sent is left out: the list of what was sent has that.
+func readMessages(_ read: DisplayRead, shared: [ChannelWaiting]) -> [DisplayMessage] {
+    var out: [DisplayMessage] = []
+    for m in read.own where !m.device.isEmpty {
+        var message = DisplayMessage(id: m.id, whose: .ownAgent)
+        message.from = m.from
+        message.to = m.to
+        message.device = m.device
+        message.sent = agoSaid(m.agoSecs)
+        message.at = m.at
+        message.asks = m.asks
+        message.readByAgent = m.body == nil ? nil : m.readBy
+        message.waits = false
+        message.body = m.body.map { $0.components(separatedBy: "\n") }
+        message.plainText = true
+        message.link = m.link
+        message.readByYou = true
+        message.noText = "Cordelia's display has no text for this one. A person can see it at a terminal, with cordelia msg log --read."
+        out.append(message)
+    }
+    for channel in read.channels {
+        let listed = shared.first { $0.name == channel.name }?.listed ?? [:]
+        for m in channel.messages where m.kind != "this" {
+            var message = DisplayMessage(id: m.id, whose: m.kind == "other" ? .anotherPerson : .ownDevice)
+            message.channel = channel.name
+            message.sender = m.sender
+            if let unnamed = unnamedSender(m.sender) {
+                message.listedAs = !unnamed.listed.isEmpty ? unnamed.listed
+                    : (!m.listLabel.isEmpty ? m.listLabel : listed[unnamed.words] ?? "")
+            }
+            message.sent = agoSaid(m.agoSecs)
+            message.at = m.at
+            message.asks = m.asks
+            message.waits = false
+            message.body = m.body.components(separatedBy: "\n")
+            message.plainText = true
+            message.link = m.link
+            message.readByYou = true
+            out.append(message)
+        }
+    }
+    return out
+}
+
 /// A shared channel's sender is a device of the person's: this one, or another
 /// of theirs, in the node's fixed form.
 func isOwnDevice(_ sender: String) -> Bool {
@@ -446,7 +505,7 @@ func card(_ m: DisplayMessage, now: Date = Date(), zone: TimeZone = .current) ->
     return Card(id: m.id, title: title, whose: m.whose, frame: frame, meta: meta,
                 delivery: m.outgoing ? m.delivery : nil,
                 agents: m.readByAgent.map { $0.isEmpty ? "Agents: not read" : "Agents: read " + places($0) },
-                you: m.waits ? "You: not read" : nil,
+                you: m.readByYou ? "You: read" : (m.waits ? "You: not read" : nil),
                 receipt: receipt, text: text, link: link,
                 mark: m.waits && m.body != nil ? m.mark.flatMap { isMarkValue($0) ? $0 : nil } : nil)
 }
@@ -476,6 +535,9 @@ func emptySaid(_ box: Box, _ answer: DisplayAnswer) -> String {
         return answer.source == .log
             ? "Nothing sent is listed. Today Cordelia lists a message between your own agents only until you mark it as read."
             : "Nothing sent."
+    case .read:
+        return "Nothing that you have read is here. This list has what this device still holds: a message goes after 30 days, "
+            + "or sooner where its sender has sent many more."
     }
 }
 
@@ -485,8 +547,14 @@ func emptySaid(_ box: Box, _ answer: DisplayAnswer) -> String {
 func dump(_ answer: DisplayAnswer, now: Date, zone: TimeZone = .current) -> String {
     var out = ["window: Cordelia Messages" + (answer.source == .sample ? " (sample)" : ""),
                "head: " + displayHead(answer)]
-    for box in Box.allCases {
+    for box in boxes(answer) {
         let messages = answer.messages(in: box)
+        // The list of what was read is asked for when the person opens it, and not before.
+        if box == .read && answer.read == nil {
+            out.append("════ \(box.rawValue)")
+            out.append("    not asked yet: the window runs cordelia msg log --read --json when this list is opened")
+            continue
+        }
         out.append("════ \(box.rawValue) (\(messages.count))")
         if messages.isEmpty { out.append("    " + emptySaid(box, answer)) }
         for m in messages {

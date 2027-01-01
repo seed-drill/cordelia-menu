@@ -75,6 +75,8 @@ head: 5 messages wait for you
     Sent
     Cordelia does not say whether another person's agent has read it.
     no text: You have read this one, and this window has no text for it.
+════ Read
+    not asked yet: the window runs cordelia msg log --read --json when this list is opened
 ════
 foot: Cordelia's display is on for this Mac, so a shared channel's text is here. Looking marks nothing. A card's button marks that one message as read by you.
 button: Hide Text   {-> cordelia msg display off}

@@ -290,6 +290,7 @@ final class Actions {
             window.store.page = { [weak self] in self?.openMessagesPage() }
             window.store.toggleText = { [weak self] in self?.toggleDisplay() }
             window.store.mark = { [weak self] message in self?.markFromWindow(message) }
+            window.store.askRead = { [weak self] in self?.loadRead() }
             window.show()
             loadMessages(sample: window.store.sample)
 
@@ -400,6 +401,8 @@ extension Actions {
                     return logAction("  window: closed while it asked, so the answer was let go")
                 }
                 store.textOn = asked.displayOn
+                // The list of what was read shows: it is asked for again with the new answer.
+                if store.box == .read { self.loadRead() }
                 logAction("  window: \(made.messages.count) message(s), \(made.messages.filter { $0.body != nil }.count) with text, "
                           + "from \(asked.folders.count) folder(s)"
                           + (made.asItCame.isEmpty ? "" : "; \(made.asItCame.count) answer(s) shown as they came"))
@@ -428,6 +431,34 @@ extension Actions {
             openScript(terminalScript(command: config().command, args: DISPLAY_ON,
                                       back: (app: Bundle.main.bundlePath, pid: ProcessInfo.processInfo.processIdentifier)),
                        file: "cordelia-display.command")
+        }
+    }
+
+    /// What the person has read, for the list of that: `cordelia msg log --read --json`, run when
+    /// the person opens the list, and again where the window asks again while it shows. It marks
+    /// nothing. It is run only with Cordelia's display on, and only while the window is open.
+    fileprivate func loadRead() {
+        let store = MessagesWindow.shared.store
+        guard store.answer.displayOn, let ask = store.showing() else { return }
+        logAction("  window: asks for what was read")
+        let cli = CLI(command: config().command)
+        DispatchQueue.global(qos: .userInitiated).async {
+            let shared = Model(status: cli.status(), home: NSHomeDirectory()).sharedChannels
+            let got = cli.run(DISPLAY_READ_ALSO, timeout: 30)
+            let read = got.code == 0 ? parseDisplayRead(Data(got.out.utf8)) : nil
+            DispatchQueue.main.async {
+                guard let read = read, !read.tooNew else {
+                    let said = (got.err.isEmpty ? got.out : got.err).split(separator: "\n").last.map(String.init) ?? "nothing"
+                    if store.takeRead([], of: ask) {
+                        store.answer.notes.append("Cordelia did not give what you have read. It said: " + (read?.tooNew == true ? "a newer form than this menu knows" : said))
+                    }
+                    return
+                }
+                let made = readMessages(read, shared: shared)
+                if store.takeRead(made, of: ask) {
+                    logAction("  window: \(made.count) read message(s)")
+                }
+            }
         }
     }
 
